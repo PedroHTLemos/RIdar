@@ -74,6 +74,17 @@ A ingestão é idempotente: um PDF já embedado (mesmo sha256, extraído pelo me
 
 Tabelas viram trechos próprios, com seção, título, unidade e cabeçalho de colunas no topo; cada linha sai como `rótulo | coluna: valor`. Os números ficam como estão no PDF. A unidade (`R$ mil`, `R$ milhões`, `R$ bilhões`) vem da legenda da tabela, do cabeçalho ou do texto logo acima dela na mesma página; quando não há nenhuma, o campo fica vazio.
 
+## Perguntas (`POST /ask`)
+
+Responde com base nos trechos dos releases já ingeridos, com citação de página. Sem resposta na base, recusa com o motivo (`no_relevant_context`, `quarter_not_in_base`, `company_not_in_base`, `out_of_scope`). Não dá opinião nem recomendação de investimento.
+
+```bash
+curl -s localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question": "Qual a receita líquida da WEG no 3T26?", "ticker": "WEGE3", "quarter": "3T26"}'
+```
+
+Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geração, com o raciocínio desligado). Cada pergunta é registrada na tabela `ask_logs`, sem a resposta completa.
+
 ## Rodar os testes
 
 ```bash
