@@ -121,7 +121,8 @@ class EmbeddingService:
         self._retry = Retrying(
             retry=retry_if_exception(_is_retryable),
             stop=stop_after_attempt(max_attempts),
-            wait=wait or wait_exponential(multiplier=2, min=2, max=60),
+            # 429 por minuto só libera quando a janela de 60 s anda: a espera precisa cobri-la.
+            wait=wait or wait_exponential(multiplier=20, min=20, max=90),
             reraise=True,
         )
 
