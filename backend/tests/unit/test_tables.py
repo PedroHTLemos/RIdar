@@ -103,3 +103,12 @@ def test_label_with_another_currency_is_kept_as_is() -> None:
 
 def test_variation_without_a_period_before_keeps_its_name() -> None:
     assert name_variations(["AH%", "2T26"]) == ["AH%", "2T26"]
+
+
+def test_dollar_caption_wins_over_a_real_declaration_on_the_page() -> None:
+    # Caso do 3T26: legenda "(em US$)" e a página declara "R$ milhões" em outro gráfico.
+    assert _resolve(caption="Receita por região (em US$)", page_unit="R$ milhões") == (
+        "US$",
+        "table",
+        None,
+    )
