@@ -15,6 +15,7 @@ Regras:
 """
 
 import math
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -95,11 +96,29 @@ def _unit_origin(table: TableBlock) -> str:
     return ""
 
 
+_ROW_DOLLAR_RE = re.compile(r"\bem US\$", re.IGNORECASE)
+
+
+def row_unit(label: str, table_unit: str | None) -> str | None:
+    """Unidade de uma linha cujo rótulo diz 'em US$': a mesma escala da tabela, em dólares.
+
+    Tabela em 'R$ mil' e linha 'Mercado Externo em US$' -> 'US$ mil'. Tabela sem escala -> 'US$'.
+    Rótulos sem 'em US$' não mudam.
+    """
+    if not table_unit or not _ROW_DOLLAR_RE.search(label):
+        return None
+    parts = table_unit.split(" ", 1)
+    return f"US$ {parts[1]}" if len(parts) == 2 else "US$"
+
+
 def table_row_lines(table: TableBlock) -> list[str]:
     """Uma linha de texto por linha da tabela: 'rótulo | coluna: valor | ...'."""
     lines: list[str] = []
     for row in table.rows:
         label = row[0] if row and row[0] else "sem rótulo"
+        currency = row_unit(label, table.unit)
+        if currency:
+            label = f"{label} ({currency})"
         pairs = [
             f" | {table.headers[position - 1]}: {value}"
             for position, value in enumerate(row[1:], start=1)

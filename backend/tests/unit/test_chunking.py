@@ -245,3 +245,36 @@ def test_variation_columns_are_named_by_their_periods_in_the_header() -> None:
 
     assert "Colunas: 3T26 | 2T26 | AH% 3T26 vs 2T26 | 3T25 | AH% 3T26 vs 3T25" in content
     assert "Receita | 3T26: 1 | 2T26: 2 | AH% 3T26 vs 2T26: 3" in content
+
+
+def test_dollar_row_label_carries_the_table_scale_in_dollars() -> None:
+    table = TableBlock(
+        page=2,
+        section=None,
+        index=1,
+        title=None,
+        unit="R$ mil",
+        headers=["3T26", "2T26"],
+        rows=[["Mercado Externo em US$", "1.320.996", "1.221.392"], ["Receita", "10.860.809", "1"]],
+        unit_source="table",
+    )
+
+    lines = table_chunks(table)[0].splitlines()
+
+    assert "Mercado Externo em US$ (US$ mil) | 3T26: 1.320.996 | 2T26: 1.221.392" in lines
+    assert "Receita | 3T26: 10.860.809 | 2T26: 1" in lines
+
+
+def test_dollar_row_in_table_without_scale_is_only_dollars() -> None:
+    table = TableBlock(
+        page=2,
+        section=None,
+        index=1,
+        title=None,
+        unit="US$",
+        headers=["3T26"],
+        rows=[["Mercado Externo em US$", "1.320.996"]],
+        unit_source="table",
+    )
+
+    assert "Mercado Externo em US$ (US$) | 3T26: 1.320.996" in table_chunks(table)[0]
