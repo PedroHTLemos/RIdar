@@ -123,7 +123,7 @@ def ask(
     llm: ChatModel,
     embedding_model: str,
     top_k: int,
-    min_similarity: float | None,
+    min_similarity: float,
     clock: Callable[[], float] = time.perf_counter,
 ) -> AskOutcome:
     started = clock()
@@ -167,11 +167,9 @@ def ask(
     latency.search = _ms(t0, clock)
     top = hits[0].similarity if hits else None
 
-    if min_similarity is None:
-        log.warning("rag_min_similarity_nao_calibrado")
-        usable = hits
-    else:
-        usable = [hit for hit in hits if hit.similarity >= min_similarity]
+    # O limite vale para o 1º trecho: se a pergunta não tem trecho parecido, nem chama o LLM.
+    # Passando o limite, todos os k trechos recuperados vão para o modelo.
+    usable = hits if top is not None and top >= min_similarity else []
     if not usable:
         return _finish(
             engine,

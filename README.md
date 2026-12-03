@@ -85,6 +85,8 @@ curl -s localhost:8000/ask -H 'Content-Type: application/json' \
 
 Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geração, com o raciocínio desligado). Cada pergunta é registrada na tabela `ask_logs`, sem a resposta completa.
 
+Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. O valor veio de 5 perguntas de teste (1º trecho entre 0,76 e 0,77 nas perguntas respondíveis e 0,66 na pergunta sem resposta). Será recalibrado na v2, com mais perguntas. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
+
 ## Rodar os testes
 
 ```bash

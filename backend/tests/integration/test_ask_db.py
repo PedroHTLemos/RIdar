@@ -117,7 +117,7 @@ def _run(engine: Engine, question: str, **overrides: Any) -> Any:
         ),
         "embedding_model": MODEL,
         "top_k": 8,
-        "min_similarity": None,
+        "min_similarity": 0.68,
     }
     kwargs.update(overrides)
     return ask(question, engine=engine, **kwargs)
@@ -292,3 +292,14 @@ def test_api_without_deepseek_key_is_unavailable(
     response = TestClient(app).post("/ask", json={"question": "Qual a receita da WEG?"})
 
     assert response.status_code == 503
+
+
+def test_similarity_gate_uses_the_first_excerpt_and_sends_all_hits(base: Engine) -> None:
+    # 1º trecho acima do limite: o modelo recebe também o trecho pouco similar.
+    llm = FakeLLM('{"answer": null, "refused": true, "reason": "no_relevant_context", "cited": []}')
+
+    _run(base, "Qual a receita da WEG no 3T26?", llm=llm)
+
+    user = llm.messages[1]["content"]
+    assert "[1] WEGE3 · 3T26 · página 1" in user
+    assert "[2] WEGE3 · 3T26 · página 2" in user

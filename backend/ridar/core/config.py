@@ -39,9 +39,10 @@ class Settings(BaseSettings):
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = "deepseek-flash"
 
-    # Busca do /ask. O limite de similaridade só vale depois de calibrado (ver ridar/rag).
+    # Busca do /ask. O limite vale para o 1º trecho. 0.68 veio de 5 perguntas de teste
+    # (ver README); será recalibrado na v2.
     rag_top_k: int = 8
-    rag_min_similarity: float | None = None
+    rag_min_similarity: float = 0.68
 
     log_level: str = "INFO"
 
