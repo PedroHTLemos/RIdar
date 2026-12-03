@@ -1,0 +1,55 @@
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
+REPO_DIR = BACKEND_DIR.parent
+
+
+class Settings(BaseSettings):
+    """Configuração lida de variáveis de ambiente (e de um .env na raiz ou em backend/).
+
+    Segredos ficam em SecretStr para não aparecerem em repr, logs ou tracebacks.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=(REPO_DIR / ".env", BACKEND_DIR / ".env"),
+        extra="ignore",
+    )
+
+    postgres_host: str
+    postgres_port: int = 5432
+    postgres_user: str
+    postgres_password: SecretStr
+    postgres_db: str
+
+    gemini_api_key: SecretStr | None = None
+    deepseek_api_key: SecretStr | None = None
+
+    gemini_embedding_model: str = "gemini-embedding-001"
+    embedding_dimensions: int = 1536
+
+    deepseek_base_url: str = "https://api.deepseek.com"
+    deepseek_model: str = "deepseek-flash"
+
+    log_level: str = "INFO"
+
+    @property
+    def database_url(self) -> URL:
+        """URL do SQLAlchemy montada a partir das variáveis POSTGRES_*."""
+        return URL.create(
+            drivername="postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password.get_secret_value(),
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]
