@@ -32,7 +32,7 @@ def test_docling_produces_text_and_table_blocks(tmp_path: Path) -> None:
     doc = extract_document(_sample_pdf(tmp_path))
 
     assert doc.page_count == 2
-    assert doc.first_page_quarter() == (2, 2026)
+    assert doc.quarter_in_pages((1,)) == (2, 2026)
     tables = [b for b in doc.blocks if isinstance(b, TableBlock)]
     assert len(tables) == 1
     assert tables[0].page == 2

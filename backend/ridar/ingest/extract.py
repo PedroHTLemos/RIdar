@@ -29,6 +29,24 @@ def extract_document(pdf_path: Path) -> ExtractedDocument:
     return blocks_from_docling(result.document)
 
 
+def page_one_text_with_pdfplumber(pdf_path: Path) -> str:
+    """Texto da página 1 pela camada de texto do PDF (pdfplumber), sem OCR.
+
+    Usado só na checagem de trimestre, quando o docling não lê a capa.
+    """
+    try:
+        import pdfplumber
+    except ImportError as exc:
+        raise ExtractionError("pdfplumber não instalado: rode com --group ingest") from exc
+    try:
+        with pdfplumber.open(pdf_path) as pdf:
+            if not pdf.pages:
+                return ""
+            return pdf.pages[0].extract_text() or ""
+    except Exception as exc:  # pdfplumber lança exceções variadas para PDFs ruins
+        raise ExtractionError(f"pdfplumber não conseguiu ler {pdf_path.name}") from exc
+
+
 def _build_converter() -> Any:
     try:
         from docling.datamodel.base_models import InputFormat

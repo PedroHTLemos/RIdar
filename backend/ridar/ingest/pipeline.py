@@ -12,12 +12,17 @@ from sqlalchemy import Engine, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from ridar.db.models import Chunk, Document
-from ridar.ingest.blocks import ExtractedDocument
+from ridar.ingest.blocks import ExtractedDocument, resolve_quarter
 from ridar.ingest.catalog import SourceEntry
 from ridar.ingest.chunking import ChunkRecord, build_chunks
 from ridar.ingest.download import DownloadError, DownloadResult, IngestError, download_pdf
 from ridar.ingest.embed import DailyQuotaExhausted, EmbeddingService
-from ridar.ingest.extract import EXTRACTOR_NAME, ExtractionError, extract_document
+from ridar.ingest.extract import (
+    EXTRACTOR_NAME,
+    ExtractionError,
+    extract_document,
+    page_one_text_with_pdfplumber,
+)
 
 log = structlog.get_logger(__name__)
 
@@ -91,18 +96,18 @@ def _process(
     try:
         download = downloader(entry, data_dir)
         extracted = extract(download.path)
+        quarter = resolve_quarter(extracted, lambda: page_one_text_with_pdfplumber(download.path))
     except (DownloadError, ExtractionError) as exc:
         return _fail(engine, entry, doc, str(exc), dry_run)
 
     doc.pages = extracted.page_count
-    quarter = extracted.first_page_quarter()
     if quarter != (entry.fiscal_quarter, entry.fiscal_year):
         found = f"{quarter[0]}T{quarter[1]}" if quarter else "não encontrado"
         return _fail(
             engine,
             entry,
             doc,
-            f"trimestre da primeira página ({found}) não bate com o catálogo "
+            f"trimestre encontrado no documento ({found}) não bate com o catálogo "
             f"({entry.quarter_label})",
             dry_run,
         )

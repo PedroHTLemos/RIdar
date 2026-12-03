@@ -10,11 +10,13 @@ import hashlib
 from datetime import date
 from pathlib import Path
 
+import pytest
 from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 from tenacity import wait_none
 
 from ridar.db.models import Chunk, Document
+from ridar.ingest import pipeline
 from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock
 from ridar.ingest.catalog import SourceEntry
 from ridar.ingest.download import DownloadError, DownloadResult, pdf_path_for
@@ -276,3 +278,72 @@ def test_same_pdf_and_extractor_without_force_is_skipped(engine: Engine, tmp_pat
 
     assert report.documents[0].status == "skipped"
     assert len(client.batch_sizes) == calls
+
+
+def _cover_missing_extract(path: Path) -> ExtractedDocument:
+    """Docling que não leu nenhum texto das páginas 1 a 3 (capa sem camada de texto)."""
+    return ExtractedDocument(
+        page_count=2,
+        blocks=[
+            TableBlock(
+                page=2,
+                section=None,
+                index=1,
+                title=None,
+                unit="R$ mil",
+                headers=["2T26"],
+                rows=[["Receita", "1"]],
+            )
+        ],
+    )
+
+
+def _run_with_cover_missing(
+    engine: Engine,
+    tmp_path: Path,
+    client: FakeEmbeddingClient,
+    entry: SourceEntry,
+    downloader: FakeDownloader,
+) -> RunReport:
+    return run_ingestion(
+        engine,
+        [entry],
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=_cover_missing_extract,
+    )
+
+
+def test_quarter_from_pdfplumber_cover_text_is_used_when_docling_has_none(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELATÓRIO DE DESEMPENHO 3T26"
+    )
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+
+    report = _run_with_cover_missing(
+        engine, tmp_path, client, _entry("3T26", 3, date(2026, 10, 21)), downloader
+    )
+
+    assert report.documents[0].status == "embedded"
+
+
+def test_different_quarter_from_cover_text_still_fails(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELATÓRIO DE DESEMPENHO 2T26"
+    )
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("2T")})
+
+    report = _run_with_cover_missing(
+        engine, tmp_path, client, _entry("3T26", 3, date(2026, 10, 21)), downloader
+    )
+
+    assert report.documents[0].status == "failed"
+    assert "não bate" in (report.documents[0].error or "")
+    assert client.batch_sizes == []
