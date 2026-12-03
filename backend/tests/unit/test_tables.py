@@ -1,4 +1,4 @@
-from ridar.ingest.tables import name_variations, resolve_unit, shape_table
+from ridar.ingest.tables import name_columns, name_variations, resolve_unit, shape_table
 
 
 def _resolve(**overrides: object) -> tuple[str, str, int | None] | None:
@@ -112,3 +112,64 @@ def test_dollar_caption_wins_over_a_real_declaration_on_the_page() -> None:
         "table",
         None,
     )
+
+
+def test_magalu_var_columns_are_named_by_the_two_periods_before_them() -> None:
+    headers, _ = shape_table(
+        ["Indicador", "2T26", "2T25", "Var(%)", "1S26", "1S25", "Var(%)"],
+        [["Receita", "1", "2", "3", "4", "5", "6"]],
+    )
+
+    assert headers == [
+        "2T26",
+        "2T25",
+        "Var% 2T26 vs 2T25",
+        "1S26",
+        "1S25",
+        "Var% 1S26 vs 1S25",
+    ]
+
+
+def test_var_spelling_variants_are_all_horizontal_variations() -> None:
+    names = ["2T26", "2T25", "Var.(%)", "1S26", "1S25", "Var %", "3T26", "3T25", "Var. %"]
+
+    named = name_columns(names)
+
+    assert named[2] == "Var% 2T26 vs 2T25"
+    assert named[5] == "Var% 1S26 vs 1S25"
+    assert named[8] == "Var% 3T26 vs 3T25"
+
+
+def test_share_columns_take_the_period_on_their_left_and_are_not_variations() -> None:
+    names = ["2T26", "A.V.(%)", "2T25", "AV", "jun/26", "Part(%)", "jun/25", "Part(%)"]
+
+    named = name_columns(names)
+
+    assert named == [
+        "2T26",
+        "AV% 2T26",
+        "2T25",
+        "AV% 2T25",
+        "jun/26",
+        "Part% jun/26",
+        "jun/25",
+        "Part% jun/25",
+    ]
+
+
+def test_var_with_only_one_period_before_keeps_its_name() -> None:
+    assert name_columns(["2T26", "Var(%)"]) == ["2T26", "Var(%)"]
+
+
+def test_var_after_columns_that_are_not_periods_keeps_its_name() -> None:
+    names = ["Ajustes Não Recorrentes", "Mercado Interno", "Var(%)"]
+
+    assert name_columns(names) == names
+
+
+def test_share_without_a_period_on_its_left_keeps_its_name() -> None:
+    assert name_columns(["AV", "2T26"]) == ["AV", "2T26"]
+
+
+def test_ah_columns_keep_the_previous_naming() -> None:
+    assert name_columns(["3T26", "2T26", "AH%"]) == ["3T26", "2T26", "AH% 3T26 vs 2T26"]
