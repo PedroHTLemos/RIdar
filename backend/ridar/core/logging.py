@@ -7,6 +7,8 @@ def configure_logging(level: str = "INFO") -> None:
     """Configura structlog para emitir linhas JSON no nível informado."""
     numeric_level = logging.getLevelNamesMapping().get(level.upper(), logging.INFO)
     logging.basicConfig(level=numeric_level, format="%(message)s")
+    # httpx registra cada requisição em INFO; no pipeline isso só polui o log.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,

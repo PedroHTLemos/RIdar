@@ -6,6 +6,9 @@
 # Source PDFs are never versioned
 backend/data/pdfs/
 
+# Saídas locais de scripts (relatórios de comparação)
+backend/scripts/out/
+
 # Python
 __pycache__/
 *.py[cod]

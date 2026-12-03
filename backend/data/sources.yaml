@@ -1,12 +1,24 @@
-# Catálogo dos PDFs de releases de resultados. Ainda não há entradas.
-# Os PDFs não são versionados (backend/data/pdfs/ está no .gitignore).
+# Catálogo dos releases de resultados trimestrais.
+# Os PDFs ficam em backend/data/pdfs/ e nunca são versionados.
 #
-# Formato de uma entrada, para referência. A URL deve ser a oficial, preenchida
-# manualmente; não há URL padrão aqui.
+# Campos:
+#   ticker, fiscal_year, fiscal_quarter (1 a 4), quarter_label (ex.: "2T26"),
+#   published_at (data no PDF), source_url (https, URL oficial de RI).
 #
-# - ticker: WEGE3
-#   fiscal_year: 2026
-#   fiscal_quarter: 1
-#   quarter_label: "1T26"
-#   published_at: 2026-04-30
-#   source_url: "<URL oficial do release, preenchida manualmente>"
+# Antes de incluir uma entrada, confira na primeira página do PDF que o trimestre
+# e a data batem. A ingestão também confere o trimestre e falha se não bater.
+
+sources:
+  - ticker: WEGE3
+    fiscal_year: 2026
+    fiscal_quarter: 2
+    quarter_label: "2T26"
+    published_at: 2026-07-22
+    source_url: "https://api.mziq.com/mzfilemanager/v2/d/50c1bd3e-8ac6-42d9-884f-b9d69f690602/9a78cad5-4da1-b36f-38ec-45060792f84c?origin=2"
+
+  - ticker: WEGE3
+    fiscal_year: 2026
+    fiscal_quarter: 3
+    quarter_label: "3T26"
+    published_at: 2026-10-21
+    source_url: "https://api.mziq.com/mzfilemanager/v2/d/50c1bd3e-8ac6-42d9-884f-b9d69f690602/0d843d22-bfd2-85e7-70be-4cfd65c4b0c4?origin=2"

@@ -57,6 +57,8 @@ class Document(Base):
         Text, nullable=False, default="pending", server_default=text("'pending'")
     )
     error: Mapped[str | None] = mapped_column(Text)
+    # Extrator que gerou os chunks (ex.: "docling-2.156.0"). NULL = antes da migração 0002.
+    extractor: Mapped[str | None] = mapped_column(Text)
     ingested_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

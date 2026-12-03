@@ -52,6 +52,28 @@ uv run alembic upgrade head
 uv run uvicorn ridar.api.main:app --reload
 ```
 
+## Ingestão
+
+O catálogo fica em `backend/data/sources.yaml`. Cada entrada tem a URL oficial do release, e a ingestão confere se o trimestre da primeira página bate com o catálogo. Os PDFs são baixados para `backend/data/pdfs/`, que não vai para o git.
+
+A extração usa o [docling](https://github.com/docling-project/docling) (versão fixada em 2.156.0), com OCR desligado e reconhecimento de tabelas ligado. O docling e o pdfplumber ficam só no grupo `ingest` do `uv`: não entram na imagem Docker da API.
+
+```bash
+cd backend
+# Baixa, extrai e faz chunking, sem gravar no banco nem chamar o Gemini
+uv run --group ingest python -m ridar.ingest --ticker WEGE3 --dry-run
+
+# Ingestão real: grava documentos e chunks e gera os embeddings (precisa de GEMINI_API_KEY)
+uv run --group ingest python -m ridar.ingest --ticker WEGE3
+
+# Reprocessa mesmo um documento já embedado: apaga e recria os chunks
+uv run --group ingest python -m ridar.ingest --ticker WEGE3 --force
+```
+
+A ingestão é idempotente: um PDF já embedado (mesmo sha256, extraído pelo mesmo extrator) é pulado. Se o extrator mudar de versão, o documento é reprocessado sem precisar de `--force`. Se a execução for interrompida, a próxima retoma só os chunks sem embedding. Os limites de ritmo do Gemini ficam em `GEMINI_RPM`, `GEMINI_TPM` e `GEMINI_RPD`.
+
+Tabelas viram trechos próprios, com seção, título, unidade e cabeçalho de colunas no topo; cada linha sai como `rótulo | coluna: valor`. Os números ficam como estão no PDF. A unidade (`R$ mil`, `R$ milhões`, `R$ bilhões`) vem da legenda da tabela, do cabeçalho ou do texto logo acima dela na mesma página; quando não há nenhuma, o campo fica vazio.
+
 ## Rodar os testes
 
 ```bash
@@ -61,4 +83,6 @@ uv run mypy
 uv run pytest
 ```
 
-Os testes unitários não precisam de banco: o endpoint `/health` usa um engine mockado.
+Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
+
+Os testes de integração (pipeline contra Postgres) rodam quando `RIDAR_TEST_PG_HOST` está definido. O banco precisa ter nome terminado em `_test`, porque o schema `public` é recriado a cada teste. No CI, o Postgres sobe como serviço.

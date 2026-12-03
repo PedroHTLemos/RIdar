@@ -13,7 +13,6 @@ dependencies = [
     "alembic==1.20.1",
     "pgvector==0.5.1",
     "httpx==0.29.0",
-    "pdfplumber==0.11.11",
     "pyyaml==6.0.4",
     "google-genai==3.7.0",
     "openai==3.63.0",
@@ -28,10 +27,13 @@ dev = [
     "respx==0.23.1",
     "ruff==0.17.6",
     "mypy==2.4.1",
+    "types-pyyaml==6.0.12.20261122",
 ]
-# Grupo opcional para comparar parsers de PDF. Fica fora da imagem Docker.
-compare = [
+# Extração de PDF (docling e pdfplumber). Fica fora da imagem Docker da API.
+# Uso: uv run --group ingest python -m ridar.ingest ...
+ingest = [
     "docling==2.156.0",
+    "pdfplumber==0.11.11",
 ]
 
 [tool.uv]
@@ -49,6 +51,11 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.12"
 strict = true
 files = ["ridar", "tests"]
+
+# docling e pdfplumber só estão instalados no grupo "ingest"; o CI não os instala.
+[[tool.mypy.overrides]]
+module = ["docling.*", "docling_core.*", "pdfplumber.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
