@@ -28,6 +28,7 @@ dev = [
     "respx==0.23.1",
     "ruff==0.17.6",
     "mypy==2.4.1",
+    "types-pyyaml==6.0.12.20261122",
 ]
 # Grupo opcional para comparar parsers de PDF. Fica fora da imagem Docker.
 compare = [
