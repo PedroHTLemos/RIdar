@@ -12,8 +12,9 @@ from ridar.core.db import get_engine
 from ridar.core.logging import configure_logging
 from ridar.db.models import Company
 from ridar.ingest.catalog import CatalogError, SourceEntry, check_known_tickers, load_catalog
+from ridar.ingest.download import local_pdf
 from ridar.ingest.embed import EmbeddingService, RateLimiter
-from ridar.ingest.pipeline import RunReport, run_ingestion
+from ridar.ingest.pipeline import RunReport, default_downloader, run_ingestion
 
 DEFAULT_CATALOG = BACKEND_DIR / "data" / "sources.yaml"
 DEFAULT_DATA_DIR = BACKEND_DIR / "data" / "pdfs"
@@ -31,6 +32,14 @@ def main(argv: list[str] | None = None) -> int:
         "--force",
         action="store_true",
         help="reprocessa mesmo um documento já embedado: apaga e recria os trechos",
+    )
+    parser.add_argument(
+        "--local",
+        action="store_true",
+        help=(
+            "não baixa: usa data/pdfs/<ticker>_<trimestre>.pdf, baixado à mão; "
+            "a URL do catálogo continua sendo a origem"
+        ),
     )
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
@@ -62,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
         entries,
         data_dir=args.data_dir,
         embedder=embedder,
+        downloader=local_pdf if args.local else default_downloader,
         force=args.force,
     )
     print(format_summary(report, entries))

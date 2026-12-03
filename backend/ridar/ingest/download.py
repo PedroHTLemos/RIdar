@@ -89,6 +89,28 @@ def download_pdf(
     )
 
 
+def local_pdf(entry: SourceEntry, data_dir: Path) -> DownloadResult:
+    """Usa um PDF baixado à mão em data_dir/<ticker>_<trimestre>.pdf, sem chamar a URL.
+
+    A URL oficial do catálogo continua sendo a origem do documento; só o download é pulado.
+    """
+    path = pdf_path_for(entry, data_dir)
+    if not path.is_file():
+        raise DownloadError(
+            f"{entry.ticker} {entry.quarter_label}: PDF local não encontrado ({path.name})"
+        )
+    body = path.read_bytes()
+    if not body.startswith(PDF_MAGIC):
+        raise DownloadError(
+            f"{entry.ticker} {entry.quarter_label}: o arquivo local não começa com %PDF"
+        )
+    return DownloadResult(
+        path=path,
+        sha256=hashlib.sha256(body).hexdigest(),
+        size_bytes=len(body),
+    )
+
+
 def _get(http: httpx.Client, url: str) -> httpx.Response:
     response = http.get(url)
     response.raise_for_status()
