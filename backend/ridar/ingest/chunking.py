@@ -101,9 +101,9 @@ def table_row_lines(table: TableBlock) -> list[str]:
     for row in table.rows:
         label = row[0] if row and row[0] else "sem rótulo"
         pairs = [
-            f" | {table.headers[position]}: {value}"
+            f" | {table.headers[position - 1]}: {value}"
             for position, value in enumerate(row[1:], start=1)
-            if value and position < len(table.headers)
+            if value and position - 1 < len(table.headers)
         ]
         lines.append(label + "".join(pairs))
     return lines

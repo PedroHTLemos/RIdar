@@ -59,8 +59,8 @@ class TableBlock:
     index: int  # ordem da tabela na página, base 1
     title: str | None  # legenda da tabela, quando existe
     unit: str | None
-    headers: list[str]
-    rows: list[list[str]]  # valores como estão no PDF
+    headers: list[str]  # só as colunas de valor; a coluna de rótulo não entra
+    rows: list[list[str]]  # linha completa, rótulo na posição 0; valores como estão no PDF
     unit_source: UnitSource | None = None
     unit_page: int | None = None
 

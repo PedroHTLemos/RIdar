@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ridar.ingest.blocks import Block, ExtractedDocument, TableBlock, TextBlock, find_unit
-from ridar.ingest.tables import resolve_unit
+from ridar.ingest.tables import resolve_unit, shape_table
 
 EXTRACTOR_NAME = "docling-2.156.0"
 
@@ -139,17 +139,18 @@ def _table_block(
     ]
     if not header_rows and grid:
         header_rows = [0]
-    headers = []
+    full_header = []
     for column in range(width):
         parts = list(dict.fromkeys(texts[i][column] for i in header_rows if texts[i][column]))
-        headers.append(" ".join(parts) or f"coluna {column + 1}")
+        full_header.append(" ".join(parts))
     rows = [texts[i] for i in range(len(texts)) if i not in header_rows and any(texts[i])]
+    headers, rows = shape_table(full_header, rows)
 
     caption = _caption(item, document)
     resolved = resolve_unit(
         page=page,
         caption=caption or None,
-        header_text=" ".join(headers),
+        header_text=" ".join(full_header),
         preceding=preceding,
         page_unit=page_unit,
         document_unit=document_unit,

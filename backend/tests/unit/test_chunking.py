@@ -26,7 +26,7 @@ def _table(
         index=1,
         title=title,
         unit=unit,
-        headers=["Indicador", "2T26", "1T26"],
+        headers=["2T26", "1T26"],
         rows=data,
         unit_source=unit_source,
         unit_page=page if unit_source == "page" else None,
@@ -121,7 +121,7 @@ def test_small_table_is_one_whole_chunk_with_header_and_rows() -> None:
     content = chunks[0].content
     assert content.startswith("Seção: Desempenho\nTabela 1 da página 2: Resultado consolidado\n")
     assert "Unidade: R$ mil (declarada na página 2)\n" in content
-    assert "Colunas: Indicador | 2T26 | 1T26" in content
+    assert "Colunas: 2T26 | 1T26" in content
     assert "Item 1 | 2T26: 1000,5 | 1T26: 900,0" in content
     assert "Item 2 | 2T26: 2000,5 | 1T26: 1800,0" in content
 
@@ -143,7 +143,7 @@ def test_empty_cells_are_left_out_of_row_text() -> None:
         index=1,
         title=None,
         unit=None,
-        headers=["Indicador", "2T26", "1T26"],
+        headers=["2T26", "1T26"],
         rows=[["Margem bruta", "", "18,2%"], ["", "1", "2"]],
     )
 
@@ -160,7 +160,7 @@ def test_large_table_is_split_by_rows_repeating_header_title_and_unit() -> None:
     for piece in pieces:
         assert piece.startswith("Seção: Desempenho\nTabela 1 da página 2: Resultado consolidado\n")
         assert "Unidade: R$ mil" in piece
-        assert "Colunas: Indicador | 2T26 | 1T26" in piece
+        assert "Colunas: 2T26 | 1T26" in piece
         assert estimate_tokens(piece) <= MAX_TOKENS
 
 
@@ -228,3 +228,20 @@ def test_unit_origin_is_shown_in_the_header() -> None:
     content = table_chunks(table)[0]
 
     assert "Unidade: R$ mil (declarada na página 1, primeira do documento)" in content
+
+
+def test_variation_columns_are_named_by_their_periods_in_the_header() -> None:
+    table = TableBlock(
+        page=1,
+        section=None,
+        index=1,
+        title=None,
+        unit=None,
+        headers=["3T26", "2T26", "AH% 3T26 vs 2T26", "3T25", "AH% 3T26 vs 3T25"],
+        rows=[["Receita", "1", "2", "3", "4", "5"]],
+    )
+
+    content = table_chunks(table)[0]
+
+    assert "Colunas: 3T26 | 2T26 | AH% 3T26 vs 2T26 | 3T25 | AH% 3T26 vs 3T25" in content
+    assert "Receita | 3T26: 1 | 2T26: 2 | AH% 3T26 vs 2T26: 3" in content

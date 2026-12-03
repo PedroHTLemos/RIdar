@@ -1,4 +1,4 @@
-from ridar.ingest.tables import resolve_unit
+from ridar.ingest.tables import name_variations, resolve_unit, shape_table
 
 
 def _resolve(**overrides: object) -> tuple[str, str, int | None] | None:
@@ -46,3 +46,60 @@ def test_unit_falls_back_to_first_declaration_in_the_document() -> None:
 
 def test_no_declaration_anywhere_means_no_unit() -> None:
     assert _resolve(caption="Crescimento de 5,7%") is None
+
+
+def test_variation_columns_take_the_two_periods_before_them() -> None:
+    header = ["Indicador", "3T26", "2T26", "AH%", "3T25", "AH%", "09M26", "09M25", "AH%"]
+    rows = [["Receita", "1", "2", "3", "4", "5", "6", "7", "8"]]
+
+    headers, _ = shape_table(header, rows)
+
+    assert headers == [
+        "3T26",
+        "2T26",
+        "AH% 3T26 vs 2T26",
+        "3T25",
+        "AH% 3T26 vs 3T25",
+        "09M26",
+        "09M25",
+        "AH% 09M26 vs 09M25",
+    ]
+
+
+def test_variation_rows_are_named_like_columns() -> None:
+    rows = [["3T26", "1"], ["2T26", "2"], ["Δ%", "3"], ["3T25", "4"], ["Δ%", "5"]]
+
+    _, shaped = shape_table(["Indicador", "Valor"], rows)
+
+    assert [row[0] for row in shaped] == [
+        "3T26",
+        "2T26",
+        "Δ% 3T26 vs 2T26",
+        "3T25",
+        "Δ% 3T26 vs 3T25",
+    ]
+
+
+def test_label_column_name_is_not_a_value_column() -> None:
+    headers, shaped = shape_table(
+        ["ROL", "Mercado Interno", "Mercado Externo"], [["3T26", "1", "2"]]
+    )
+
+    assert headers == ["Mercado Interno", "Mercado Externo"]
+    assert shaped == [["3T26", "1", "2"]]
+
+
+def test_empty_label_header_is_dropped_and_empty_value_header_is_numbered() -> None:
+    headers, _ = shape_table(["", "2T26", ""], [["Receita", "1", "2"]])
+
+    assert headers == ["2T26", "coluna 3"]
+
+
+def test_label_with_another_currency_is_kept_as_is() -> None:
+    _, shaped = shape_table(["", "2T26"], [["Mercado Externo em US$", "1"]])
+
+    assert shaped[0][0] == "Mercado Externo em US$"
+
+
+def test_variation_without_a_period_before_keeps_its_name() -> None:
+    assert name_variations(["AH%", "2T26"]) == ["AH%", "2T26"]
