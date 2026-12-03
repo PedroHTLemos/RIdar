@@ -1,4 +1,4 @@
-from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock
+from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock, UnitSource
 from ridar.ingest.chunking import (
     MAX_TOKENS,
     OVERLAP_TOKENS,
@@ -17,6 +17,7 @@ def _table(
     title: str | None = "Resultado consolidado",
     unit: str | None = "R$ mil",
     section: str | None = "Desempenho",
+    unit_source: UnitSource | None = "page",
 ) -> TableBlock:
     data = [[f"Item {i}", f"{i * 1000},5", f"{i * 900},0"] for i in range(1, rows + 1)]
     return TableBlock(
@@ -27,6 +28,8 @@ def _table(
         unit=unit,
         headers=["Indicador", "2T26", "1T26"],
         rows=data,
+        unit_source=unit_source,
+        unit_page=page if unit_source == "page" else None,
     )
 
 
@@ -117,7 +120,7 @@ def test_small_table_is_one_whole_chunk_with_header_and_rows() -> None:
     assert [c.kind for c in chunks] == ["table"]
     content = chunks[0].content
     assert content.startswith("Seção: Desempenho\nTabela 1 da página 2: Resultado consolidado\n")
-    assert "Unidade: R$ mil\n" in content
+    assert "Unidade: R$ mil (declarada na página 2)\n" in content
     assert "Colunas: Indicador | 2T26 | 1T26" in content
     assert "Item 1 | 2T26: 1000,5 | 1T26: 900,0" in content
     assert "Item 2 | 2T26: 2000,5 | 1T26: 1800,0" in content
@@ -207,3 +210,21 @@ def test_build_chunks_sets_metadata_and_sequential_index() -> None:
 
 def test_overlap_constant_is_documented_value() -> None:
     assert (MAX_TOKENS, OVERLAP_TOKENS) == (500, 50)
+
+
+def test_unit_origin_is_shown_in_the_header() -> None:
+    table = TableBlock(
+        page=2,
+        section=None,
+        index=1,
+        title=None,
+        unit="R$ mil",
+        headers=["2T26"],
+        rows=[["Receita", "10143,6"]],
+        unit_source="document",
+        unit_page=1,
+    )
+
+    content = table_chunks(table)[0]
+
+    assert "Unidade: R$ mil (declarada na página 1, primeira do documento)" in content

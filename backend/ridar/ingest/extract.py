@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from ridar.ingest.blocks import Block, ExtractedDocument, TableBlock, TextBlock, find_unit
+from ridar.ingest.tables import resolve_unit
 
 EXTRACTOR_NAME = "docling-2.156.0"
 
@@ -61,6 +62,22 @@ def blocks_from_docling(document: Any) -> ExtractedDocument:
         if caption
     }
 
+    # Declarações de unidade no texto, em ordem de leitura: alimentam os fallbacks por página
+    # e por documento. Quem declara a unidade pode estar depois da tabela.
+    declared: list[tuple[int, str]] = []
+    for item in items:
+        if isinstance(item, TextItem):
+            text = _clean(item.text)
+            if not text or text in table_captions:
+                continue
+            unit = find_unit(text)
+            if unit:
+                declared.append((_page(item), unit))
+    page_units: dict[int, str] = {}
+    for page, unit in declared:
+        page_units.setdefault(page, unit)
+    document_unit = (declared[0][1], declared[0][0]) if declared else None
+
     blocks: list[Block] = []
     section: str | None = None
     table_counts: dict[int, int] = {}
@@ -77,6 +94,8 @@ def blocks_from_docling(document: Any) -> ExtractedDocument:
                     section=section,
                     index=table_counts[page],
                     preceding=last_text.get(page),
+                    page_unit=page_units.get(page),
+                    document_unit=document_unit,
                 )
             )
         elif isinstance(item, TextItem):
@@ -100,6 +119,8 @@ def _table_block(
     section: str | None,
     index: int,
     preceding: str | None,
+    page_unit: str | None,
+    document_unit: tuple[str, int] | None,
 ) -> TableBlock:
     grid: list[list[Any]] = item.data.grid
     width = max((len(row) for row in grid), default=0)
@@ -125,7 +146,15 @@ def _table_block(
     rows = [texts[i] for i in range(len(texts)) if i not in header_rows and any(texts[i])]
 
     caption = _caption(item, document)
-    unit = find_unit(caption) or find_unit(" ".join(headers)) or find_unit(preceding)
+    resolved = resolve_unit(
+        page=page,
+        caption=caption or None,
+        header_text=" ".join(headers),
+        preceding=preceding,
+        page_unit=page_unit,
+        document_unit=document_unit,
+    )
+    unit, source, unit_page = resolved if resolved else (None, None, None)
     return TableBlock(
         page=page,
         section=section,
@@ -134,6 +163,8 @@ def _table_block(
         unit=unit,
         headers=headers,
         rows=rows,
+        unit_source=source,
+        unit_page=unit_page,
     )
 
 

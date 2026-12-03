@@ -6,6 +6,7 @@ do chunking e do pipeline montam blocos à mão, sem o docling.
 
 import re
 from dataclasses import dataclass
+from typing import Literal
 
 UNIT_RE = re.compile(r"R\$\s*(bilh(?:ões|oes)|milh(?:ões|oes)|mil)\b|\(em R\$\)", re.IGNORECASE)
 QUARTER_RE = re.compile(r"\b([1-4])T\s?(\d{4}|\d{2})\b")
@@ -46,6 +47,11 @@ class TextBlock:
     text: str
 
 
+UnitSource = Literal["table", "above", "page", "document"]
+# table: legenda ou cabeçalho da tabela; above: texto logo acima; page: outra declaração na
+# mesma página; document: primeira declaração do documento (unit_page diz em qual página).
+
+
 @dataclass(frozen=True)
 class TableBlock:
     page: int
@@ -54,7 +60,9 @@ class TableBlock:
     title: str | None  # legenda da tabela, quando existe
     unit: str | None
     headers: list[str]
-    rows: list[list[str]]  # valores como estão no PDF; números não são convertidos
+    rows: list[list[str]]  # valores como estão no PDF
+    unit_source: UnitSource | None = None
+    unit_page: int | None = None
 
 
 Block = TextBlock | TableBlock

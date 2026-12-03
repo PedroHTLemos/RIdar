@@ -78,9 +78,21 @@ def table_header_lines(table: TableBlock) -> list[str]:
         lines.append(f"Seção: {table.section}")
     lines.append(f"Tabela {table.index} da página {table.page}: {table.title or 'sem título'}")
     if table.unit:
-        lines.append(f"Unidade: {table.unit}")
+        lines.append(f"Unidade: {table.unit}{_unit_origin(table)}")
     lines.append("Colunas: " + " | ".join(table.headers))
     return lines
+
+
+def _unit_origin(table: TableBlock) -> str:
+    if table.unit_source == "table":
+        return " (declarada na tabela)"
+    if table.unit_source == "above":
+        return f" (texto acima da tabela, página {table.unit_page})"
+    if table.unit_source == "page":
+        return f" (declarada na página {table.unit_page})"
+    if table.unit_source == "document":
+        return f" (declarada na página {table.unit_page}, primeira do documento)"
+    return ""
 
 
 def table_row_lines(table: TableBlock) -> list[str]:
