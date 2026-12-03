@@ -52,6 +52,21 @@ uv run alembic upgrade head
 uv run uvicorn ridar.api.main:app --reload
 ```
 
+## Ingestão
+
+O catálogo fica em `backend/data/sources.yaml`. Cada entrada tem a URL oficial do release, e a ingestão confere se o trimestre da primeira página bate com o catálogo. Os PDFs são baixados para `backend/data/pdfs/`, que não vai para o git.
+
+```bash
+cd backend
+# Baixa, extrai e faz chunking, sem gravar no banco nem chamar o Gemini
+uv run python -m ridar.ingest --ticker WEGE3 --dry-run
+
+# Ingestão real: grava documentos e chunks e gera os embeddings (precisa de GEMINI_API_KEY)
+uv run python -m ridar.ingest --ticker WEGE3
+```
+
+A ingestão é idempotente: um PDF já embedado (mesmo sha256) é pulado. Se a execução for interrompida, a próxima retoma só os chunks sem embedding. Os limites de ritmo do Gemini ficam em `GEMINI_RPM`, `GEMINI_TPM` e `GEMINI_RPD`.
+
 ## Rodar os testes
 
 ```bash
@@ -61,4 +76,6 @@ uv run mypy
 uv run pytest
 ```
 
-Os testes unitários não precisam de banco: o endpoint `/health` usa um engine mockado.
+Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
+
+Os testes de integração (pipeline contra Postgres) rodam quando `RIDAR_TEST_PG_HOST` está definido. O banco precisa ter nome terminado em `_test`, porque o schema `public` é recriado a cada teste. No CI, o Postgres sobe como serviço.
