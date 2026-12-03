@@ -17,7 +17,7 @@ def test_prompt_numbers_excerpts_and_names_the_version() -> None:
     assert "[2] WEGE3 · 3T26 · página 3 · texto" in user
     assert "Pergunta: Qual a receita?" in user
     assert "json" in messages[0]["content"].lower()
-    assert PROMPT_VERSION.startswith("v2")
+    assert PROMPT_VERSION.startswith("v3")
     assert "moeda e escala" in messages[0]["content"]
 
 
@@ -102,3 +102,10 @@ def test_prompt_asks_for_currency_and_scale_in_numeric_answers() -> None:
 
     assert "US$ 1.320.996 mil" in system
     assert "escala não informada no trecho" in system
+
+
+def test_scale_exception_only_with_the_same_value_in_a_cited_excerpt() -> None:
+    system = build_messages("Qual a receita?", [])[0]["content"]
+
+    assert "outro trecho citado na mesma resposta trouxer o mesmo valor" in system
+    assert "Nunca use escala de outra tabela, página ou documento." in system

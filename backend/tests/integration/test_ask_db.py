@@ -206,7 +206,7 @@ def test_answer_with_citation_is_returned_and_logged(base: Engine) -> None:
     log = _logs(base)[-1]
     assert log.refused is False
     assert log.model == "deepseek-flash"
-    assert log.prompt_version.startswith("v2")
+    assert log.prompt_version.startswith("v3")
     assert log.input_tokens == 900
 
 
