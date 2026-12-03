@@ -87,9 +87,14 @@ def _build_embedder() -> EmbeddingService:
         model=settings.gemini_embedding_model,
         dimensions=settings.embedding_dimensions,
     )
-    limiter = RateLimiter(rpm=settings.gemini_rpm, tpm=settings.gemini_tpm, rpd=settings.gemini_rpd)
+    limiter = RateLimiter(
+        rpm=settings.gemini_rpm,
+        tpm=settings.gemini_tpm,
+        rpd=settings.gemini_rpd,
+        count_mode=settings.gemini_count_mode,
+    )
     label = f"{settings.gemini_embedding_model}@{settings.embedding_dimensions}"
-    return EmbeddingService(client, limiter, label)
+    return EmbeddingService(client, limiter, label, batch_size=settings.gemini_batch_size)
 
 
 def format_summary(report: RunReport, entries: list[SourceEntry]) -> str:

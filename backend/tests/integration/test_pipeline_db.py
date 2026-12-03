@@ -425,3 +425,70 @@ def test_last_page_beyond_the_pdf_fails_the_document(
     assert report.documents[0].status == "failed"
     assert "passa do número de páginas" in (report.documents[0].error or "")
     assert client.batch_sizes == []
+
+
+def _must_not_extract(path: Path, page_range: tuple[int, int] | None = None) -> ExtractedDocument:
+    raise AssertionError("a retomada não deveria reextrair o PDF")
+
+
+def _interrupt(engine: Engine) -> None:
+    """Deixa o documento como uma execução que falhou no embedding no meio do caminho."""
+    with Session(engine) as session, session.begin():
+        session.execute(update(Chunk).where(Chunk.id % 3 == 0).values(embedding=None))
+        document = session.scalars(select(Document)).one()
+        document.status = "failed"
+        document.error = "embedding: ClientError"
+
+
+def test_resume_skips_extraction_and_embeds_only_pending(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    total = _chunk_count(engine)
+    _interrupt(engine)
+    pending = _pending_count(engine)
+    before = sum(client.batch_sizes)
+
+    report = run_ingestion(
+        engine,
+        entries,
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=_must_not_extract,
+    )
+
+    assert report.documents[0].status == "embedded"
+    assert 0 < pending < total
+    assert sum(client.batch_sizes) - before == pending
+    assert _pending_count(engine) == 0
+    assert _chunk_count(engine) == total
+
+
+def test_resume_is_not_taken_when_forced(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    _interrupt(engine)
+    extracted: list[Path] = []
+
+    def counting_extract(
+        path: Path, page_range: tuple[int, int] | None = None
+    ) -> ExtractedDocument:
+        extracted.append(path)
+        return paged_fake_extract(path, page_range)
+
+    run_ingestion(
+        engine,
+        entries,
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=counting_extract,
+        force=True,
+    )
+
+    assert len(extracted) == 1
+    assert _pending_count(engine) == 0

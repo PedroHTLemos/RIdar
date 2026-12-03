@@ -95,6 +95,10 @@ def _process(
     doc = DocumentReport(ticker=entry.ticker, quarter_label=entry.quarter_label)
     try:
         download = downloader(entry, data_dir)
+        if embedder is not None and not force:
+            resumed_id = _resumable_document_id(engine, entry, download.sha256)
+            if resumed_id is not None:
+                return _resume_embedding(engine, entry, doc, resumed_id, embedder)
         extracted = extract(download.path, entry.page_range)
         quarter = resolve_quarter(extracted, lambda: page_one_text_with_pdfplumber(download.path))
     except (DownloadError, ExtractionError) as exc:
@@ -135,6 +139,54 @@ def _process(
         return doc
     assert embedder is not None
     return _persist_and_embed(engine, entry, doc, download, extracted, chunks, embedder, force)
+
+
+def _resumable_document_id(engine: Engine, entry: SourceEntry, sha256: str) -> int | None:
+    """Documento com o mesmo PDF e extrator, com chunks gravados e status extracted ou failed.
+
+    A retomada embeda só os chunks pendentes: não reextrai o PDF nem repete as checagens,
+    que já passaram na primeira vez (chunks só são gravados depois delas).
+    """
+    extractor = extractor_label(entry.page_range)
+    with Session(engine) as session:
+        existing = _find_document(session, entry)
+        if (
+            existing is None
+            or existing.sha256 != sha256
+            or existing.extractor != extractor
+            or existing.status not in ("extracted", "failed")
+        ):
+            return None
+        stored = (
+            session.scalar(
+                select(func.count()).select_from(Chunk).where(Chunk.document_id == existing.id)
+            )
+            or 0
+        )
+        return existing.id if stored > 0 else None
+
+
+def _resume_embedding(
+    engine: Engine,
+    entry: SourceEntry,
+    doc: DocumentReport,
+    document_id: int,
+    embedder: EmbeddingService,
+) -> DocumentReport:
+    with Session(engine) as session:
+        document = session.get(Document, document_id)
+        doc.pages = (document.page_count or 0) if document is not None else 0
+        kinds = dict(
+            session.execute(
+                select(Chunk.kind, func.count())
+                .where(Chunk.document_id == document_id)
+                .group_by(Chunk.kind)
+            ).all()
+        )
+    doc.text_chunks = int(kinds.get("text", 0))
+    doc.table_chunks = int(kinds.get("table", 0))
+    log.info("document_resumed", ticker=entry.ticker, label=entry.quarter_label)
+    return _embed_stored(engine, entry, doc, document_id, embedder)
 
 
 def _persist_and_embed(
@@ -188,6 +240,16 @@ def _persist_and_embed(
     else:
         document_id = _store(engine, entry, download, extracted.page_count, chunks, extractor)
 
+    return _embed_stored(engine, entry, doc, document_id, embedder)
+
+
+def _embed_stored(
+    engine: Engine,
+    entry: SourceEntry,
+    doc: DocumentReport,
+    document_id: int,
+    embedder: EmbeddingService,
+) -> DocumentReport:
     try:
         doc.embedded = embedder.embed_pending(engine, document_id)
     except DailyQuotaExhausted as exc:
