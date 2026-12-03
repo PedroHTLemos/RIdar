@@ -18,16 +18,16 @@ from ridar.ingest.chunking import ChunkRecord, build_chunks
 from ridar.ingest.download import DownloadError, DownloadResult, IngestError, download_pdf
 from ridar.ingest.embed import DailyQuotaExhausted, EmbeddingService
 from ridar.ingest.extract import (
-    EXTRACTOR_NAME,
     ExtractionError,
     extract_document,
+    extractor_label,
     page_one_text_with_pdfplumber,
 )
 
 log = structlog.get_logger(__name__)
 
 Downloader = Callable[[SourceEntry, Path], DownloadResult]
-Extractor = Callable[[Path], ExtractedDocument]
+Extractor = Callable[[Path, tuple[int, int] | None], ExtractedDocument]
 
 
 def default_downloader(entry: SourceEntry, data_dir: Path) -> DownloadResult:
@@ -95,12 +95,21 @@ def _process(
     doc = DocumentReport(ticker=entry.ticker, quarter_label=entry.quarter_label)
     try:
         download = downloader(entry, data_dir)
-        extracted = extract(download.path)
+        extracted = extract(download.path, entry.page_range)
         quarter = resolve_quarter(extracted, lambda: page_one_text_with_pdfplumber(download.path))
     except (DownloadError, ExtractionError) as exc:
         return _fail(engine, entry, doc, str(exc), dry_run)
 
     doc.pages = extracted.page_count
+    if entry.last_page is not None and entry.last_page > extracted.page_count:
+        return _fail(
+            engine,
+            entry,
+            doc,
+            f"last_page ({entry.last_page}) passa do número de páginas do PDF "
+            f"({extracted.page_count})",
+            dry_run,
+        )
     if quarter != (entry.fiscal_quarter, entry.fiscal_year):
         found = f"{quarter[0]}T{quarter[1]}" if quarter else "não encontrado"
         return _fail(
@@ -138,12 +147,13 @@ def _persist_and_embed(
     embedder: EmbeddingService,
     force: bool,
 ) -> DocumentReport:
+    extractor = extractor_label(entry.page_range)
     with Session(engine) as session:
         existing = _find_document(session, entry)
         existing_id = existing.id if existing is not None else None
         existing_status = existing.status if existing is not None else None
         same_pdf = existing is not None and existing.sha256 == download.sha256
-        same_extractor = existing is not None and existing.extractor == EXTRACTOR_NAME
+        same_extractor = existing is not None and existing.extractor == extractor
         if same_pdf and same_extractor and existing_status == "embedded" and not force:
             doc.status = "skipped"
             log.info("document_skipped", ticker=entry.ticker, label=entry.quarter_label)
@@ -176,7 +186,7 @@ def _persist_and_embed(
     if resumable and existing_id is not None:
         document_id = existing_id
     else:
-        document_id = _store(engine, entry, download, extracted.page_count, chunks)
+        document_id = _store(engine, entry, download, extracted.page_count, chunks, extractor)
 
     try:
         doc.embedded = embedder.embed_pending(engine, document_id)
@@ -219,6 +229,7 @@ def _store(
     download: DownloadResult,
     page_count: int,
     chunks: list[ChunkRecord],
+    extractor: str,
 ) -> int:
     """Cria ou atualiza o documento e recria os chunks numa única transação."""
     with Session(engine) as session, session.begin():
@@ -237,7 +248,7 @@ def _store(
         document.published_at = entry.published_at
         document.source_url = entry.source_url
         document.sha256 = download.sha256
-        document.extractor = EXTRACTOR_NAME
+        document.extractor = extractor
         document.page_count = page_count
         document.status = "extracted"
         document.error = None

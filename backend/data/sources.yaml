@@ -46,19 +46,27 @@ sources:
     source_url: "https://filemanager-cdn.mziq.com/published/25fdf098-34f5-4608-b7fa-17d60b2de47d/fbcafe5c-10a1-4ea6-b4df-bd03e7aa0366"
 
   # published_at = data de criação do PDF (metadado)
+  # Intervalo: Análise Gerencial da Operação (p. 3 a 33). A p. 34 está em branco e a p. 35
+  # começa as Demonstrações Contábeis, que ficam fora da base.
   - ticker: ITUB4
     fiscal_year: 2026
     fiscal_quarter: 3
     quarter_label: "3T26"
     published_at: 2026-10-22
+    first_page: 1
+    last_page: 33
     source_url: "https://filemanager-cdn.mziq.com/published/42787847-4cf6-4461-94a5-40ed237dca33/204f63e4-ab81-4618-9707-de0a1be27314"
 
   # published_at = data de criação do PDF (metadado). Baixado à mão: use --local.
+  # Intervalo: Análise Gerencial da Operação (p. 3 a 33). A p. 34 está em branco e a p. 35
+  # começa as Demonstrações Contábeis, que ficam fora da base.
   - ticker: ITUB4
     fiscal_year: 2026
     fiscal_quarter: 2
     quarter_label: "2T26"
     published_at: 2026-08-03
+    first_page: 1
+    last_page: 33
     source_url: "https://www.itau.com.br/download-file/v2/d/42787847-4cf6-4461-94a5-40ed237dca33/e950fa46-4ba0-6db4-e324-23883f242e73?origin=2"
 
   # published_at = data de criação do PDF (metadado). Baixado à mão: use --local.

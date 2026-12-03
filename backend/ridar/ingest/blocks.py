@@ -122,3 +122,15 @@ def resolve_quarter(
     if found is not None:
         return found
     return extracted.quarter_in_pages((2, 3))
+
+
+def keep_pages(doc: ExtractedDocument, page_range: tuple[int, int] | None) -> ExtractedDocument:
+    """Só os blocos do intervalo (base 1, inclusivo). Os números de página não mudam.
+
+    None devolve o documento como está.
+    """
+    if page_range is None:
+        return doc
+    first, last = page_range
+    kept = [block for block in doc.blocks if first <= block.page <= last]
+    return ExtractedDocument(page_count=doc.page_count, blocks=kept)

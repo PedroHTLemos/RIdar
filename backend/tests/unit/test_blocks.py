@@ -6,9 +6,10 @@ from ridar.ingest.blocks import (
     TextBlock,
     find_quarter,
     find_unit,
+    keep_pages,
     resolve_quarter,
 )
-from ridar.ingest.extract import EXTRACTOR_NAME
+from ridar.ingest.extract import EXTRACTOR_NAME, extractor_label
 
 
 @pytest.mark.parametrize(
@@ -153,3 +154,34 @@ def test_extractor_name_is_the_pinned_docling_version() -> None:
 )
 def test_find_unit_recognizes_dollars(text: str, expected: str) -> None:
     assert find_unit(text) == expected
+
+
+def _pages_doc() -> ExtractedDocument:
+    return ExtractedDocument(
+        page_count=5,
+        blocks=[
+            TextBlock(page=1, section=None, text="capa"),
+            TextBlock(page=3, section=None, text="análise"),
+            TextBlock(page=5, section=None, text="fim da análise"),
+            TextBlock(page=6, section=None, text="demonstrações"),
+        ],
+    )
+
+
+def test_keep_pages_drops_blocks_outside_the_range_and_keeps_page_numbers() -> None:
+    kept = keep_pages(_pages_doc(), (3, 5))
+
+    texts = [(b.page, b.text) for b in kept.blocks if isinstance(b, TextBlock)]
+    assert texts == [(3, "análise"), (5, "fim da análise")]
+    assert kept.page_count == 5
+
+
+def test_keep_pages_without_range_returns_everything() -> None:
+    doc = _pages_doc()
+
+    assert keep_pages(doc, None) is doc
+
+
+def test_extractor_label_includes_the_page_range() -> None:
+    assert extractor_label(None) == EXTRACTOR_NAME
+    assert extractor_label((1, 33)) == f"{EXTRACTOR_NAME}@p1-33"

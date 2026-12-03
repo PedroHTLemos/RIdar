@@ -17,7 +17,7 @@ from tenacity import wait_none
 
 from ridar.db.models import Chunk, Document
 from ridar.ingest import pipeline
-from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock
+from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock, keep_pages
 from ridar.ingest.catalog import SourceEntry
 from ridar.ingest.download import DownloadError, DownloadResult, pdf_path_for
 from ridar.ingest.embed import EmbeddingService, RateLimiter
@@ -46,6 +46,11 @@ def fake_extract(path: Path) -> ExtractedDocument:
             ),
         ],
     )
+
+
+def paged_fake_extract(path: Path, page_range: tuple[int, int] | None = None) -> ExtractedDocument:
+    """Como extract_document: aplica o intervalo de páginas sobre o extrator falso."""
+    return keep_pages(fake_extract(path), page_range)
 
 
 class FakeDownloader:
@@ -107,7 +112,7 @@ def _run(
         data_dir=tmp_path,
         embedder=_service(client),
         downloader=downloader,
-        extract=fake_extract,
+        extract=paged_fake_extract,
         force=force,
     )
 
@@ -311,7 +316,7 @@ def _run_with_cover_missing(
         data_dir=tmp_path,
         embedder=_service(client),
         downloader=downloader,
-        extract=_cover_missing_extract,
+        extract=lambda path, page_range: keep_pages(_cover_missing_extract(path), page_range),
     )
 
 
@@ -346,4 +351,77 @@ def test_different_quarter_from_cover_text_still_fails(
 
     assert report.documents[0].status == "failed"
     assert "não bate" in (report.documents[0].error or "")
+    assert client.batch_sizes == []
+
+
+def _run_range(
+    engine: Engine,
+    tmp_path: Path,
+    client: FakeEmbeddingClient,
+    entry: SourceEntry,
+    downloader: FakeDownloader,
+) -> RunReport:
+    return run_ingestion(
+        engine,
+        [entry],
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=paged_fake_extract,
+    )
+
+
+def _range_entry(first: int, last: int | None) -> SourceEntry:
+    return SourceEntry(
+        ticker="WEGE3",
+        fiscal_year=2026,
+        fiscal_quarter=3,
+        quarter_label="3T26",
+        published_at=date(2026, 10, 21),
+        source_url="https://files.example.invalid/weg-3t26.pdf",
+        first_page=first,
+        last_page=last,
+    )
+
+
+def test_page_range_keeps_the_original_page_numbers(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELEASE 3T26")
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+
+    report = _run_range(engine, tmp_path, client, _range_entry(2, 2), downloader)
+
+    assert report.documents[0].status == "embedded"
+    with Session(engine) as session:
+        pages = set(session.scalars(select(Chunk.page)))
+    assert pages == {2}
+
+
+def test_changing_the_page_range_reprocesses_without_force(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELEASE 3T26")
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+    _run_range(engine, tmp_path, client, _range_entry(1, None), downloader)
+
+    report = _run_range(engine, tmp_path, client, _range_entry(1, 1), downloader)
+
+    assert report.documents[0].status == "embedded"
+    assert _document(engine, 3).extractor == "docling-2.156.0@p1-1"
+
+
+def test_last_page_beyond_the_pdf_fails_the_document(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELEASE 3T26")
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+
+    report = _run_range(engine, tmp_path, client, _range_entry(1, 9), downloader)
+
+    assert report.documents[0].status == "failed"
+    assert "passa do número de páginas" in (report.documents[0].error or "")
     assert client.batch_sizes == []

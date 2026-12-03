@@ -26,6 +26,16 @@ class SourceEntry(BaseModel):
     quarter_label: str
     published_at: date
     source_url: str
+    # Intervalo de páginas (base 1, inclusivo). Ausente: o documento inteiro.
+    first_page: int = Field(default=1, ge=1)
+    last_page: int | None = Field(default=None, ge=1)
+
+    @property
+    def page_range(self) -> tuple[int, int] | None:
+        """(primeira, última) página a extrair, ou None para o documento inteiro."""
+        if self.first_page == 1 and self.last_page is None:
+            return None
+        return (self.first_page, self.last_page if self.last_page is not None else 10**6)
 
     @field_validator("source_url")
     @classmethod
@@ -34,6 +44,15 @@ class SourceEntry(BaseModel):
         if parsed.scheme != "https" or not parsed.netloc:
             raise ValueError("source_url deve ser uma URL https completa")
         return value
+
+    @model_validator(mode="after")
+    def _pages_in_order(self) -> Self:
+        if self.last_page is not None and self.last_page < self.first_page:
+            raise ValueError(
+                f"last_page ({self.last_page}) não pode ser menor que first_page "
+                f"({self.first_page})"
+            )
+        return self
 
     @model_validator(mode="after")
     def _label_matches_quarter(self) -> Self:
