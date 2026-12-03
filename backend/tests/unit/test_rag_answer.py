@@ -17,7 +17,8 @@ def test_prompt_numbers_excerpts_and_names_the_version() -> None:
     assert "[2] WEGE3 · 3T26 · página 3 · texto" in user
     assert "Pergunta: Qual a receita?" in user
     assert "json" in messages[0]["content"].lower()
-    assert PROMPT_VERSION.startswith("v1")
+    assert PROMPT_VERSION.startswith("v2")
+    assert "moeda e escala" in messages[0]["content"]
 
 
 def test_valid_citations_are_kept() -> None:
@@ -94,3 +95,10 @@ def test_parse_reads_json_reply() -> None:
 def test_parse_rejects_output_outside_the_contract(content: str) -> None:
     with pytest.raises(ModelOutputError):
         parse_model_reply(content)
+
+
+def test_prompt_asks_for_currency_and_scale_in_numeric_answers() -> None:
+    system = build_messages("Qual a receita?", [])[0]["content"]
+
+    assert "US$ 1.320.996 mil" in system
+    assert "escala não informada no trecho" in system
