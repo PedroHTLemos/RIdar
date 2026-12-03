@@ -1,0 +1,12 @@
+# Catálogo dos PDFs de releases de resultados. Ainda não há entradas.
+# Os PDFs não são versionados (backend/data/pdfs/ está no .gitignore).
+#
+# Formato de uma entrada, para referência. A URL deve ser a oficial, preenchida
+# manualmente; não há URL padrão aqui.
+#
+# - ticker: WEGE3
+#   fiscal_year: 2026
+#   fiscal_quarter: 1
+#   quarter_label: "1T26"
+#   published_at: 2026-04-30
+#   source_url: "<URL oficial do release, preenchida manualmente>"
