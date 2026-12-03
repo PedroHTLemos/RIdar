@@ -1,14 +1,45 @@
-"""Cliente do Gemini para embeddings (gemini-embedding-001, 1536 dimensões).
+"""Cliente do Gemini para embeddings de documentos (gemini-embedding-001, 1536 dimensões)."""
 
-Esqueleto: a implementação entra junto com a ingestão.
-"""
+import math
+from collections.abc import Sequence
+from typing import cast
+
+from google import genai
+from google.genai import types
+
+DOCUMENT_TASK_TYPE = "RETRIEVAL_DOCUMENT"
+
+
+def l2_normalize(vector: Sequence[float]) -> list[float]:
+    """Normaliza um vetor para norma 1. Vetores com todas as componentes nulas são rejeitados."""
+    norm = math.sqrt(sum(x * x for x in vector))
+    if norm == 0.0:
+        raise ValueError("embedding com norma zero")
+    return [x / norm for x in vector]
 
 
 class GeminiClient:
+    """Envia textos em lote para a API de embeddings. A chave nunca é impressa ou gravada."""
+
     def __init__(self, api_key: str, model: str, dimensions: int) -> None:
-        self._api_key = api_key
+        self._client = genai.Client(api_key=api_key)
         self.model = model
         self.dimensions = dimensions
 
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        raise NotImplementedError
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        # list[str] funciona em runtime; o alias do SDK é mais largo e listas são invariantes.
+        contents = cast(types.ContentListUnion, texts)
+        response = self._client.models.embed_content(
+            model=self.model,
+            contents=contents,
+            config=types.EmbedContentConfig(
+                task_type=DOCUMENT_TASK_TYPE,
+                output_dimensionality=self.dimensions,
+            ),
+        )
+        embeddings = response.embeddings or []
+        if len(embeddings) != len(texts):
+            raise ValueError(
+                f"a API devolveu {len(embeddings)} embeddings para {len(texts)} textos"
+            )
+        return [l2_normalize(item.values or []) for item in embeddings]

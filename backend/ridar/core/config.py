@@ -31,6 +31,10 @@ class Settings(BaseSettings):
 
     gemini_embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = 1536
+    # Limites conservadores do nível gratuito (requisições/min, tokens/min, requisições/dia).
+    gemini_rpm: int = 100
+    gemini_tpm: int = 30000
+    gemini_rpd: int = 1000
 
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = "deepseek-flash"
