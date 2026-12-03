@@ -1,4 +1,4 @@
-"""Cliente do Gemini para embeddings de documentos (gemini-embedding-001, 1536 dimensões)."""
+"""Cliente do Gemini para embeddings (gemini-embedding-001, 1536 dimensões)."""
 
 import math
 from collections.abc import Sequence
@@ -8,6 +8,7 @@ from google import genai
 from google.genai import types
 
 DOCUMENT_TASK_TYPE = "RETRIEVAL_DOCUMENT"
+QUERY_TASK_TYPE = "RETRIEVAL_QUERY"
 
 
 def l2_normalize(vector: Sequence[float]) -> list[float]:
@@ -27,13 +28,19 @@ class GeminiClient:
         self.dimensions = dimensions
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._embed(texts, DOCUMENT_TASK_TYPE)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._embed([text], QUERY_TASK_TYPE)[0]
+
+    def _embed(self, texts: list[str], task_type: str) -> list[list[float]]:
         # list[str] funciona em runtime; o alias do SDK é mais largo e listas são invariantes.
         contents = cast(types.ContentListUnion, texts)
         response = self._client.models.embed_content(
             model=self.model,
             contents=contents,
             config=types.EmbedContentConfig(
-                task_type=DOCUMENT_TASK_TYPE,
+                task_type=task_type,
                 output_dimensionality=self.dimensions,
             ),
         )
