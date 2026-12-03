@@ -60,3 +60,17 @@ def test_table_block_is_not_text_for_quarter_detection() -> None:
 
 def test_extractor_name_is_the_pinned_docling_version() -> None:
     assert EXTRACTOR_NAME == "docling-2.156.0"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Receita em US$ mil", "US$ mil"),
+        ("Exportações (US$ milhões)", "US$ milhões"),
+        ("Receita em US$ bilhões", "US$ bilhões"),
+        ("Tabela 2 - Receita no mercado externo (em US$)", "US$"),
+        ("Receita (em R$ mil) e vendas (em US$)", "R$ mil"),
+    ],
+)
+def test_find_unit_recognizes_dollars(text: str, expected: str) -> None:
+    assert find_unit(text) == expected

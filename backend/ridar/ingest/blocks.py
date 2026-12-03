@@ -8,27 +8,33 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-UNIT_RE = re.compile(r"R\$\s*(bilh(?:ões|oes)|milh(?:ões|oes)|mil)\b|\(em R\$\)", re.IGNORECASE)
+# Moeda (R$ ou US$) seguida de escala, ou moeda entre parênteses sem escala: "(em R$)".
+UNIT_RE = re.compile(
+    r"(R\$|US\$)\s*(bilh(?:ões|oes)|milh(?:ões|oes)|mil)\b|\(em (R\$|US\$)\)", re.IGNORECASE
+)
 QUARTER_RE = re.compile(r"\b([1-4])T\s?(\d{4}|\d{2})\b")
-UNIT_NAMES = {
-    "mil": "R$ mil",
-    "milhões": "R$ milhões",
-    "milhoes": "R$ milhões",
-    "bilhões": "R$ bilhões",
-    "bilhoes": "R$ bilhões",
+SCALE_NAMES = {
+    "mil": "mil",
+    "milhões": "milhões",
+    "milhoes": "milhões",
+    "bilhões": "bilhões",
+    "bilhoes": "bilhões",
 }
 
 
 def find_unit(text: str | None) -> str | None:
-    """Unidade monetária citada no texto: 'R$ mil', 'R$ milhões', 'R$ bilhões' ou 'R$'."""
+    """Unidade citada no texto: 'R$ mil', 'R$ milhões', 'R$ bilhões', 'R$', e as mesmas com US$.
+
+    'em US$' sem escala vira 'US$'. Escala nunca é inventada: sem a palavra, não há escala.
+    """
     if not text:
         return None
     match = UNIT_RE.search(text)
     if match is None:
         return None
-    if match.group(1) is None:
-        return "R$"
-    return UNIT_NAMES[match.group(1).lower()]
+    if match.group(1) is not None:
+        return f"{match.group(1).upper()} {SCALE_NAMES[match.group(2).lower()]}"
+    return match.group(3).upper()
 
 
 def find_quarter(text: str) -> tuple[int, int] | None:
