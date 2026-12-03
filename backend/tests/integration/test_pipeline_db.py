@@ -1,0 +1,245 @@
+"""Testes do pipeline contra um Postgres real (pgvector). Sem rede: download e Gemini são falsos.
+
+Rodam só com RIDAR_TEST_PG_HOST definido. O banco precisa ter nome terminado em _test,
+porque o schema public é recriado no início de cada teste.
+Variáveis: RIDAR_TEST_PG_HOST, RIDAR_TEST_PG_PORT (5432), RIDAR_TEST_PG_USER (ridar),
+RIDAR_TEST_PG_PASSWORD (opcional), RIDAR_TEST_PG_DB (ridar_test).
+"""
+
+import hashlib
+import os
+from collections.abc import Iterator
+from datetime import date
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import URL, Engine, create_engine, func, select, text, update
+from sqlalchemy.orm import Session
+from tenacity import wait_none
+
+from ridar.core.config import BACKEND_DIR
+from ridar.db.models import Chunk, Document
+from ridar.ingest.catalog import SourceEntry
+from ridar.ingest.download import DownloadError, DownloadResult, pdf_path_for
+from ridar.ingest.embed import EmbeddingService, RateLimiter
+from ridar.ingest.pipeline import RunReport, run_ingestion
+from tests.pdf_factory import PageSpec, make_pdf
+
+pytestmark = pytest.mark.skipif(
+    not os.environ.get("RIDAR_TEST_PG_HOST"),
+    reason="defina RIDAR_TEST_PG_HOST para rodar os testes de banco",
+)
+
+MODEL_LABEL = "gemini-embedding-001@1536"
+
+
+def _url() -> URL:
+    database = os.environ.get("RIDAR_TEST_PG_DB", "ridar_test")
+    if not database.endswith("_test"):
+        raise RuntimeError("o banco de teste precisa terminar em _test")
+    return URL.create(
+        "postgresql+psycopg",
+        username=os.environ.get("RIDAR_TEST_PG_USER", "ridar"),
+        password=os.environ.get("RIDAR_TEST_PG_PASSWORD") or None,
+        host=os.environ["RIDAR_TEST_PG_HOST"],
+        port=int(os.environ.get("RIDAR_TEST_PG_PORT", "5432")),
+        database=database,
+    )
+
+
+@pytest.fixture
+def engine() -> Iterator[Engine]:
+    eng = create_engine(_url())
+    with eng.begin() as conn:
+        conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+        conn.execute(text("CREATE SCHEMA public"))
+        cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "head")
+    yield eng
+    eng.dispose()
+
+
+class FakeDownloader:
+    def __init__(self, pdfs: dict[str, bytes], failing: frozenset[str] = frozenset()) -> None:
+        self.pdfs = pdfs
+        self.failing = failing
+
+    def __call__(self, entry: SourceEntry, data_dir: Path) -> DownloadResult:
+        if entry.quarter_label in self.failing:
+            raise DownloadError(f"{entry.ticker} {entry.quarter_label}: falha simulada")
+        body = self.pdfs[entry.quarter_label]
+        dest = pdf_path_for(entry, data_dir)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(body)
+        return DownloadResult(dest, hashlib.sha256(body).hexdigest(), len(body))
+
+
+class FakeEmbeddingClient:
+    def __init__(self) -> None:
+        self.batch_sizes: list[int] = []
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        self.batch_sizes.append(len(texts))
+        return [[1.0] + [0.0] * 1535 for _ in texts]
+
+
+def _service(client: FakeEmbeddingClient) -> EmbeddingService:
+    limiter = RateLimiter(rpm=10_000, tpm=10**9, rpd=10**6, sleep=lambda _: None)
+    return EmbeddingService(client, limiter, MODEL_LABEL, wait=wait_none())
+
+
+def _entry(label: str, quarter: int, published: date) -> SourceEntry:
+    return SourceEntry(
+        ticker="WEGE3",
+        fiscal_year=2026,
+        fiscal_quarter=quarter,
+        quarter_label=label,
+        published_at=published,
+        source_url=f"https://files.example.invalid/weg-{label.lower()}.pdf",
+    )
+
+
+def _pdf(quarter_word: str, note: str = "receita estavel") -> bytes:
+    return make_pdf(
+        [
+            PageSpec(lines=("RELEASE DE RESULTADOS", f"{quarter_word} 2026", note)),
+            PageSpec(
+                lines=("Valores em R$ milhoes",),
+                table=(("Indicador", "2T26", "1T26"), ("Receita", "10143,6", "9470,0")),
+            ),
+        ]
+    )
+
+
+def _run(
+    engine: Engine,
+    entries: list[SourceEntry],
+    tmp_path: Path,
+    downloader: FakeDownloader,
+    client: FakeEmbeddingClient,
+) -> RunReport:
+    return run_ingestion(
+        engine,
+        entries,
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+    )
+
+
+def _chunk_count(engine: Engine) -> int:
+    with Session(engine) as session:
+        return int(session.scalar(select(func.count()).select_from(Chunk)) or 0)
+
+
+def _pending_count(engine: Engine) -> int:
+    with Session(engine) as session:
+        return int(
+            session.scalar(select(func.count()).select_from(Chunk).where(Chunk.embedding.is_(None)))
+            or 0
+        )
+
+
+def _document(engine: Engine, quarter: int) -> Document:
+    with Session(engine) as session:
+        doc = session.scalars(
+            select(Document).where(Document.fiscal_year == 2026, Document.fiscal_quarter == quarter)
+        ).one()
+        session.expunge(doc)
+        return doc
+
+
+def test_first_run_embeds_and_second_run_skips(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+
+    first = _run(engine, entries, tmp_path, downloader, client)
+    chunks = _chunk_count(engine)
+    calls = len(client.batch_sizes)
+
+    assert first.documents[0].status == "embedded"
+    assert chunks > 0
+    assert first.documents[0].embedded == chunks
+    assert _pending_count(engine) == 0
+    assert _document(engine, 2).status == "embedded"
+
+    second = _run(engine, entries, tmp_path, downloader, client)
+
+    assert second.documents[0].status == "skipped"
+    assert _chunk_count(engine) == chunks
+    assert len(client.batch_sizes) == calls
+
+
+def test_changed_pdf_recreates_chunks(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, FakeDownloader({"2T26": _pdf("2T", "versao um")}), client)
+
+    report = _run(
+        engine, entries, tmp_path, FakeDownloader({"2T26": _pdf("2T", "versao dois")}), client
+    )
+
+    assert report.documents[0].status == "embedded"
+    with Session(engine) as session:
+        contents = session.scalars(select(Chunk.content)).all()
+    assert any("versao dois" in c for c in contents)
+    assert not any("versao um" in c for c in contents)
+    with Session(engine) as session:
+        assert session.scalar(select(func.count()).select_from(Document)) == 1
+
+
+def test_resume_embeds_only_pending_chunks(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    total = _chunk_count(engine)
+
+    # Simula uma execução interrompida: metade dos chunks sem embedding.
+    with Session(engine) as session, session.begin():
+        session.execute(update(Chunk).where(Chunk.id % 2 == 0).values(embedding=None))
+        document = session.scalars(select(Document)).one()
+        document.status = "extracted"
+    pending = _pending_count(engine)
+    before = sum(client.batch_sizes)
+
+    report = _run(engine, entries, tmp_path, downloader, client)
+
+    assert report.documents[0].status == "embedded"
+    assert pending > 0 and pending < total
+    assert sum(client.batch_sizes) - before == pending
+    assert _pending_count(engine) == 0
+
+
+def test_failed_download_does_not_stop_other_documents(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader(
+        {"2T26": _pdf("2T"), "3T26": _pdf("3T")}, failing=frozenset({"2T26"})
+    )
+    entries = [_entry("2T26", 2, date(2026, 7, 22)), _entry("3T26", 3, date(2026, 10, 21))]
+
+    report = _run(engine, entries, tmp_path, downloader, client)
+
+    assert [d.status for d in report.documents] == ["failed", "embedded"]
+    failed = _document(engine, 2)
+    assert failed.status == "failed"
+    assert failed.error is not None and "falha simulada" in failed.error
+    assert _document(engine, 3).status == "embedded"
+
+
+def test_quarter_mismatch_fails_the_document(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("2T")})  # PDF do 2T servido no lugar do 3T
+    entries = [_entry("3T26", 3, date(2026, 10, 21))]
+
+    report = _run(engine, entries, tmp_path, downloader, client)
+
+    assert report.documents[0].status == "failed"
+    assert report.documents[0].error is not None
+    assert "não bate" in report.documents[0].error
+    assert _chunk_count(engine) == 0
+    assert client.batch_sizes == []
