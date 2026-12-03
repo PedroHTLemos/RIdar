@@ -1,17 +1,41 @@
+from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock
 from ridar.ingest.chunking import (
     MAX_TOKENS,
     OVERLAP_TOKENS,
+    ChunkRecord,
     build_chunks,
     estimate_tokens,
     split_text,
     table_chunks,
 )
-from ridar.ingest.extract import ExtractedDocument, ExtractedPage, ExtractedTable
 
 
-def _table(rows: int, header: tuple[str, ...] = ("Indicador", "2T26", "1T26")) -> ExtractedTable:
+def _table(
+    rows: int,
+    *,
+    page: int = 2,
+    title: str | None = "Resultado consolidado",
+    unit: str | None = "R$ mil",
+    section: str | None = "Desempenho",
+) -> TableBlock:
     data = [[f"Item {i}", f"{i * 1000},5", f"{i * 900},0"] for i in range(1, rows + 1)]
-    return ExtractedTable(page=3, index=1, header=list(header), rows=data, unit="R$ mil")
+    return TableBlock(
+        page=page,
+        section=section,
+        index=1,
+        title=title,
+        unit=unit,
+        headers=["Indicador", "2T26", "1T26"],
+        rows=data,
+    )
+
+
+def _doc(*blocks: TextBlock | TableBlock) -> ExtractedDocument:
+    return ExtractedDocument(page_count=3, blocks=list(blocks))
+
+
+def _build(doc: ExtractedDocument) -> list[ChunkRecord]:
+    return build_chunks(doc, ticker="WEGE3", fiscal_year=2026, fiscal_quarter=3)
 
 
 def test_token_estimate_is_chars_over_four_rounded_up() -> None:
@@ -43,7 +67,6 @@ def test_consecutive_text_chunks_overlap() -> None:
         head = current.split()[:5]
         assert head[0] in tail
         assert set(head) <= set(tail)
-        assert estimate_tokens(" ".join(tail)) >= 1
 
 
 def test_overlap_must_be_smaller_than_max() -> None:
@@ -54,58 +77,132 @@ def test_overlap_must_be_smaller_than_max() -> None:
     raise AssertionError("esperava ValueError")
 
 
-def test_small_table_is_never_cut() -> None:
-    table = _table(rows=20)
+def test_text_chunk_starts_with_section_title() -> None:
+    doc = _doc(TextBlock(page=1, section="Mensagem da administração", text="Receita forte."))
 
-    pieces = table_chunks(table)
+    chunks = _build(doc)
 
-    assert len(pieces) == 1
-    assert pieces[0].count("Linha ") == 20
+    assert len(chunks) == 1
+    assert chunks[0].kind == "text"
+    assert chunks[0].content == "Seção: Mensagem da administração\nReceita forte."
 
 
-def test_large_table_is_split_by_rows_with_repeated_header() -> None:
-    table = _table(rows=400)
+def test_consecutive_blocks_of_same_page_and_section_share_a_chunk() -> None:
+    doc = _doc(
+        TextBlock(page=1, section="Resultados", text="primeiro parágrafo"),
+        TextBlock(page=1, section="Resultados", text="segundo parágrafo"),
+    )
 
-    pieces = table_chunks(table)
+    chunks = _build(doc)
+
+    assert len(chunks) == 1
+    assert "primeiro parágrafo segundo parágrafo" in chunks[0].content
+
+
+def test_text_never_crosses_pages() -> None:
+    doc = _doc(
+        TextBlock(page=1, section=None, text="texto da página um"),
+        TextBlock(page=2, section=None, text="texto da página dois"),
+    )
+
+    chunks = _build(doc)
+
+    assert [c.page for c in chunks] == [1, 2]
+    assert "dois" not in chunks[0].content
+
+
+def test_small_table_is_one_whole_chunk_with_header_and_rows() -> None:
+    chunks = _build(_doc(_table(rows=2)))
+
+    assert [c.kind for c in chunks] == ["table"]
+    content = chunks[0].content
+    assert content.startswith("Seção: Desempenho\nTabela 1 da página 2: Resultado consolidado\n")
+    assert "Unidade: R$ mil\n" in content
+    assert "Colunas: Indicador | 2T26 | 1T26" in content
+    assert "Item 1 | 2T26: 1000,5 | 1T26: 900,0" in content
+    assert "Item 2 | 2T26: 2000,5 | 1T26: 1800,0" in content
+
+
+def test_table_without_title_or_unit_uses_placeholders() -> None:
+    table = _table(rows=1, title=None, unit=None, section=None)
+
+    content = table_chunks(table)[0]
+
+    assert content.startswith("Tabela 1 da página 2: sem título\n")
+    assert "Unidade:" not in content
+    assert "Seção:" not in content
+
+
+def test_empty_cells_are_left_out_of_row_text() -> None:
+    table = TableBlock(
+        page=1,
+        section=None,
+        index=1,
+        title=None,
+        unit=None,
+        headers=["Indicador", "2T26", "1T26"],
+        rows=[["Margem bruta", "", "18,2%"], ["", "1", "2"]],
+    )
+
+    content = table_chunks(table)[0]
+
+    assert "Margem bruta | 1T26: 18,2%" in content
+    assert "sem rótulo | 2T26: 1 | 1T26: 2" in content
+
+
+def test_large_table_is_split_by_rows_repeating_header_title_and_unit() -> None:
+    pieces = table_chunks(_table(rows=400))
 
     assert len(pieces) > 1
     for piece in pieces:
-        assert piece.startswith("Tabela 1 da página 3.")
+        assert piece.startswith("Seção: Desempenho\nTabela 1 da página 2: Resultado consolidado\n")
+        assert "Unidade: R$ mil" in piece
         assert "Colunas: Indicador | 2T26 | 1T26" in piece
-        assert estimate_tokens(piece) <= MAX_TOKENS + 5
-    numbers = [
-        int(line.split()[1])
+        assert estimate_tokens(piece) <= MAX_TOKENS
+
+
+def test_large_table_keeps_every_row_once_and_in_order() -> None:
+    pieces = table_chunks(_table(rows=400))
+
+    labels = [
+        line.split(" |")[0]
         for piece in pieces
         for line in piece.splitlines()
-        if line.startswith("Linha ")
+        if line.startswith("Item ")
     ]
-    assert numbers == list(range(1, 401))
+    assert labels == [f"Item {i}" for i in range(1, 401)]
 
 
-def test_table_text_has_row_column_and_unit() -> None:
-    pieces = table_chunks(_table(rows=1))
+def test_table_values_are_not_repeated_in_text_chunks() -> None:
+    doc = _doc(
+        TextBlock(page=2, section="Desempenho", text="A receita cresceu no trimestre."),
+        _table(rows=1),
+        TextBlock(page=2, section="Desempenho", text="Mais comentários sobre a margem."),
+    )
 
-    assert "Unidade: R$ mil." in pieces[0]
-    assert "Linha 1 (Item 1): 2T26 = 1000,5; 1T26 = 900,0" in pieces[0]
+    chunks = _build(doc)
+
+    text_chunks = [c.content for c in chunks if c.kind == "text"]
+    assert text_chunks
+    assert not any("1000,5" in content for content in text_chunks)
+    assert any("1000,5" in c.content for c in chunks if c.kind == "table")
 
 
 def test_build_chunks_sets_metadata_and_sequential_index() -> None:
-    doc = ExtractedDocument(
-        page_count=2,
-        pages=[
-            ExtractedPage(number=1, text="texto da página um", tables=[]),
-            ExtractedPage(number=2, text="texto da página dois", tables=[_table(rows=2)]),
-        ],
+    doc = _doc(
+        TextBlock(page=1, section=None, text="texto da página um"),
+        TextBlock(page=2, section=None, text="texto da página dois"),
+        _table(rows=2, page=2),
     )
 
-    chunks = build_chunks(doc, ticker="WEGE3", fiscal_year=2026, fiscal_quarter=2)
+    chunks = _build(doc)
 
     assert [c.chunk_index for c in chunks] == [0, 1, 2]
     assert [c.page for c in chunks] == [1, 2, 2]
     assert [c.kind for c in chunks] == ["text", "text", "table"]
     assert all(c.ticker == "WEGE3" and c.fiscal_year == 2026 for c in chunks)
-    assert all(c.fiscal_quarter == 2 for c in chunks)
-    assert chunks[0].token_count == estimate_tokens(chunks[0].content)
+    assert all(c.fiscal_quarter == 3 for c in chunks)
+    assert all(c.token_count == estimate_tokens(c.content) for c in chunks)
 
 
 def test_overlap_constant_is_documented_value() -> None:

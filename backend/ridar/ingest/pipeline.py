@@ -12,15 +12,17 @@ from sqlalchemy import Engine, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from ridar.db.models import Chunk, Document
+from ridar.ingest.blocks import ExtractedDocument
 from ridar.ingest.catalog import SourceEntry
 from ridar.ingest.chunking import ChunkRecord, build_chunks
 from ridar.ingest.download import DownloadError, DownloadResult, IngestError, download_pdf
 from ridar.ingest.embed import DailyQuotaExhausted, EmbeddingService
-from ridar.ingest.extract import ExtractedDocument, ExtractionError, extract_document
+from ridar.ingest.extract import EXTRACTOR_NAME, ExtractionError, extract_document
 
 log = structlog.get_logger(__name__)
 
 Downloader = Callable[[SourceEntry, Path], DownloadResult]
+Extractor = Callable[[Path], ExtractedDocument]
 
 
 def default_downloader(entry: SourceEntry, data_dir: Path) -> DownloadResult:
@@ -56,12 +58,18 @@ def run_ingestion(
     data_dir: Path,
     embedder: EmbeddingService | None,
     downloader: Downloader = default_downloader,
+    extract: Extractor = extract_document,
+    force: bool = False,
 ) -> RunReport:
-    """Processa as entradas em ordem. embedder=None equivale ao modo dry-run."""
+    """Processa as entradas em ordem. embedder=None equivale ao modo dry-run.
+
+    force=True reprocessa mesmo um documento já embedado com o mesmo sha256.
+    Sem force, um documento extraído por outro extrator também é reprocessado.
+    """
     report = RunReport()
     dry_run = embedder is None
     for entry in entries:
-        doc = _process(engine, entry, data_dir, embedder, downloader, dry_run)
+        doc = _process(engine, entry, data_dir, embedder, downloader, extract, force, dry_run)
         report.documents.append(doc)
         if doc.status == "partial":
             break  # cota diária esgotada: as próximas entradas ficam para outra execução
@@ -75,12 +83,14 @@ def _process(
     data_dir: Path,
     embedder: EmbeddingService | None,
     downloader: Downloader,
+    extract: Extractor,
+    force: bool,
     dry_run: bool,
 ) -> DocumentReport:
     doc = DocumentReport(ticker=entry.ticker, quarter_label=entry.quarter_label)
     try:
         download = downloader(entry, data_dir)
-        extracted = extract_document(download.path)
+        extracted = extract(download.path)
     except (DownloadError, ExtractionError) as exc:
         return _fail(engine, entry, doc, str(exc), dry_run)
 
@@ -110,7 +120,7 @@ def _process(
         doc.status = "dry-run"
         return doc
     assert embedder is not None
-    return _persist_and_embed(engine, entry, doc, download, extracted, chunks, embedder)
+    return _persist_and_embed(engine, entry, doc, download, extracted, chunks, embedder, force)
 
 
 def _persist_and_embed(
@@ -121,13 +131,15 @@ def _persist_and_embed(
     extracted: ExtractedDocument,
     chunks: list[ChunkRecord],
     embedder: EmbeddingService,
+    force: bool,
 ) -> DocumentReport:
     with Session(engine) as session:
         existing = _find_document(session, entry)
         existing_id = existing.id if existing is not None else None
         existing_status = existing.status if existing is not None else None
         same_pdf = existing is not None and existing.sha256 == download.sha256
-        if same_pdf and existing_status == "embedded":
+        same_extractor = existing is not None and existing.extractor == EXTRACTOR_NAME
+        if same_pdf and same_extractor and existing_status == "embedded" and not force:
             doc.status = "skipped"
             log.info("document_skipped", ticker=entry.ticker, label=entry.quarter_label)
             return doc
@@ -149,7 +161,13 @@ def _persist_and_embed(
         return _fail(engine, entry, doc, "PDF idêntico a outro documento já ingerido", False)
 
     # Mesmo PDF já extraído (ou com falha depois dos chunks): retoma só os embeddings pendentes.
-    resumable = stored_chunks > 0 and existing_status in ("extracted", "failed")
+    resumable = (
+        not force
+        and same_pdf
+        and same_extractor
+        and stored_chunks > 0
+        and existing_status in ("extracted", "failed")
+    )
     if resumable and existing_id is not None:
         document_id = existing_id
     else:
@@ -214,6 +232,7 @@ def _store(
         document.published_at = entry.published_at
         document.source_url = entry.source_url
         document.sha256 = download.sha256
+        document.extractor = EXTRACTOR_NAME
         document.page_count = page_count
         document.status = "extracted"
         document.error = None

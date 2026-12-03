@@ -1,128 +1,149 @@
-"""Extração com pdfplumber: texto página a página (base 1) e tabelas estruturadas à parte.
+"""Adaptador do docling: converte o PDF em blocos (ver ridar/ingest/blocks.py).
 
-Heurísticas documentadas:
-- O texto de cada página exclui o conteúdo dentro das tabelas detectadas, para não duplicar.
-- Uma tabela precisa de pelo menos 2 linhas não vazias (cabeçalho + 1 linha de dados).
-- A unidade (R$ mil, R$ milhões, R$ bilhões) vem do cabeçalho da tabela ou do primeiro
-  trecho "R$ ..." da página. Não há associação por proximidade, então páginas com
-  unidades mistas podem receber a unidade errada.
-- Números no formato brasileiro (10.143,6) são mantidos como texto, sem conversão.
+O docling roda sem OCR (os releases têm camada de texto) e com reconhecimento de estrutura
+de tabela. Os imports do docling são preguiçosos: o pacote só existe no grupo "ingest",
+então o módulo carrega sem ele (é o caso do CI).
 """
 
-import re
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import pdfplumber
+from ridar.ingest.blocks import Block, ExtractedDocument, TableBlock, TextBlock, find_unit
 
-UNIT_RE = re.compile(r"R\$\s*(bilh(?:ões|oes)|milh(?:ões|oes)|mil)\b", re.IGNORECASE)
-QUARTER_RE = re.compile(r"\b([1-4])T\s?(\d{4}|\d{2})\b")
-UNIT_NAMES = {
-    "mil": "R$ mil",
-    "milhões": "R$ milhões",
-    "milhoes": "R$ milhões",
-    "bilhões": "R$ bilhões",
-    "bilhoes": "R$ bilhões",
-}
+EXTRACTOR_NAME = "docling-2.156.0"
 
 
 class ExtractionError(Exception):
-    """PDF ilegível ou corrompido."""
-
-
-@dataclass(frozen=True)
-class ExtractedTable:
-    page: int
-    index: int
-    header: list[str]
-    rows: list[list[str]]
-    unit: str | None
-
-
-@dataclass(frozen=True)
-class ExtractedPage:
-    number: int
-    text: str
-    tables: list[ExtractedTable]
-
-
-@dataclass(frozen=True)
-class ExtractedDocument:
-    page_count: int
-    pages: list[ExtractedPage]
-
-    def first_page_quarter(self) -> tuple[int, int] | None:
-        """(trimestre, ano) do primeiro trecho 'NT AAAA' ou 'NTAA' da primeira página."""
-        if not self.pages:
-            return None
-        match = QUARTER_RE.search(self.pages[0].text)
-        if match is None:
-            return None
-        year = int(match[2]) if len(match[2]) == 4 else 2000 + int(match[2])
-        return int(match[1]), year
+    """PDF ilegível, corrompido, ou docling não instalado."""
 
 
 def extract_document(pdf_path: Path) -> ExtractedDocument:
+    converter = _build_converter()
     try:
-        with pdfplumber.open(pdf_path) as pdf:
-            pages = [_extract_page(page, number) for number, page in enumerate(pdf.pages, 1)]
-            page_count = len(pdf.pages)
-    except Exception as exc:  # pdfminer lança várias exceções diferentes para PDFs ruins
+        result = converter.convert(pdf_path)
+    except Exception as exc:  # o docling lança exceções variadas para PDFs ruins
         raise ExtractionError(
-            f"não foi possível ler {pdf_path.name}: {type(exc).__name__}"
+            f"docling não conseguiu ler {pdf_path.name}: {type(exc).__name__}"
         ) from exc
-    return ExtractedDocument(page_count=page_count, pages=pages)
+    return blocks_from_docling(result.document)
 
 
-def _extract_page(page: Any, number: int) -> ExtractedPage:
-    found = page.find_tables()
-    boxes = [table.bbox for table in found]
-    full_text = page.extract_text() or ""
-    page_unit = _find_unit(full_text)
-    text = page.filter(lambda obj: not _inside_any(obj, boxes)).extract_text() or ""
+def _build_converter() -> Any:
+    try:
+        from docling.datamodel.base_models import InputFormat
+        from docling.datamodel.pipeline_options import PdfPipelineOptions
+        from docling.document_converter import DocumentConverter, PdfFormatOption
+    except ImportError as exc:
+        raise ExtractionError("docling não instalado: rode com --group ingest") from exc
+    options = PdfPipelineOptions(do_ocr=False, do_table_structure=True)
+    return DocumentConverter(
+        format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)}
+    )
 
-    tables: list[ExtractedTable] = []
-    for table in found:
-        rows = [
-            [_clean(cell) for cell in row]
-            for row in (table.extract() or [])
-            if row and any(cell for cell in row)
-        ]
-        if len(rows) < 2:
-            continue
-        header, data = rows[0], rows[1:]
-        tables.append(
-            ExtractedTable(
-                page=number,
-                index=len(tables) + 1,
-                header=header,
-                rows=data,
-                unit=_find_unit(" ".join(header)) or page_unit,
+
+def blocks_from_docling(document: Any) -> ExtractedDocument:
+    """Percorre o DoclingDocument em ordem de leitura e gera os blocos.
+
+    - Títulos e cabeçalhos de seção viram TextBlock e definem a seção dos blocos seguintes.
+    - Legendas de tabela não viram texto: entram no título da tabela, sem duplicar.
+    - Tabelas viram TableBlock, com cabeçalhos, linhas e unidade.
+    """
+    from docling_core.types.doc.items.table.table import TableItem
+    from docling_core.types.doc.items.text import SectionHeaderItem, TextItem, TitleItem
+    from docling_core.types.doc.labels import DocItemLabel
+
+    items = [item for item, _level in document.iterate_items()]
+    table_captions = {
+        caption
+        for item in items
+        if isinstance(item, TableItem)
+        for caption in [_caption(item, document)]
+        if caption
+    }
+
+    blocks: list[Block] = []
+    section: str | None = None
+    table_counts: dict[int, int] = {}
+    last_text: dict[int, str] = {}
+    for item in items:
+        page = _page(item)
+        if isinstance(item, TableItem):
+            table_counts[page] = table_counts.get(page, 0) + 1
+            blocks.append(
+                _table_block(
+                    item,
+                    document,
+                    page=page,
+                    section=section,
+                    index=table_counts[page],
+                    preceding=last_text.get(page),
+                )
             )
-        )
-    return ExtractedPage(number=number, text=text.strip(), tables=tables)
+        elif isinstance(item, TextItem):
+            text = _clean(item.text)
+            if not text:
+                continue
+            if item.label == DocItemLabel.CAPTION and text in table_captions:
+                continue
+            if isinstance(item, SectionHeaderItem | TitleItem):
+                section = text
+            blocks.append(TextBlock(page=page, section=section, text=text))
+            last_text[page] = text
+    return ExtractedDocument(page_count=len(document.pages), blocks=blocks)
 
 
-def _inside_any(obj: dict[str, float], boxes: list[tuple[float, float, float, float]]) -> bool:
-    tolerance = 1.0
-    for x0, top, x1, bottom in boxes:
-        if (
-            obj["x0"] >= x0 - tolerance
-            and obj["x1"] <= x1 + tolerance
-            and obj["top"] >= top - tolerance
-            and obj["bottom"] <= bottom + tolerance
-        ):
-            return True
-    return False
+def _table_block(
+    item: Any,
+    document: Any,
+    *,
+    page: int,
+    section: str | None,
+    index: int,
+    preceding: str | None,
+) -> TableBlock:
+    grid: list[list[Any]] = item.data.grid
+    width = max((len(row) for row in grid), default=0)
+    texts: list[list[str]] = []
+    for row in grid:
+        seen: set[int] = set()
+        cells: list[str] = []
+        for cell in row:
+            # Célula mesclada aparece repetida na grade: o texto fica só na primeira posição.
+            cells.append("" if id(cell) in seen else _clean(cell.text))
+            seen.add(id(cell))
+        texts.append(cells + [""] * (width - len(cells)))
+
+    header_rows = [
+        i for i, row in enumerate(grid) if any(getattr(c, "column_header", False) for c in row)
+    ]
+    if not header_rows and grid:
+        header_rows = [0]
+    headers = []
+    for column in range(width):
+        parts = list(dict.fromkeys(texts[i][column] for i in header_rows if texts[i][column]))
+        headers.append(" ".join(parts) or f"coluna {column + 1}")
+    rows = [texts[i] for i in range(len(texts)) if i not in header_rows and any(texts[i])]
+
+    caption = _caption(item, document)
+    unit = find_unit(caption) or find_unit(" ".join(headers)) or find_unit(preceding)
+    return TableBlock(
+        page=page,
+        section=section,
+        index=index,
+        title=caption or None,
+        unit=unit,
+        headers=headers,
+        rows=rows,
+    )
 
 
-def _find_unit(text: str) -> str | None:
-    match = UNIT_RE.search(text)
-    if match is None:
-        return None
-    return UNIT_NAMES[match[1].lower()]
+def _caption(item: Any, document: Any) -> str:
+    return _clean(item.caption_text(document))
 
 
-def _clean(cell: str | None) -> str:
-    return " ".join((cell or "").split())
+def _page(item: Any) -> int:
+    return int(item.prov[0].page_no) if item.prov else 1
+
+
+def _clean(text: str | None) -> str:
+    return " ".join((text or "").split())

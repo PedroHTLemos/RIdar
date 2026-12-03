@@ -21,11 +21,12 @@ from tenacity import wait_none
 
 from ridar.core.config import BACKEND_DIR
 from ridar.db.models import Chunk, Document
+from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock
 from ridar.ingest.catalog import SourceEntry
 from ridar.ingest.download import DownloadError, DownloadResult, pdf_path_for
 from ridar.ingest.embed import EmbeddingService, RateLimiter
+from ridar.ingest.extract import EXTRACTOR_NAME
 from ridar.ingest.pipeline import RunReport, run_ingestion
-from tests.pdf_factory import PageSpec, make_pdf
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("RIDAR_TEST_PG_HOST"),
@@ -60,6 +61,27 @@ def engine() -> Iterator[Engine]:
         command.upgrade(cfg, "head")
     yield eng
     eng.dispose()
+
+
+def fake_extract(path: Path) -> ExtractedDocument:
+    """Extrator falso: o 'PDF' de teste é o texto 'NT|nota', sem docling."""
+    quarter_word, note = path.read_text().split("|", 1)
+    return ExtractedDocument(
+        page_count=2,
+        blocks=[
+            TextBlock(page=1, section=None, text=f"RELEASE DE RESULTADOS {quarter_word} 2026"),
+            TextBlock(page=1, section="Mensagem", text=note),
+            TableBlock(
+                page=2,
+                section="Desempenho",
+                index=1,
+                title="Resultado consolidado",
+                unit="R$ milhões",
+                headers=["Indicador", "2T26", "1T26"],
+                rows=[["Receita liquida", "10143,6", "9470,0"]],
+            ),
+        ],
+    )
 
 
 class FakeDownloader:
@@ -103,15 +125,7 @@ def _entry(label: str, quarter: int, published: date) -> SourceEntry:
 
 
 def _pdf(quarter_word: str, note: str = "receita estavel") -> bytes:
-    return make_pdf(
-        [
-            PageSpec(lines=("RELEASE DE RESULTADOS", f"{quarter_word} 2026", note)),
-            PageSpec(
-                lines=("Valores em R$ milhoes",),
-                table=(("Indicador", "2T26", "1T26"), ("Receita", "10143,6", "9470,0")),
-            ),
-        ]
-    )
+    return f"{quarter_word}|{note}".encode()
 
 
 def _run(
@@ -120,6 +134,8 @@ def _run(
     tmp_path: Path,
     downloader: FakeDownloader,
     client: FakeEmbeddingClient,
+    *,
+    force: bool = False,
 ) -> RunReport:
     return run_ingestion(
         engine,
@@ -127,6 +143,8 @@ def _run(
         data_dir=tmp_path,
         embedder=_service(client),
         downloader=downloader,
+        extract=fake_extract,
+        force=force,
     )
 
 
@@ -243,3 +261,56 @@ def test_quarter_mismatch_fails_the_document(engine: Engine, tmp_path: Path) -> 
     assert "não bate" in report.documents[0].error
     assert _chunk_count(engine) == 0
     assert client.batch_sizes == []
+
+
+def test_force_reprocesses_an_embedded_document(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    chunks = _chunk_count(engine)
+    calls = len(client.batch_sizes)
+    with Session(engine) as session:
+        old_ids = set(session.scalars(select(Chunk.id)).all())
+
+    report = _run(engine, entries, tmp_path, downloader, client, force=True)
+
+    assert report.documents[0].status == "embedded"
+    assert report.documents[0].embedded == chunks
+    assert len(client.batch_sizes) > calls
+    assert _chunk_count(engine) == chunks
+    with Session(engine) as session:
+        new_ids = set(session.scalars(select(Chunk.id)).all())
+    assert new_ids.isdisjoint(old_ids)
+
+
+def test_document_from_another_extractor_is_reprocessed_without_force(
+    engine: Engine, tmp_path: Path
+) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    with Session(engine) as session, session.begin():
+        document = session.scalars(select(Document)).one()
+        document.extractor = "docling-0.0.0"
+    calls = len(client.batch_sizes)
+
+    report = _run(engine, entries, tmp_path, downloader, client)
+
+    assert report.documents[0].status == "embedded"
+    assert len(client.batch_sizes) > calls
+    assert _document(engine, 2).extractor == EXTRACTOR_NAME
+
+
+def test_same_pdf_and_extractor_without_force_is_skipped(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    calls = len(client.batch_sizes)
+
+    report = _run(engine, entries, tmp_path, downloader, client)
+
+    assert report.documents[0].status == "skipped"
+    assert len(client.batch_sizes) == calls
