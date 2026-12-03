@@ -1,14 +1,15 @@
 """Compara a extração de tabelas de três caminhos, em 3 páginas com tabelas do PDF:
 
-- pdfplumber (padrão do pipeline: estratégia por linhas)
-- pdfplumber com estratégia por texto (alternativa do próprio pdfplumber)
-- docling (grupo opcional "compare")
+- pdfplumber, estratégia por linhas (extrator anterior, descartado)
+- pdfplumber, estratégia por texto (alternativa testada)
+- docling (extrator adotado pelo pipeline)
 
-Não altera o pipeline. Gera um relatório markdown em backend/scripts/out/ (ignorado pelo git).
+Script histórico, usado para escolher o extrator. Não altera o pipeline.
+Gera um relatório markdown em backend/scripts/out/ (ignorado pelo git).
 
 Uso:
-    uv sync --group compare
-    uv run --group compare python scripts/compare_extractors.py data/pdfs/WEGE3_3T26.pdf
+    uv sync --group ingest
+    uv run --group ingest python scripts/compare_extractors.py data/pdfs/WEGE3_3T26.pdf
 """
 
 import re
@@ -131,18 +132,18 @@ def main(argv: list[str]) -> int:
     except ImportError:
         docling = {}
         docling_available = False
-        print("docling não instalado: rode `uv sync --group compare`.", file=sys.stderr)
+        print("docling não instalado: rode `uv sync --group ingest`.", file=sys.stderr)
 
     out = [
         f"# Comparação de extratores de tabela: {pdf_path.name}",
         "",
         "Páginas escolhidas pela quantidade de números no formato brasileiro (ex.: 10.143,6).",
-        "O pdfplumber padrão é o usado pelo pipeline hoje.",
+        "O docling é o extrator adotado pelo pipeline.",
         "",
     ]
     for page_no in pages:
         results = {
-            "pdfplumber (padrão)": default[page_no],
+            "pdfplumber (linhas)": default[page_no],
             "pdfplumber (texto)": text_strategy[page_no],
         }
         if docling_available:

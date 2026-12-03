@@ -1,4 +1,4 @@
-"""CLI da ingestão: `uv run python -m ridar.ingest --ticker WEGE3 [--dry-run]`."""
+"""CLI da ingestão. Uso: `uv run --group ingest python -m ridar.ingest --ticker WEGE3`."""
 
 import argparse
 import sys
@@ -26,6 +26,11 @@ def main(argv: list[str] | None = None) -> int:
         "--dry-run",
         action="store_true",
         help="baixa, extrai e faz chunking, sem gravar no banco nem chamar o Gemini",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="reprocessa mesmo um documento já embedado: apaga e recria os trechos",
     )
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
@@ -57,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         entries,
         data_dir=args.data_dir,
         embedder=embedder,
+        force=args.force,
     )
     print(format_summary(report, entries))
     return 1 if any(doc.status == "failed" for doc in report.documents) else 0
