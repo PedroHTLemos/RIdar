@@ -42,6 +42,12 @@ def test_real_catalog_is_valid() -> None:
     assert {(e.ticker, e.quarter_label) for e in entries} == {
         ("WEGE3", "2T26"),
         ("WEGE3", "3T26"),
+        ("PETR4", "2T26"),
+        ("PETR4", "3T26"),
+        ("ITUB4", "2T26"),
+        ("ITUB4", "3T26"),
+        ("MGLU3", "2T26"),
+        ("MGLU3", "3T26"),
     }
 
 
