@@ -87,6 +87,12 @@ A ingestão é idempotente: um PDF já embedado (mesmo sha256, extraído pelo me
 
 Tabelas viram trechos próprios, com seção, título, unidade e cabeçalho de colunas no topo; cada linha sai como `rótulo | coluna: valor`. Os números ficam como estão no PDF. A unidade (`R$ mil`, `R$ milhões`, `R$ bilhões`) vem da legenda da tabela, do cabeçalho ou do texto logo acima dela na mesma página; quando não há nenhuma, o campo fica vazio.
 
+Colunas de variação recebem o nome do período: `AH%` e `Δ%` como antes; `Var(%)` (e `Var.(%)`, `Var %`) vira `Var% 2T26 vs 2T25`, com os dois períodos à esquerda. `AV%`, `A.V.(%)` e `Part(%)` são participação do período à esquerda, não variação. Se os dois períodos à esquerda não forem identificados com segurança, o nome original fica.
+
+Intervalo de páginas: o catálogo aceita `first_page` e `last_page` (base 1, inclusivo) por documento. Sem eles, vale o PDF inteiro. Os números de página das citações são os do PDF original. Mudar o intervalo faz a ingestão reprocessar o documento sem `--force`, porque o intervalo entra no nome do extrator gravado.
+
+Limitação conhecida: tabelas cujo cabeçalho é numérico (por exemplo `16.690 | 20.937`, em alguns releases da Petrobras) saem sem nome de coluna e sem unidade. Não foi corrigido.
+
 ## Perguntas (`POST /ask`)
 
 Responde com base nos trechos dos releases já ingeridos, com citação de página. Sem resposta na base, recusa com o motivo (`no_relevant_context`, `quarter_not_in_base`, `company_not_in_base`, `out_of_scope`). Não dá opinião nem recomendação de investimento.
