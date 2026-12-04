@@ -51,6 +51,13 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    # Origens liberadas pelo CORS, separadas por vírgula. Padrão: o Vite em desenvolvimento.
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
     @property
     def database_url(self) -> URL:
         """URL do SQLAlchemy montada a partir das variáveis POSTGRES_*."""
