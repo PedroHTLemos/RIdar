@@ -1,17 +1,65 @@
-import type { RefusalReason } from "../types";
+import type { RefusalReason, RetrievalOut } from "../types";
+import { formatDecimal } from "./format";
+
+const TITLES: Record<RefusalReason, string> = {
+  company_not_in_base: "Empresa fora da base.",
+  quarter_not_in_base: "Trimestre fora da base.",
+  out_of_scope: "Pergunta fora do escopo.",
+  no_relevant_context: "O release não traz esse dado.",
+};
 
 const MESSAGES: Record<RefusalReason, string> = {
   company_not_in_base:
     "Essa empresa ainda não está na base de releases. Escolha uma das empresas disponíveis.",
   quarter_not_in_base:
-    "Esse trimestre ainda não está na base de releases. Tente outro trimestre disponível.",
+    "Esse trimestre ainda não está na base de releases. Escolha um trimestre disponível.",
   out_of_scope:
     "Não dou opinião nem recomendação de investimento. Posso responder perguntas sobre os números divulgados nos releases.",
   no_relevant_context:
-    "Não encontrei essa informação nos releases disponíveis. Tente reformular a pergunta.",
+    "Nenhum trecho do release responde com segurança. O RIdar não completa com estimativa.",
 };
+
+export function refusalTitle(reason: RefusalReason | null): string {
+  return reason ? TITLES[reason] : "Não consegui responder a essa pergunta.";
+}
 
 export function refusalMessage(reason: RefusalReason | null): string {
   if (reason === null) return "Não consegui responder a essa pergunta.";
   return MESSAGES[reason];
+}
+
+export interface LogLine {
+  ok: boolean;
+  text: string;
+}
+
+// Log de verificação da recusa: só o que a API informou. Sem busca (recusa antecipada), só o motivo.
+export function refusalLog(
+  reason: RefusalReason | null,
+  retrieval: RetrievalOut | null | undefined,
+): LogLine[] {
+  const lines: LogLine[] = [];
+  if (reason === "company_not_in_base") lines.push({ ok: false, text: "empresa fora da base" });
+  if (reason === "quarter_not_in_base") lines.push({ ok: false, text: "trimestre fora da base" });
+  if (reason === "out_of_scope") {
+    lines.push({ ok: false, text: "pede opinião ou recomendação, não um número divulgado" });
+  }
+  if (retrieval) {
+    lines.push({
+      ok: true,
+      text: `trechos buscados: ${retrieval.retrieved} (top_k ${retrieval.top_k})`,
+    });
+    if (retrieval.top_similarity !== null) {
+      const top = formatDecimal(retrieval.top_similarity);
+      const min = formatDecimal(retrieval.min_similarity);
+      const below = retrieval.top_similarity < retrieval.min_similarity;
+      lines.push({
+        ok: !below,
+        text: below
+          ? `similaridade do melhor trecho ${top} < mínimo ${min}`
+          : `similaridade do melhor trecho ${top} ≥ mínimo ${min}`,
+      });
+    }
+  }
+  return lines;
 }

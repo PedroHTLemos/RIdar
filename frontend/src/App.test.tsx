@@ -2,218 +2,284 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import type { AskResponse, CompanyOut } from "./types";
+import type { AskResponse, CitationOut, CompanyOut } from "./types";
 
-const catalog: CompanyOut[] = [
+const TABLE =
+  "Receita Operacional Líquida | 3T26: 10.860.809 | 2T26: 10.143.555 | AH% 3T26 vs 2T26: 7,1% | " +
+  "3T25: 10.271.522 | AH% 3T26 vs 3T25: 5,7% Lucro Líquido do Exercício | 3T26: 1.665.222 | " +
+  "2T26: 1.558.633 | AH% 3T26 vs 2T26: -6,8%";
+
+const CATALOG: CompanyOut[] = [
+  { ticker: "ITUB4", name: "Itaú Unibanco Holding S.A.", quarters: ["2T26", "3T26"] },
   { ticker: "WEGE3", name: "WEG S.A.", quarters: ["2T26", "3T26"] },
 ];
 
-const answered: AskResponse = {
-  answer: "A Receita Operacional Líquida foi de R$ 10.860.809 mil [1].",
+const LATENCY = { embed: 100, search: 200, llm: 1200, total: 1500 };
+
+function citation(n: number, excerpt: string, page = 5): CitationOut {
+  return {
+    n,
+    ticker: "WEGE3",
+    quarter: "3T26",
+    page,
+    excerpt,
+    source_url: `https://files.example.invalid/weg-3t26.pdf#page=${page}`,
+  };
+}
+
+const ANSWERED: AskResponse = {
+  answer:
+    "A receita operacional líquida foi R$ 10.860.809 mil [1]. O lucro líquido foi de R$ 1.665.222 mil [2].",
   refused: false,
   refusal_reason: null,
   citations: [
-    {
-      n: 1,
-      ticker: "WEGE3",
-      quarter: "3T26",
-      page: 4,
-      excerpt: "Receita Operacional Líquida | 3T26: 10.860.809",
-      source_url: "https://files.example.invalid/weg-3t26.pdf",
-    },
+    citation(1, TABLE),
+    citation(2, "Texto do release: o lucro líquido foi de R$ 1.665.222 mil no período.", 7),
   ],
   usage: {
     input_tokens: 900,
     output_tokens: 40,
-    cache_hit_tokens: 0,
-    latency_ms: { embed: 400, search: 50, llm: 700, total: 1234 },
+    cache_hit_tokens: 512,
+    latency_ms: LATENCY,
   },
+  retrieval: { top_k: 8, retrieved: 5, top_similarity: 0.81, min_similarity: 0.68 },
 };
 
-const refused: AskResponse = {
+const REFUSED: AskResponse = {
   answer: null,
   refused: true,
-  refusal_reason: "quarter_not_in_base",
+  refusal_reason: "no_relevant_context",
   citations: [],
-  usage: {
-    input_tokens: 0,
-    output_tokens: 0,
-    cache_hit_tokens: 0,
-    latency_ms: { embed: 0, search: 0, llm: 0, total: 2 },
-  },
+  usage: { input_tokens: 0, output_tokens: 0, cache_hit_tokens: 0, latency_ms: LATENCY },
+  retrieval: { top_k: 8, retrieved: 5, top_similarity: 0.61, min_similarity: 0.68 },
 };
 
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
+function json(data: unknown, status = 200): Response {
+  return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json" },
   });
 }
 
-function mockApi(ask: () => Promise<Response>) {
-  return vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
-    const url = String(input);
-    if (url.endsWith("/catalog")) return Promise.resolve(jsonResponse(catalog));
-    if (url.endsWith("/ask")) return ask();
-    return Promise.reject(new Error(`rota inesperada: ${url}`));
-  });
+interface Call {
+  url: string;
+  body: unknown;
 }
 
-async function ask(question: string) {
+// Simula a API: /catalog, /health e /ask. Devolve as chamadas feitas a /ask e /health.
+function mockApi(
+  ask: () => Response | Promise<Response>,
+  options: { health?: boolean } = {},
+): Call[] {
+  const calls: Call[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({ url, body });
+      if (url.endsWith("/catalog")) return json(CATALOG);
+      if (url.endsWith("/health")) {
+        if (options.health === false) throw new TypeError("Failed to fetch");
+        return json({ status: "ok" });
+      }
+      if (url.endsWith("/ask")) return ask();
+      throw new Error(`rota inesperada: ${url}`);
+    }),
+  );
+  return calls;
+}
+
+async function askQuestion(question: string) {
   const user = userEvent.setup();
-  await user.type(screen.getByLabelText("Sua pergunta"), question);
-  await user.click(screen.getByRole("button", { name: "Perguntar" }));
+  await user.type(screen.getByRole("textbox", { name: "Pergunta" }), question);
+  await user.click(screen.getByRole("button", { name: /EXECUTAR/ }));
 }
 
 describe("App", () => {
   beforeEach(() => {
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
-  it("mostra a resposta com fontes clicáveis e link para o PDF na página citada", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(answered)));
+  it("mostra a API online, a cobertura do catálogo e a matriz no estado vazio", async () => {
+    mockApi(() => json(ANSWERED));
     render(<App />);
 
-    await ask("Qual a receita da WEG no 3T26?");
-
-    expect(await screen.findByText(/A Receita Operacional Líquida foi de/)).toBeInTheDocument();
-    const link = screen.getByRole("link", { name: "Abrir PDF" });
-    expect(link).toHaveAttribute("href", "https://files.example.invalid/weg-3t26.pdf#page=4");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByText("1,2 s")).toBeInTheDocument();
+    expect(await screen.findByText("API ONLINE")).toBeInTheDocument();
+    const coverage = screen.getByRole("complementary", { name: "Cobertura" });
+    expect(within(coverage).getByRole("button", { name: /WEGE3/ })).toBeInTheDocument();
+    expect(screen.getByRole("table")).toHaveTextContent("3T26");
+    expect(screen.getByRole("button", { name: /Qual a receita operacional/ })).toBeInTheDocument();
   });
 
-  it("destaca a fonte correspondente ao clicar no marcador", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(answered)));
+  it("mostra o status OFFLINE quando /health falha", async () => {
+    mockApi(() => json(ANSWERED), { health: false });
     render(<App />);
-    await ask("Qual a receita da WEG no 3T26?");
 
-    await userEvent.click(await screen.findByRole("button", { name: "Ver fonte 1" }));
-
-    const source = document.getElementById("source-1");
-    expect(source).toHaveAttribute("data-active", "true");
-    expect(within(source as HTMLElement).getByText(/3T26 · p\. 4/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Ver fonte 1" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    expect(await screen.findByText("API OFFLINE")).toBeInTheDocument();
   });
 
-  it("mostra a recusa com mensagem própria e sem cartões de fonte", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(refused)));
+  it("monta o KPI e as fontes da resposta, com o PDF em nova aba", async () => {
+    const calls = mockApi(() => json(ANSWERED));
     render(<App />);
+    await screen.findByText("API ONLINE");
 
-    await ask("Qual a receita da WEG no 1T20?");
+    await askQuestion("Qual a receita da WEG no 3T26?");
 
+    const answer = await screen.findByRole("region", { name: "Resposta" });
+    expect(within(answer).getByText("10.860.809", { selector: "b" })).toBeInTheDocument();
+    expect(within(answer).getByText("+7,1%")).toBeInTheDocument();
+    expect(within(answer).getByText("vs 3T25")).toBeInTheDocument();
+    expect(within(answer).getByText("1,5 s")).toBeInTheDocument();
+    const pdf = screen.getAllByRole("link", { name: /abrir PDF p\. 5/ })[0];
+    expect(pdf).toHaveAttribute("target", "_blank");
+    expect(pdf).toHaveAttribute("rel", "noopener noreferrer");
+    expect(calls.find((c) => c.url.endsWith("/ask"))?.body).toEqual({
+      question: "Qual a receita da WEG no 3T26?",
+      ticker: null,
+      quarter: null,
+    });
+  });
+
+  it("marcador ativa o cartão da fonte e o destaca", async () => {
+    mockApi(() => json(ANSWERED));
+    render(<App />);
+    await screen.findByText("API ONLINE");
+    await askQuestion("Qual a receita da WEG no 3T26?");
+    const user = userEvent.setup();
+
+    const marker = await screen.findByRole("button", { name: "Ver fonte 2" });
+    await user.click(marker);
+
+    expect(marker).toHaveAttribute("aria-pressed", "true");
+    expect(document.getElementById("fonte-2")).toHaveAttribute("data-active");
+    expect(document.getElementById("fonte-1")).not.toHaveAttribute("data-active");
+  });
+
+  it("mostra até 3 fontes e deixa o resto atrás de '+ N fontes'", async () => {
+    const four: AskResponse = {
+      ...ANSWERED,
+      answer: "Receita [1] e lucro [2] e margem [3] e dívida [4].",
+      citations: [1, 2, 3, 4].map((n) => citation(n, `Trecho ${n} com 1.${n}00 mil.`, n)),
+    };
+    mockApi(() => json(four));
+    render(<App />);
+    await screen.findByText("API ONLINE");
+    await askQuestion("Quais os números do release?");
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole("button", { name: "+ 1 fonte" })).toBeInTheDocument();
+    expect(document.getElementById("fonte-4")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "+ 1 fonte" }));
+    expect(document.getElementById("fonte-4")).not.toBeNull();
+  });
+
+  it("recusa mostra o código, o log de similaridade e que não há fontes", async () => {
+    mockApi(() => json(REFUSED));
+    render(<App />);
+    await screen.findByText("API ONLINE");
+    await askQuestion("Qual o número de funcionários da Magalu no 3T26?");
+
+    expect(await screen.findByText("RECUSADA · no_relevant_context")).toBeInTheDocument();
     expect(
-      await screen.findByText("Esse trimestre ainda não está na base de releases. Tente outro trimestre disponível."),
+      screen.getByText("similaridade do melhor trecho 0,61 < mínimo 0,68"),
     ).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Abrir PDF" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Fontes" })).not.toBeInTheDocument();
-  });
-
-  it("mostra erro claro quando a API está fora do ar, sem travar a tela", async () => {
-    mockApi(() => Promise.reject(new TypeError("Failed to fetch")));
-    render(<App />);
-
-    await ask("Qual a receita da WEG no 3T26?");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("A API não respondeu");
-    expect(screen.getByRole("button", { name: "Perguntar" })).toBeEnabled();
-  });
-
-  it("mostra mensagem própria para 502 do provedor", async () => {
-    mockApi(() => Promise.resolve(jsonResponse({ detail: "falha no provedor" }, 502)));
-    render(<App />);
-
-    await ask("Qual a receita da WEG no 3T26?");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("Tente de novo em instantes");
-  });
-
-  it("não envia pergunta com menos de 3 caracteres", async () => {
-    const spy = mockApi(() => Promise.resolve(jsonResponse(answered)));
-    render(<App />);
-
-    await ask("ok");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("de 3 a 500 caracteres");
-    expect(spy.mock.calls.some(([input]) => String(input).endsWith("/ask"))).toBe(false);
-  });
-
-  it("envia a pergunta com Enter e mostra o estado de carregamento", async () => {
-    let resolveAsk: (value: Response) => void = () => undefined;
-    mockApi(() => new Promise<Response>((resolve) => (resolveAsk = resolve)));
-    render(<App />);
-    const user = userEvent.setup();
-
-    await user.type(screen.getByLabelText("Sua pergunta"), "Qual a receita da WEG no 3T26?{Enter}");
-
-    expect(await screen.findByText(/Buscando nos releases/)).toBeInTheDocument();
-    resolveAsk(jsonResponse(answered));
-    expect(await screen.findByText(/A Receita Operacional Líquida foi de/)).toBeInTheDocument();
-  });
-
-  it("exibe o rodapé com o aviso de que não é recomendação de investimento", () => {
-    mockApi(() => Promise.resolve(jsonResponse(answered)));
-    render(<App />);
-
     expect(
-      screen.getByText("Informação extraída dos releases oficiais. Não é recomendação de investimento."),
-    ).toBeVisible();
+      screen.getByText("Sem fontes: respostas recusadas não citam trechos."),
+    ).toBeInTheDocument();
   });
 
-  it("carrega as empresas do catálogo nos filtros", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(answered)));
+  it("Reformular na recusa devolve o foco à pergunta", async () => {
+    mockApi(() => json(REFUSED));
     render(<App />);
-
-    await waitFor(() =>
-      expect(screen.getByRole("option", { name: "WEG S.A. (WEGE3)" })).toBeInTheDocument(),
-    );
-  });
-
-  it("realça no trecho da fonte o valor citado na frase", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(answered)));
-    render(<App />);
-    await ask("Qual a receita da WEG no 3T26?");
-
-    expect(await screen.findByText("10.860.809", { selector: "mark" })).toBeInTheDocument();
-  });
-
-  it("alterna o tema, grava a escolha e aplica o tema escuro", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(catalog)));
-    render(<App />);
+    await screen.findByText("API ONLINE");
+    await askQuestion("Qual o número de funcionários da Magalu no 3T26?");
     const user = userEvent.setup();
 
-    await user.click(screen.getByRole("button", { name: "Usar tema escuro" }));
+    await user.click(await screen.findByRole("button", { name: "Reformular" }));
 
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(localStorage.getItem("ridar-tema")).toBe("dark");
-    expect(screen.getByRole("button", { name: "Usar tema claro" })).toBeInTheDocument();
-    localStorage.removeItem("ridar-tema");
-    document.documentElement.dataset.theme = "light";
+    expect(screen.getByRole("textbox", { name: "Pergunta" })).toHaveFocus();
   });
 
-  it("mostra o estado vazio com 'Como funciona' antes da primeira pergunta", () => {
-    mockApi(() => Promise.resolve(jsonResponse(answered)));
+  it("clicar no ticker da cobertura preenche o filtro e vai na próxima pergunta", async () => {
+    const calls = mockApi(() => json(ANSWERED));
     render(<App />);
+    await screen.findByText("API ONLINE");
+    const user = userEvent.setup();
 
-    expect(screen.getByRole("heading", { name: "Como funciona" })).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Perguntas de exemplo" })).toBeInTheDocument();
+    const coverage = screen.getByRole("complementary", { name: "Cobertura" });
+    await user.click(within(coverage).getByRole("button", { name: /WEGE3/ }));
+    expect(screen.getByRole("combobox", { name: "Empresa" })).toHaveValue("WEGE3");
+
+    const row = within(coverage).getByRole("button", { name: /WEGE3/ }).closest("li") as HTMLElement;
+    await user.click(within(row).getByRole("button", { name: "2T26" }));
+    expect(screen.getByRole("combobox", { name: "Trimestre" })).toHaveValue("2T26");
+
+    await askQuestion("Qual a receita da WEG?");
+    expect(calls.find((c) => c.url.endsWith("/ask"))?.body).toMatchObject({
+      ticker: "WEGE3",
+      quarter: "2T26",
+    });
   });
 
-  it("leva o foco ao filtro de trimestre pela ação da recusa", async () => {
-    mockApi(() => Promise.resolve(jsonResponse(refused)));
+  it("erro da API mostra o código HTTP e 'Tentar de novo' refaz a pergunta", async () => {
+    let attempt = 0;
+    mockApi(() => {
+      attempt += 1;
+      return attempt === 1 ? json({ detail: "falha" }, 502) : json(ANSWERED);
+    });
     render(<App />);
-    await ask("Qual a receita da WEG no 1T20?");
+    await screen.findByText("API ONLINE");
+    await askQuestion("Qual a receita da WEG no 3T26?");
+    const user = userEvent.setup();
 
-    await userEvent.click(await screen.findByRole("button", { name: "Escolha outro trimestre" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("ERRO · HTTP 502");
+    await user.click(within(alert).getByRole("button", { name: "Tentar de novo" }));
 
-    expect(document.getElementById("quarter")).toHaveFocus();
+    expect(await screen.findByRole("button", { name: "Ver fonte 1" })).toBeInTheDocument();
+    expect(attempt).toBe(2);
+  });
+
+  it("pergunta com menos de 3 caracteres não chama a API", async () => {
+    const calls = mockApi(() => json(ANSWERED));
+    render(<App />);
+    await screen.findByText("API ONLINE");
+    await askQuestion("ok");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Escreva pelo menos 3 caracteres.",
+    );
+    expect(calls.some((c) => c.url.endsWith("/ask"))).toBe(false);
+  });
+
+  it("a tecla '/' foca a pergunta", async () => {
+    mockApi(() => json(ANSWERED));
+    render(<App />);
+    await screen.findByText("API ONLINE");
+    const user = userEvent.setup();
+
+    await user.keyboard("/");
+
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Pergunta" })).toHaveFocus());
+  });
+
+  it("sem tabela no trecho, não há KPI", async () => {
+    const textOnly: AskResponse = {
+      ...ANSWERED,
+      answer: "A receita foi R$ 10.860.809 mil [1].",
+      citations: [citation(1, "Destaques: a receita foi de R$ 10.860.809 mil no período.")],
+    };
+    mockApi(() => json(textOnly));
+    render(<App />);
+    await screen.findByText("API ONLINE");
+    await askQuestion("Qual a receita da WEG?");
+
+    const answer = await screen.findByRole("region", { name: "Resposta" });
+    expect(within(answer).queryByText(/^vs /)).toBeNull();
+    expect(within(answer).queryByText(/· 3T26$/)).toBeNull();
   });
 });

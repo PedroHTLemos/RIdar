@@ -19,6 +19,7 @@ export interface CitationOut {
   page: number;
   excerpt: string;
   source_url: string;
+  unit?: string | null;
 }
 
 export interface LatencyOut {
@@ -35,12 +36,20 @@ export interface UsageOut {
   latency_ms: LatencyOut;
 }
 
+export interface RetrievalOut {
+  top_k: number;
+  retrieved: number;
+  top_similarity: number | null;
+  min_similarity: number;
+}
+
 export interface AskResponse {
   answer: string | null;
   refused: boolean;
   refusal_reason: RefusalReason | null;
   citations: CitationOut[];
   usage: UsageOut;
+  retrieval?: RetrievalOut | null;
 }
 
 export interface CompanyOut {

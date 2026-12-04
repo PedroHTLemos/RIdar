@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitAnswer } from "./answer-parts";
+import { splitAnswer, splitEmphasis } from "./answer-parts";
 
 describe("splitAnswer", () => {
   it("separa texto e marcadores na ordem em que aparecem", () => {
@@ -18,5 +18,13 @@ describe("splitAnswer", () => {
       { kind: "marker", n: 1 },
       { kind: "marker", n: 2 },
     ]);
+  });
+});
+
+describe("splitEmphasis", () => {
+  it("destaca a unidade inteira, sem cortar 'milhões' em 'mil'", () => {
+    const parts = splitEmphasis("equivalente a R$ 10.860,8 milhões no texto.");
+
+    expect(parts.filter((p) => p.strong).map((p) => p.text)).toEqual(["R$ 10.860,8 milhões"]);
   });
 });

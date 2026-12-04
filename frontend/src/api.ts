@@ -43,3 +43,13 @@ export function askQuestion(body: AskRequest): Promise<AskResponse> {
     body: JSON.stringify(body),
   });
 }
+
+// Estado da API para a barra de status: /health responde 200 quando o banco está no ar.
+export async function fetchHealth(): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_URL}/health`);
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

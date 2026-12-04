@@ -1,55 +1,116 @@
+import { useState } from "react";
 import { highlightSegments } from "../lib/citation";
+import { cn } from "../lib/cn";
+import { focusedColumns, parseBlocks, type TableBlock } from "../lib/table";
 import type { CitationOut } from "../types";
-import { IconExternal } from "./icons";
+import { SourceTable } from "./SourceTable";
+
+const TEXT_LONG = 240;
 
 interface Props {
   citation: CitationOut;
-  companyName: string;
-  active: boolean;
   numbers: string[];
+  active: boolean;
+  onActivate: (n: number) => void;
 }
 
-export function SourceCard({ citation, companyName, active, numbers }: Props) {
-  // O #page=N é lido pelos leitores de PDF do navegador; o link abre em nova aba.
-  const href = `${citation.source_url}#page=${citation.page}`;
+// Unidade da ingestão só aparece onde o valor não é percentual.
+function unitFor(block: TableBlock, numbers: string[], unit: string | null): string | null {
+  if (!unit) return null;
+  const values = block.rows.flatMap((row) => row.cells).filter((c) => c.kind === "value");
+  const cited = values.find((c) => c.kind === "value" && numbers.includes(c.raw));
+  const sample = cited ?? values[0];
+  if (!sample || sample.kind !== "value") return null;
+  return /%|\bpp\b/.test(sample.raw) ? null : unit;
+}
+
+export function SourceCard({ citation, numbers, active, onActivate }: Props) {
+  const [expanded, setExpanded] = useState(false);
+  const blocks = parseBlocks(citation.excerpt);
+  const isTable = blocks.length > 0;
+  const focus = blocks.map((block) => focusedColumns(block, numbers));
+  const hasHiddenColumns = blocks.some((block, index) => block.columns.length > focus[index].keys.length);
+  const canExpand = isTable ? hasHiddenColumns : citation.excerpt.length > TEXT_LONG;
+
   return (
     <article
-      id={`source-${citation.n}`}
-      data-active={active}
-      className={`rounded-2xl border bg-surface p-4 transition duration-200 ${
-        active ? "border-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--c-accent)_45%,transparent)]" : "border-line"
-      }`}
+      id={`fonte-${citation.n}`}
+      data-active={active || undefined}
+      onMouseEnter={() => onActivate(citation.n)}
+      className={cn(
+        "border-b border-line border-l-2",
+        active ? "border-l-amber bg-panel-2" : "border-l-transparent",
+      )}
     >
-      <header className="flex items-start gap-3">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary font-mono text-xs font-semibold text-on-primary">
+      <div className="flex items-center gap-2.5 px-3.5 pt-3 pb-2 font-mono text-xs">
+        <span
+          className={cn(
+            "grid size-5 shrink-0 place-items-center text-[11px] font-semibold",
+            active ? "bg-amber text-on-amber" : "bg-green-dim text-green",
+          )}
+          aria-hidden="true"
+        >
           {citation.n}
         </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-ink">{companyName}</h3>
-          <p className="font-mono text-xs tabular-nums text-ink-soft">
-            {citation.ticker} · {citation.quarter} · p. {citation.page}
-          </p>
-        </div>
-      </header>
-      <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-        {highlightSegments(citation.excerpt, numbers).map((segment, index) =>
-          segment.hit ? (
-            <mark key={index} className="rounded-sm bg-accent px-0.5 font-semibold text-on-accent">
-              {segment.text}
-            </mark>
-          ) : (
-            <span key={index}>{segment.text}</span>
-          ),
+        <span className="font-semibold text-fg">{citation.ticker}</span>
+        <span className="truncate text-fg-3">Release {citation.quarter}</span>
+        <span className="ml-auto shrink-0 border border-line-2 px-1.5 py-px text-fg-2">
+          p. {citation.page}
+        </span>
+      </div>
+
+      {isTable ? (
+        blocks.map((block, index) => (
+          <SourceTable
+            key={index}
+            block={block}
+            visibleKeys={expanded ? null : focus[index].keys}
+            numbers={numbers}
+            unit={unitFor(block, numbers, citation.unit ?? null)}
+            active={active}
+          />
+        ))
+      ) : (
+        <p
+          className={cn(
+            "px-3.5 pb-3 text-[13px] leading-[1.6] text-fg-2",
+            canExpand && !expanded && "line-clamp-4",
+          )}
+        >
+          {highlightSegments(citation.excerpt, numbers).map((segment, index) =>
+            segment.hit ? (
+              <mark key={index} className="bg-amber px-[3px] font-mono font-semibold text-on-amber">
+                {segment.text}
+              </mark>
+            ) : (
+              <span key={index}>{segment.text}</span>
+            ),
+          )}
+        </p>
+      )}
+
+      <div className="flex items-center justify-between gap-3 px-3.5 pb-3 font-mono text-[11.5px]">
+        {canExpand ? (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            className="relative min-h-11 py-3 text-fg-3 after:absolute after:-inset-2 after:content-[''] hover:text-fg"
+          >
+            {expanded ? "− recolher" : "+ linhas do trecho"}
+          </button>
+        ) : (
+          <span />
         )}
-      </p>
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-link transition hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
-      >
-        Abrir PDF <IconExternal />
-      </a>
+        <a
+          href={citation.source_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="min-h-11 py-3 text-green hover:underline"
+        >
+          abrir PDF p. {citation.page} ↗
+        </a>
+      </div>
     </article>
   );
 }
