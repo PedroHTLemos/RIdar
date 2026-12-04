@@ -1,37 +1,55 @@
+import { highlightSegments } from "../lib/citation";
 import type { CitationOut } from "../types";
+import { IconExternal } from "./icons";
 
 interface Props {
   citation: CitationOut;
   companyName: string;
   active: boolean;
+  numbers: string[];
 }
 
-export function SourceCard({ citation, companyName, active }: Props) {
+export function SourceCard({ citation, companyName, active, numbers }: Props) {
   // O #page=N é lido pelos leitores de PDF do navegador; o link abre em nova aba.
   const href = `${citation.source_url}#page=${citation.page}`;
   return (
     <article
       id={`source-${citation.n}`}
       data-active={active}
-      className={`rounded-lg border bg-white p-4 shadow-sm transition ${
-        active ? "border-sky-600 ring-2 ring-sky-600" : "border-slate-200"
+      className={`rounded-2xl border bg-surface p-4 transition duration-200 ${
+        active ? "border-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--c-accent)_45%,transparent)]" : "border-line"
       }`}
     >
-      <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-slate-900">
-          <span className="mr-1 text-sky-700">[{citation.n}]</span>
-          {companyName} · {citation.quarter} · página {citation.page}
-        </h3>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm font-medium text-sky-700 underline underline-offset-2 hover:text-sky-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600"
-        >
-          Abrir PDF
-        </a>
+      <header className="flex items-start gap-3">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary font-mono text-xs font-semibold text-on-primary">
+          {citation.n}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold text-ink">{companyName}</h3>
+          <p className="font-mono text-xs tabular-nums text-ink-soft">
+            {citation.ticker} · {citation.quarter} · p. {citation.page}
+          </p>
+        </div>
       </header>
-      <p className="mt-2 text-sm text-slate-600">{citation.excerpt}</p>
+      <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+        {highlightSegments(citation.excerpt, numbers).map((segment, index) =>
+          segment.hit ? (
+            <mark key={index} className="rounded-sm bg-accent px-0.5 font-semibold text-on-accent">
+              {segment.text}
+            </mark>
+          ) : (
+            <span key={index}>{segment.text}</span>
+          ),
+        )}
+      </p>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-link transition hover:border-primary focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        Abrir PDF <IconExternal />
+      </a>
     </article>
   );
 }

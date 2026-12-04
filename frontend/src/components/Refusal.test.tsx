@@ -13,7 +13,7 @@ const reasons: RefusalReason[] = [
 
 describe("Refusal", () => {
   it.each(reasons)("mostra mensagem amigável para %s", (reason) => {
-    render(<Refusal reason={reason} />);
+    render(<Refusal reason={reason} onAction={() => undefined} />);
 
     expect(screen.getByRole("status")).toHaveTextContent(refusalMessage(reason));
   });
@@ -23,7 +23,7 @@ describe("Refusal", () => {
   });
 
   it("usa mensagem genérica quando o motivo não vem", () => {
-    render(<Refusal reason={null} />);
+    render(<Refusal reason={null} onAction={() => undefined} />);
 
     expect(screen.getByRole("status")).toHaveTextContent("Não consegui responder");
   });

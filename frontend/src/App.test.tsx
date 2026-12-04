@@ -85,7 +85,7 @@ describe("App", () => {
     expect(link).toHaveAttribute("href", "https://files.example.invalid/weg-3t26.pdf#page=4");
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByText("Respondido em 1,2 s")).toBeInTheDocument();
+    expect(screen.getByText("1,2 s")).toBeInTheDocument();
   });
 
   it("destaca a fonte correspondente ao clicar no marcador", async () => {
@@ -97,7 +97,7 @@ describe("App", () => {
 
     const source = document.getElementById("source-1");
     expect(source).toHaveAttribute("data-active", "true");
-    expect(within(source as HTMLElement).getByText(/3T26 · página 4/)).toBeInTheDocument();
+    expect(within(source as HTMLElement).getByText(/3T26 · p\. 4/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ver fonte 1" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -175,5 +175,45 @@ describe("App", () => {
     await waitFor(() =>
       expect(screen.getByRole("option", { name: "WEG S.A. (WEGE3)" })).toBeInTheDocument(),
     );
+  });
+
+  it("realça no trecho da fonte o valor citado na frase", async () => {
+    mockApi(() => Promise.resolve(jsonResponse(answered)));
+    render(<App />);
+    await ask("Qual a receita da WEG no 3T26?");
+
+    expect(await screen.findByText("10.860.809", { selector: "mark" })).toBeInTheDocument();
+  });
+
+  it("alterna o tema, grava a escolha e aplica o tema escuro", async () => {
+    mockApi(() => Promise.resolve(jsonResponse(catalog)));
+    render(<App />);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole("button", { name: "Usar tema escuro" }));
+
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("ridar-tema")).toBe("dark");
+    expect(screen.getByRole("button", { name: "Usar tema claro" })).toBeInTheDocument();
+    localStorage.removeItem("ridar-tema");
+    document.documentElement.dataset.theme = "light";
+  });
+
+  it("mostra o estado vazio com 'Como funciona' antes da primeira pergunta", () => {
+    mockApi(() => Promise.resolve(jsonResponse(answered)));
+    render(<App />);
+
+    expect(screen.getByRole("heading", { name: "Como funciona" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Perguntas de exemplo" })).toBeInTheDocument();
+  });
+
+  it("leva o foco ao filtro de trimestre pela ação da recusa", async () => {
+    mockApi(() => Promise.resolve(jsonResponse(refused)));
+    render(<App />);
+    await ask("Qual a receita da WEG no 1T20?");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Escolha outro trimestre" }));
+
+    expect(document.getElementById("quarter")).toHaveFocus();
   });
 });

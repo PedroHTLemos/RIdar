@@ -1,7 +1,11 @@
 import type { CompanyOut } from "../types";
+import { IconSearch } from "./icons";
 
 export const MIN_QUESTION = 3;
 export const MAX_QUESTION = 500;
+
+const SELECT_CLASS =
+  "select-field mt-1 min-h-11 w-full rounded-lg border border-line bg-surface pr-9 pl-3 text-sm text-ink focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary";
 
 interface Props {
   question: string;
@@ -41,10 +45,13 @@ export function QuestionForm(props: Props) {
       }}
     >
       <div>
-        <label htmlFor="question" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="question" className="sr-only">
           Sua pergunta
         </label>
-        <div className="mt-1 flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-2 shadow-sm transition focus-within:border-primary focus-within:ring-2 focus-within:ring-primary sm:flex-row sm:items-center">
+          <span className="hidden pl-3 text-ink-soft sm:block" aria-hidden="true">
+            <IconSearch />
+          </span>
           <input
             id="question"
             type="text"
@@ -54,21 +61,21 @@ export function QuestionForm(props: Props) {
             placeholder="Ex.: qual foi a receita líquida da Magalu no 2T26?"
             aria-describedby="question-hint"
             aria-invalid={validationMessage !== null}
-            className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className="min-h-12 min-w-0 flex-1 bg-transparent px-3 text-lg text-ink placeholder:text-ink-soft/80 focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
-            className="rounded-md bg-sky-700 px-5 py-2 text-base font-semibold text-white hover:bg-sky-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 disabled:cursor-not-allowed disabled:bg-slate-400"
+            className="min-h-12 rounded-xl bg-primary px-6 text-base font-semibold text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-60"
           >
             Perguntar
           </button>
         </div>
-        <p id="question-hint" className="mt-1 text-xs text-slate-500">
+        <p id="question-hint" className="mt-2 text-xs text-ink-soft">
           De {MIN_QUESTION} a {MAX_QUESTION} caracteres. Enter envia.
         </p>
         {validationMessage && (
-          <p role="alert" className="mt-1 text-sm text-red-700">
+          <p role="alert" className="mt-1 text-sm text-danger-ink">
             {validationMessage}
           </p>
         )}
@@ -77,14 +84,14 @@ export function QuestionForm(props: Props) {
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">Filtros opcionais</legend>
         <div>
-          <label htmlFor="ticker" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="ticker" className="block text-sm font-medium text-ink-soft">
             Empresa
           </label>
           <select
             id="ticker"
             value={ticker}
             onChange={(event) => onTickerChange(event.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className={SELECT_CLASS}
           >
             <option value="">Todas as empresas</option>
             {companies.map((company) => (
@@ -95,14 +102,14 @@ export function QuestionForm(props: Props) {
           </select>
         </div>
         <div>
-          <label htmlFor="quarter" className="block text-sm font-medium text-slate-700">
+          <label htmlFor="quarter" className="block text-sm font-medium text-ink-soft">
             Trimestre
           </label>
           <select
             id="quarter"
             value={quarter}
             onChange={(event) => onQuarterChange(event.target.value)}
-            className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600"
+            className={SELECT_CLASS}
           >
             <option value="">Todos os trimestres</option>
             {quarters.map((value) => (

@@ -22,6 +22,7 @@ describe("AnswerText", () => {
         citations={[citation]}
         activeN={null}
         onSelect={onSelect}
+        onHover={() => undefined}
       />,
     );
 
@@ -38,6 +39,7 @@ describe("AnswerText", () => {
         citations={[citation]}
         activeN={null}
         onSelect={() => undefined}
+        onHover={() => undefined}
       />,
     );
 
@@ -52,6 +54,7 @@ describe("AnswerText", () => {
         citations={[citation]}
         activeN={1}
         onSelect={() => undefined}
+        onHover={() => undefined}
       />,
     );
 
