@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from ridar.clients.deepseek import LLMReply
 from ridar.db.models import AskLog, Company, Document
 from ridar.rag.answer import ModelOutputError, Verdict, parse_model_reply, validate
-from ridar.rag.excerpt import build_excerpt
+from ridar.rag.excerpt import build_excerpt, chunk_unit
 from ridar.rag.prompt import PROMPT_VERSION, Excerpt, build_messages
 from ridar.rag.query import (
     CompanyRef,
@@ -60,6 +60,7 @@ class Citation:
     page: int
     excerpt: str
     source_url: str
+    unit: str | None = None
 
 
 @dataclass
@@ -80,6 +81,16 @@ class Latency:
         return {"embed": self.embed, "search": self.search, "llm": self.llm, "total": self.total}
 
 
+@dataclass(frozen=True)
+class Retrieval:
+    """O que a busca produziu. Ausente quando a pergunta foi recusada antes da busca."""
+
+    top_k: int
+    retrieved: int
+    top_similarity: float | None
+    min_similarity: float
+
+
 @dataclass
 class AskOutcome:
     answer: str | None
@@ -88,6 +99,7 @@ class AskOutcome:
     citations: list[Citation]
     usage: Usage = field(default_factory=Usage)
     latency: Latency = field(default_factory=Latency)
+    retrieval: Retrieval | None = None
 
 
 def load_knowledge_base(session: Session) -> KnowledgeBase:
@@ -143,6 +155,7 @@ def ask(
             usage,
             started,
             clock,
+            None,
         )
 
     t0 = clock()
@@ -165,6 +178,12 @@ def ask(
     # Passando o limite, todos os k trechos recuperados vão para o modelo.
     usable = hits if top is not None and top >= min_similarity else []
     if not usable:
+        retrieval = Retrieval(
+            top_k=top_k,
+            retrieved=len(hits),
+            top_similarity=top,
+            min_similarity=min_similarity,
+        )
         return _finish(
             engine,
             question,
@@ -177,6 +196,7 @@ def ask(
             usage,
             started,
             clock,
+            retrieval,
         )
 
     excerpts = [
@@ -204,6 +224,7 @@ def ask(
             page=usable[n - 1].page,
             excerpt=build_excerpt(usable[n - 1].content, verdict.answer or "", n),
             source_url=f"{usable[n - 1].source_url or ''}#page={usable[n - 1].page}",
+            unit=chunk_unit(usable[n - 1].content),
         )
         for n in verdict.cited
     ]
@@ -214,6 +235,12 @@ def ask(
         refused=verdict.refused,
         refusal_reason=verdict.refusal_reason,
         citations=citations,
+    )
+    retrieval = Retrieval(
+        top_k=top_k,
+        retrieved=len(hits),
+        top_similarity=top,
+        min_similarity=min_similarity,
     )
     return _finish(
         engine,
@@ -227,6 +254,7 @@ def ask(
         usage,
         started,
         clock,
+        retrieval,
     )
 
 
@@ -265,10 +293,12 @@ def _finish(
     usage: Usage,
     started: float,
     clock: Callable[[], float],
+    retrieval: Retrieval | None,
 ) -> AskOutcome:
     outcome.usage = usage
     latency.total = _ms(started, clock)
     outcome.latency = latency
+    outcome.retrieval = retrieval
     with Session(engine) as session, session.begin():
         session.add(
             AskLog(

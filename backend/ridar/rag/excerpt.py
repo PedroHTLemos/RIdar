@@ -14,6 +14,20 @@ _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _NUMBER = re.compile(r"(?<![\w.,])\d[\d.,]*\d(?![\w])|(?<![\w.,])\d(?![\w.,])")
 
 
+def chunk_unit(content: str) -> str | None:
+    """Unidade resolvida pela ingestão, da linha 'Unidade: R$ mil (origem)' do cabeçalho.
+
+    Devolve só o texto da unidade ('R$ mil'), sem a origem entre parênteses. None se o chunk
+    não traz a linha (texto corrido, ou tabela sem unidade declarada).
+    """
+    for line in content.split("\n"):
+        stripped = line.strip()
+        if stripped.startswith("Unidade:"):
+            value = re.sub(r"\s*\(.*\)$", "", stripped[len("Unidade:") :]).strip()
+            return value or None
+    return None
+
+
 def strip_header(content: str) -> str:
     lines = content.split("\n")
     while lines and _HEADER_LINE.match(lines[0].strip()):

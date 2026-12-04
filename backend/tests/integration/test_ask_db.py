@@ -146,6 +146,7 @@ def test_early_refusals_do_not_call_gemini_or_deepseek(
     assert outcome.refused is True
     assert outcome.refusal_reason == reason
     assert outcome.citations == []
+    assert outcome.retrieval is None
     assert embedder.calls == 0
     assert llm.calls == 0
     log = _logs(base)[-1]
@@ -200,8 +201,14 @@ def test_answer_with_citation_is_returned_and_logged(base: Engine) -> None:
     assert (citation.n, citation.ticker, citation.quarter, citation.page) == (1, "WEGE3", "3T26", 1)
     assert citation.source_url == "https://files.example.invalid/weg-3t26.pdf#page=1"
     assert citation.excerpt.startswith("Receita Operacional Líquida")
+    assert citation.unit is None  # o chunk do fixture não traz a linha Unidade:
     assert outcome.usage.input_tokens == 900
     assert outcome.usage.cache_hit_tokens == 512
+    assert outcome.retrieval is not None
+    assert outcome.retrieval.top_k == 8
+    assert outcome.retrieval.min_similarity == 0.5
+    assert outcome.retrieval.retrieved >= 1
+    assert outcome.retrieval.top_similarity == pytest.approx(1.0)
     assert outcome.latency.total >= outcome.latency.embed
     log = _logs(base)[-1]
     assert log.refused is False
@@ -269,7 +276,8 @@ def test_api_contract_and_validation(base: Engine, monkeypatch: pytest.MonkeyPat
 
     assert ok.status_code == 200
     body = ok.json()
-    assert set(body) == {"answer", "refused", "refusal_reason", "citations", "usage"}
+    assert set(body) == {"answer", "refused", "refusal_reason", "citations", "usage", "retrieval"}
+    assert set(body["retrieval"]) == {"top_k", "retrieved", "top_similarity", "min_similarity"}
     assert body["refused"] is False
     assert body["citations"][0]["quarter"] == "3T26"
     assert set(body["usage"]["latency_ms"]) == {"embed", "search", "llm", "total"}
