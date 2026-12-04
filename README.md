@@ -122,13 +122,15 @@ npm run dev        # http://localhost:5173
 - `CORS_ORIGINS` no backend libera as origens do frontend (padrão `http://localhost:5173`).
 - `npm test` roda os testes (Vitest + Testing Library); `npm run lint`, `npm run typecheck` e `npm run build` completam os checks.
 
-Resposta com fontes (WEG, 3T26):
+Desktop, tema claro: resposta com fontes (WEG, 3T26). Os marcadores `[n]` levam ao cartão da fonte e o valor citado aparece realçado no trecho.
 
-![Resposta com fontes clicáveis](docs/resposta-com-fontes.png)
+![Resposta com fontes no desktop, tema claro](docs/resposta-desktop-claro.png)
 
-Recusa por trimestre fora da base:
+Celular (390 px):
 
-![Recusa com mensagem por motivo](docs/recusa.png)
+![Resposta no celular, 390 px](docs/resposta-mobile.png)
+
+Outras telas: tema escuro ([docs/resposta-desktop-escuro.png](docs/resposta-desktop-escuro.png)), recusa por motivo ([docs/recusa.png](docs/recusa.png)) e estado vazio ([docs/estado-vazio.png](docs/estado-vazio.png)).
 
 ## Rodar os testes
 
