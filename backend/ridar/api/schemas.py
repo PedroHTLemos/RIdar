@@ -60,3 +60,11 @@ class AskResponse(BaseModel):
     )
     citations: list[CitationOut]
     usage: UsageOut
+
+
+class CompanyOut(BaseModel):
+    """Empresa com os trimestres já embedados na base (GET /catalog)."""
+
+    ticker: str
+    name: str
+    quarters: list[str]
