@@ -33,7 +33,7 @@ class CitationOut(BaseModel):
     ticker: str
     quarter: str
     page: int
-    excerpt: str = Field(max_length=300)
+    excerpt: str = Field(max_length=802)
     source_url: str
 
 
