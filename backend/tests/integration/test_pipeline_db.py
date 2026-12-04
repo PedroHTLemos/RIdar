@@ -10,12 +10,14 @@ import hashlib
 from datetime import date
 from pathlib import Path
 
+import pytest
 from sqlalchemy import Engine, func, select, update
 from sqlalchemy.orm import Session
 from tenacity import wait_none
 
 from ridar.db.models import Chunk, Document
-from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock
+from ridar.ingest import pipeline
+from ridar.ingest.blocks import ExtractedDocument, TableBlock, TextBlock, keep_pages
 from ridar.ingest.catalog import SourceEntry
 from ridar.ingest.download import DownloadError, DownloadResult, pdf_path_for
 from ridar.ingest.embed import EmbeddingService, RateLimiter
@@ -44,6 +46,11 @@ def fake_extract(path: Path) -> ExtractedDocument:
             ),
         ],
     )
+
+
+def paged_fake_extract(path: Path, page_range: tuple[int, int] | None = None) -> ExtractedDocument:
+    """Como extract_document: aplica o intervalo de páginas sobre o extrator falso."""
+    return keep_pages(fake_extract(path), page_range)
 
 
 class FakeDownloader:
@@ -105,7 +112,7 @@ def _run(
         data_dir=tmp_path,
         embedder=_service(client),
         downloader=downloader,
-        extract=fake_extract,
+        extract=paged_fake_extract,
         force=force,
     )
 
@@ -276,3 +283,212 @@ def test_same_pdf_and_extractor_without_force_is_skipped(engine: Engine, tmp_pat
 
     assert report.documents[0].status == "skipped"
     assert len(client.batch_sizes) == calls
+
+
+def _cover_missing_extract(path: Path) -> ExtractedDocument:
+    """Docling que não leu nenhum texto das páginas 1 a 3 (capa sem camada de texto)."""
+    return ExtractedDocument(
+        page_count=2,
+        blocks=[
+            TableBlock(
+                page=2,
+                section=None,
+                index=1,
+                title=None,
+                unit="R$ mil",
+                headers=["2T26"],
+                rows=[["Receita", "1"]],
+            )
+        ],
+    )
+
+
+def _run_with_cover_missing(
+    engine: Engine,
+    tmp_path: Path,
+    client: FakeEmbeddingClient,
+    entry: SourceEntry,
+    downloader: FakeDownloader,
+) -> RunReport:
+    return run_ingestion(
+        engine,
+        [entry],
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=lambda path, page_range: keep_pages(_cover_missing_extract(path), page_range),
+    )
+
+
+def test_quarter_from_pdfplumber_cover_text_is_used_when_docling_has_none(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELATÓRIO DE DESEMPENHO 3T26"
+    )
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+
+    report = _run_with_cover_missing(
+        engine, tmp_path, client, _entry("3T26", 3, date(2026, 10, 21)), downloader
+    )
+
+    assert report.documents[0].status == "embedded"
+
+
+def test_different_quarter_from_cover_text_still_fails(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELATÓRIO DE DESEMPENHO 2T26"
+    )
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("2T")})
+
+    report = _run_with_cover_missing(
+        engine, tmp_path, client, _entry("3T26", 3, date(2026, 10, 21)), downloader
+    )
+
+    assert report.documents[0].status == "failed"
+    assert "não bate" in (report.documents[0].error or "")
+    assert client.batch_sizes == []
+
+
+def _run_range(
+    engine: Engine,
+    tmp_path: Path,
+    client: FakeEmbeddingClient,
+    entry: SourceEntry,
+    downloader: FakeDownloader,
+) -> RunReport:
+    return run_ingestion(
+        engine,
+        [entry],
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=paged_fake_extract,
+    )
+
+
+def _range_entry(first: int, last: int | None) -> SourceEntry:
+    return SourceEntry(
+        ticker="WEGE3",
+        fiscal_year=2026,
+        fiscal_quarter=3,
+        quarter_label="3T26",
+        published_at=date(2026, 10, 21),
+        source_url="https://files.example.invalid/weg-3t26.pdf",
+        first_page=first,
+        last_page=last,
+    )
+
+
+def test_page_range_keeps_the_original_page_numbers(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELEASE 3T26")
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+
+    report = _run_range(engine, tmp_path, client, _range_entry(2, 2), downloader)
+
+    assert report.documents[0].status == "embedded"
+    with Session(engine) as session:
+        pages = set(session.scalars(select(Chunk.page)))
+    assert pages == {2}
+
+
+def test_changing_the_page_range_reprocesses_without_force(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELEASE 3T26")
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+    _run_range(engine, tmp_path, client, _range_entry(1, None), downloader)
+
+    report = _run_range(engine, tmp_path, client, _range_entry(1, 1), downloader)
+
+    assert report.documents[0].status == "embedded"
+    assert _document(engine, 3).extractor == "docling-2.156.0@p1-1"
+
+
+def test_last_page_beyond_the_pdf_fails_the_document(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pipeline, "page_one_text_with_pdfplumber", lambda _path: "RELEASE 3T26")
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"3T26": _pdf("3T")})
+
+    report = _run_range(engine, tmp_path, client, _range_entry(1, 9), downloader)
+
+    assert report.documents[0].status == "failed"
+    assert "passa do número de páginas" in (report.documents[0].error or "")
+    assert client.batch_sizes == []
+
+
+def _must_not_extract(path: Path, page_range: tuple[int, int] | None = None) -> ExtractedDocument:
+    raise AssertionError("a retomada não deveria reextrair o PDF")
+
+
+def _interrupt(engine: Engine) -> None:
+    """Deixa o documento como uma execução que falhou no embedding no meio do caminho."""
+    with Session(engine) as session, session.begin():
+        session.execute(update(Chunk).where(Chunk.id % 3 == 0).values(embedding=None))
+        document = session.scalars(select(Document)).one()
+        document.status = "failed"
+        document.error = "embedding: ClientError"
+
+
+def test_resume_skips_extraction_and_embeds_only_pending(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    total = _chunk_count(engine)
+    _interrupt(engine)
+    pending = _pending_count(engine)
+    before = sum(client.batch_sizes)
+
+    report = run_ingestion(
+        engine,
+        entries,
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=_must_not_extract,
+    )
+
+    assert report.documents[0].status == "embedded"
+    assert 0 < pending < total
+    assert sum(client.batch_sizes) - before == pending
+    assert _pending_count(engine) == 0
+    assert _chunk_count(engine) == total
+
+
+def test_resume_is_not_taken_when_forced(engine: Engine, tmp_path: Path) -> None:
+    client = FakeEmbeddingClient()
+    downloader = FakeDownloader({"2T26": _pdf("2T")})
+    entries = [_entry("2T26", 2, date(2026, 7, 22))]
+    _run(engine, entries, tmp_path, downloader, client)
+    _interrupt(engine)
+    extracted: list[Path] = []
+
+    def counting_extract(
+        path: Path, page_range: tuple[int, int] | None = None
+    ) -> ExtractedDocument:
+        extracted.append(path)
+        return paged_fake_extract(path, page_range)
+
+    run_ingestion(
+        engine,
+        entries,
+        data_dir=tmp_path,
+        embedder=_service(client),
+        downloader=downloader,
+        extract=counting_extract,
+        force=True,
+    )
+
+    assert len(extracted) == 1
+    assert _pending_count(engine) == 0

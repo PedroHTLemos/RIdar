@@ -11,6 +11,7 @@ from ridar.ingest.embed import (
     EmbeddingService,
     RateLimiter,
     build_batches,
+    describe_api_error,
 )
 
 
@@ -159,3 +160,169 @@ def test_mismatched_response_count_is_an_ingest_error() -> None:
 
     with pytest.raises(IngestError):
         service.embed_texts(["a", "b"])
+
+
+def _quota_error(quota_id: str, retry_delay: str | None = None) -> APIError:
+    details: list[dict[str, object]] = [
+        {
+            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+            "violations": [{"quotaId": quota_id, "quotaMetric": "metric", "quotaValue": "1000"}],
+        }
+    ]
+    if retry_delay is not None:
+        details.append(
+            {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": retry_delay}
+        )
+    body = {
+        "error": {
+            "code": 429,
+            "status": "RESOURCE_EXHAUSTED",
+            "message": "quota",
+            "details": details,
+        }
+    }
+    return APIError(429, body)
+
+
+class _Response:
+    def __init__(self, headers: dict[str, str]) -> None:
+        self.headers = headers
+
+
+def test_item_mode_counts_each_item_against_rpm() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(rpm=4, tpm=10_000, rpd=100, clock=clock, sleep=clock.sleep)
+
+    limiter.acquire(1, items=3)
+    limiter.acquire(1, items=2)  # 3 + 2 > 4: espera a janela
+
+    assert clock.sleeps == [pytest.approx(60.0)]
+
+
+def test_request_mode_counts_the_batch_once() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(
+        rpm=2, tpm=10_000, rpd=100, count_mode="request", clock=clock, sleep=clock.sleep
+    )
+
+    limiter.acquire(1, items=25)
+    limiter.acquire(1, items=25)
+    assert clock.sleeps == []
+    limiter.acquire(1, items=25)  # terceira requisição na janela: espera
+
+    assert clock.sleeps == [pytest.approx(60.0)]
+
+
+def test_item_mode_counts_each_item_against_daily_quota() -> None:
+    clock = FakeClock()
+    limiter = RateLimiter(rpm=100, tpm=10_000, rpd=5, clock=clock, sleep=clock.sleep)
+
+    limiter.acquire(1, items=3)
+    with pytest.raises(DailyQuotaExhausted):
+        limiter.acquire(1, items=3)  # 3 + 3 > 5
+
+
+def test_batch_larger_than_rpm_is_rejected() -> None:
+    limiter = RateLimiter(rpm=4, tpm=10_000, rpd=100)
+
+    with pytest.raises(ValueError):
+        limiter.acquire(1, items=5)
+
+
+def test_default_batch_size_is_25_and_out_of_range_is_rejected() -> None:
+    client = FakeEmbeddingClient([])
+    limiter = RateLimiter(100, 10_000, 100)
+
+    assert EmbeddingService(client, limiter, "m@1536").batch_size == 25
+    with pytest.raises(ValueError):
+        EmbeddingService(client, limiter, "m@1536", batch_size=0)
+    with pytest.raises(ValueError):
+        EmbeddingService(client, limiter, "m@1536", batch_size=101)
+
+
+def test_429_waits_at_least_one_minute_before_retrying() -> None:
+    sleeps: list[float] = []
+    client = FakeEmbeddingClient([APIError(429, {"error": {"message": "q"}}), _vectors(1)])
+    service = EmbeddingService(
+        client,
+        RateLimiter(100, 10_000, 100, sleep=lambda _: None),
+        "m@1536",
+        sleep=sleeps.append,
+    )
+
+    service.embed_texts(["a"])
+
+    assert sleeps == [pytest.approx(60.0)]
+
+
+def test_retry_after_header_is_respected() -> None:
+    sleeps: list[float] = []
+    error = APIError(429, {"error": {"message": "q"}}, response=_Response({"retry-after": "90"}))
+    client = FakeEmbeddingClient([error, _vectors(1)])
+    service = EmbeddingService(
+        client,
+        RateLimiter(100, 10_000, 100, sleep=lambda _: None),
+        "m@1536",
+        sleep=sleeps.append,
+    )
+
+    service.embed_texts(["a"])
+
+    assert sleeps == [pytest.approx(90.0)]
+
+
+def test_retry_delay_from_error_body_is_respected() -> None:
+    sleeps: list[float] = []
+    client = FakeEmbeddingClient([_quota_error("GenerateRequestsPerMinute", "75s"), _vectors(1)])
+    service = EmbeddingService(
+        client,
+        RateLimiter(100, 10_000, 100, sleep=lambda _: None),
+        "m@1536",
+        sleep=sleeps.append,
+    )
+
+    service.embed_texts(["a"])
+
+    assert sleeps == [pytest.approx(75.0)]
+
+
+def test_daily_quota_error_stops_without_retrying() -> None:
+    client = FakeEmbeddingClient(
+        [_quota_error("GenerateRequestsPerDayPerProjectPerModel-FreeTier"), _vectors(1)]
+    )
+    service = EmbeddingService(
+        client,
+        RateLimiter(100, 10_000, 100, sleep=lambda _: None),
+        "m@1536",
+        wait=wait_none(),
+    )
+
+    with pytest.raises(DailyQuotaExhausted):
+        service.embed_texts(["a"])
+    assert len(client.calls) == 1
+
+
+def test_error_summary_names_the_quota_and_redacts_key_like_text() -> None:
+    error = APIError(
+        429,
+        {
+            "error": {
+                "code": 429,
+                "status": "RESOURCE_EXHAUSTED",
+                "message": "chave AIzaSyD0123456789abcdefghijklmnopqrstu inválida",
+                "details": [
+                    {
+                        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                        "violations": [{"quotaId": "GenerateRequestsPerMinutePerProject"}],
+                    }
+                ],
+            }
+        },
+    )
+
+    summary = describe_api_error(error)
+
+    assert summary["code"] == 429
+    assert summary["quota"][0]["quota_id"] == "GenerateRequestsPerMinutePerProject"
+    assert "AIza" not in str(summary["message"])
+    assert "[redigido]" in str(summary["message"])

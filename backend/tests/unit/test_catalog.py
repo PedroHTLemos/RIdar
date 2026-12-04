@@ -2,6 +2,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from ridar.core.config import BACKEND_DIR
 from ridar.ingest.catalog import (
@@ -42,6 +43,12 @@ def test_real_catalog_is_valid() -> None:
     assert {(e.ticker, e.quarter_label) for e in entries} == {
         ("WEGE3", "2T26"),
         ("WEGE3", "3T26"),
+        ("PETR4", "2T26"),
+        ("PETR4", "3T26"),
+        ("ITUB4", "2T26"),
+        ("ITUB4", "3T26"),
+        ("MGLU3", "2T26"),
+        ("MGLU3", "3T26"),
     }
 
 
@@ -81,3 +88,43 @@ def test_rejects_unknown_ticker() -> None:
     )
     with pytest.raises(CatalogError, match="XXXX3"):
         check_known_tickers([entry], {"WEGE3", "MGLU3"})
+
+
+def _page_entry(first_page: int = 1, last_page: int | None = None) -> SourceEntry:
+    return SourceEntry(
+        ticker="ITUB4",
+        fiscal_year=2026,
+        fiscal_quarter=2,
+        quarter_label="2T26",
+        published_at=date(2026, 8, 3),
+        source_url="https://www.itau.com.br/download-file/exemplo",
+        first_page=first_page,
+        last_page=last_page,
+    )
+
+
+def test_page_range_is_the_whole_document_when_pages_are_missing() -> None:
+    assert _page_entry().page_range is None
+
+
+def test_page_range_is_inclusive_when_pages_are_given() -> None:
+    assert _page_entry(first_page=1, last_page=33).page_range == (1, 33)
+
+
+def test_first_page_must_be_positive() -> None:
+    with pytest.raises(ValidationError):
+        _page_entry(first_page=0, last_page=5)
+
+
+def test_last_page_before_first_page_is_rejected() -> None:
+    with pytest.raises(ValidationError, match="não pode ser menor"):
+        _page_entry(first_page=5, last_page=4)
+
+
+def test_itub4_releases_stop_at_the_end_of_the_management_analysis() -> None:
+    entries = load_catalog(BACKEND_DIR / "data" / "sources.yaml")
+
+    itub4 = [e for e in entries if e.ticker == "ITUB4"]
+
+    assert len(itub4) == 2
+    assert all(e.page_range == (1, 33) for e in itub4)

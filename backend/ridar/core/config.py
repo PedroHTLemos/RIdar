@@ -1,7 +1,8 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
 
@@ -35,6 +36,10 @@ class Settings(BaseSettings):
     gemini_rpm: int = 100
     gemini_tpm: int = 30000
     gemini_rpd: int = 1000
+    # "item": cada texto do lote conta no RPM e no RPD (padrão, conservador: a documentação
+    # não diz como lotes são contados). "request": o lote inteiro conta como uma requisição.
+    gemini_count_mode: Literal["item", "request"] = "item"
+    gemini_batch_size: int = Field(default=25, ge=1, le=100)
 
     deepseek_base_url: str = "https://api.deepseek.com"
     deepseek_model: str = "deepseek-flash"

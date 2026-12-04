@@ -7,6 +7,12 @@
 #
 # Antes de incluir uma entrada, confira na primeira página do PDF que o trimestre
 # e a data batem. A ingestão também confere o trimestre e falha se não bater.
+#
+# published_at: nas entradas de PETR4, ITUB4 e MGLU3 (exceto as de WEGE3) é a data de
+# criação do PDF (metadado CreationDate), não a data de publicação no site de RI.
+#
+# Magalu e Itaú bloqueiam o download automatizado: esses PDFs são baixados à mão para
+# backend/data/pdfs/ e a ingestão usa --local. A URL do catálogo continua sendo a origem.
 
 sources:
   - ticker: WEGE3
@@ -22,3 +28,59 @@ sources:
     quarter_label: "3T26"
     published_at: 2026-10-21
     source_url: "https://api.mziq.com/mzfilemanager/v2/d/50c1bd3e-8ac6-42d9-884f-b9d69f690602/0d843d22-bfd2-85e7-70be-4cfd65c4b0c4?origin=2"
+
+  # published_at = data de criação do PDF (metadado)
+  - ticker: PETR4
+    fiscal_year: 2026
+    fiscal_quarter: 2
+    quarter_label: "2T26"
+    published_at: 2026-08-06
+    source_url: "https://api.mziq.com/mzfilemanager/v2/d/25fdf098-34f5-4608-b7fa-17d60b2de47d/857e970b-1bf4-9ea4-093f-b93bfc2bac95?origin=2"
+
+  # published_at = data de criação do PDF (metadado)
+  - ticker: PETR4
+    fiscal_year: 2026
+    fiscal_quarter: 3
+    quarter_label: "3T26"
+    published_at: 2026-11-10
+    source_url: "https://filemanager-cdn.mziq.com/published/25fdf098-34f5-4608-b7fa-17d60b2de47d/fbcafe5c-10a1-4ea6-b4df-bd03e7aa0366"
+
+  # published_at = data de criação do PDF (metadado)
+  # Intervalo: Análise Gerencial da Operação (p. 3 a 33). A p. 34 está em branco e a p. 35
+  # começa as Demonstrações Contábeis, que ficam fora da base.
+  - ticker: ITUB4
+    fiscal_year: 2026
+    fiscal_quarter: 3
+    quarter_label: "3T26"
+    published_at: 2026-10-22
+    first_page: 1
+    last_page: 33
+    source_url: "https://filemanager-cdn.mziq.com/published/42787847-4cf6-4461-94a5-40ed237dca33/204f63e4-ab81-4618-9707-de0a1be27314"
+
+  # published_at = data de criação do PDF (metadado). Baixado à mão: use --local.
+  # Intervalo: Análise Gerencial da Operação (p. 3 a 33). A p. 34 está em branco e a p. 35
+  # começa as Demonstrações Contábeis, que ficam fora da base.
+  - ticker: ITUB4
+    fiscal_year: 2026
+    fiscal_quarter: 2
+    quarter_label: "2T26"
+    published_at: 2026-08-03
+    first_page: 1
+    last_page: 33
+    source_url: "https://www.itau.com.br/download-file/v2/d/42787847-4cf6-4461-94a5-40ed237dca33/e950fa46-4ba0-6db4-e324-23883f242e73?origin=2"
+
+  # published_at = data de criação do PDF (metadado). Baixado à mão: use --local.
+  - ticker: MGLU3
+    fiscal_year: 2026
+    fiscal_quarter: 2
+    quarter_label: "2T26"
+    published_at: 2026-08-06
+    source_url: "https://ri.magazineluiza.com.br/Download/Release-de-Resultado?=dL1FGoA0QI/SvcDvROsA7g==&linguagem=pt"
+
+  # published_at = data de criação do PDF (metadado). Baixado à mão: use --local.
+  - ticker: MGLU3
+    fiscal_year: 2026
+    fiscal_quarter: 3
+    quarter_label: "3T26"
+    published_at: 2026-11-09
+    source_url: "https://ri.magazineluiza.com.br/Download/Release-de-Resultado?=gNnNtRxMqMRXnX/gy4M1sA==&linguagem=pt"

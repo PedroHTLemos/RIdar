@@ -68,11 +68,30 @@ uv run --group ingest python -m ridar.ingest --ticker WEGE3
 
 # Reprocessa mesmo um documento já embedado: apaga e recria os chunks
 uv run --group ingest python -m ridar.ingest --ticker WEGE3 --force
+
+# Não baixa: usa o PDF já salvo em backend/data/pdfs/<ticker>_<trimestre>.pdf
+uv run --group ingest python -m ridar.ingest --ticker MGLU3 --local
 ```
+
+`--local` existe para releases que o site de RI bloqueia para download automatizado (Magalu e Itaú, por exemplo). Baixe o PDF pelo navegador e salve com o nome padrão, ex.: `backend/data/pdfs/MGLU3_2T26.pdf`. A ingestão falha se o arquivo não existir ou não começar com `%PDF`. A URL do catálogo continua sendo a origem do documento.
+
+A checagem de trimestre segue esta ordem, e o primeiro passo que achar um trimestre decide:
+
+1. texto da página 1 extraído pelo docling;
+2. texto da página 1 lido pelo pdfplumber (a capa às vezes não vira texto no docling, porque o OCR fica desligado);
+3. só se nada foi achado acima, texto das páginas 2 e 3 pelo docling.
+
+Reconhece `3T26`, `3T 2026`, `3° Trimestre de 2026`, `3º trimestre de 2026` e `terceiro trimestre de 2026`. Se o trimestre encontrado for diferente do catálogo, o documento falha.
 
 A ingestão é idempotente: um PDF já embedado (mesmo sha256, extraído pelo mesmo extrator) é pulado. Se o extrator mudar de versão, o documento é reprocessado sem precisar de `--force`. Se a execução for interrompida, a próxima retoma só os chunks sem embedding. Os limites de ritmo do Gemini ficam em `GEMINI_RPM`, `GEMINI_TPM` e `GEMINI_RPD`.
 
 Tabelas viram trechos próprios, com seção, título, unidade e cabeçalho de colunas no topo; cada linha sai como `rótulo | coluna: valor`. Os números ficam como estão no PDF. A unidade (`R$ mil`, `R$ milhões`, `R$ bilhões`) vem da legenda da tabela, do cabeçalho ou do texto logo acima dela na mesma página; quando não há nenhuma, o campo fica vazio.
+
+Colunas de variação recebem o nome do período: `AH%` e `Δ%` como antes; `Var(%)` (e `Var.(%)`, `Var %`) vira `Var% 2T26 vs 2T25`, com os dois períodos à esquerda. `AV%`, `A.V.(%)` e `Part(%)` são participação do período à esquerda, não variação. Se os dois períodos à esquerda não forem identificados com segurança, o nome original fica.
+
+Intervalo de páginas: o catálogo aceita `first_page` e `last_page` (base 1, inclusivo) por documento. Sem eles, vale o PDF inteiro. Os números de página das citações são os do PDF original. Mudar o intervalo faz a ingestão reprocessar o documento sem `--force`, porque o intervalo entra no nome do extrator gravado.
+
+Limitação conhecida: tabelas cujo cabeçalho é numérico (por exemplo `16.690 | 20.937`, em alguns releases da Petrobras) saem sem nome de coluna e sem unidade. Não foi corrigido.
 
 ## Perguntas (`POST /ask`)
 

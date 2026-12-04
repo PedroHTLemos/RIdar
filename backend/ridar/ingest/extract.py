@@ -5,10 +5,18 @@ de tabela. Os imports do docling são preguiçosos: o pacote só existe no grupo
 então o módulo carrega sem ele (é o caso do CI).
 """
 
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from ridar.ingest.blocks import Block, ExtractedDocument, TableBlock, TextBlock, find_unit
+from ridar.ingest.blocks import (
+    Block,
+    ExtractedDocument,
+    TableBlock,
+    TextBlock,
+    find_unit,
+    keep_pages,
+)
 from ridar.ingest.tables import resolve_unit, shape_table
 
 EXTRACTOR_NAME = "docling-2.156.0"
@@ -18,15 +26,52 @@ class ExtractionError(Exception):
     """PDF ilegível, corrompido, ou docling não instalado."""
 
 
-def extract_document(pdf_path: Path) -> ExtractedDocument:
+def extract_document(
+    pdf_path: Path, page_range: tuple[int, int] | None = None
+) -> ExtractedDocument:
+    """Extrai o PDF. page_range (base 1, inclusivo) limita as páginas; None é o documento todo.
+
+    Os números de página dos blocos são os do PDF original.
+    """
     converter = _build_converter()
+    kwargs: dict[str, Any] = {} if page_range is None else {"page_range": page_range}
     try:
-        result = converter.convert(pdf_path)
+        result = converter.convert(pdf_path, **kwargs)
     except Exception as exc:  # o docling lança exceções variadas para PDFs ruins
         raise ExtractionError(
             f"docling não conseguiu ler {pdf_path.name}: {type(exc).__name__}"
         ) from exc
-    return blocks_from_docling(result.document)
+    doc = blocks_from_docling(result.document)
+    # page_count é o total do PDF, não só o intervalo convertido
+    doc = replace(doc, page_count=int(result.input.page_count))
+    return keep_pages(doc, page_range)
+
+
+def extractor_label(page_range: tuple[int, int] | None) -> str:
+    """Nome do extrator gravado no documento. O intervalo entra nele: mudar o intervalo
+    faz a ingestão reprocessar o documento, sem --force.
+    """
+    if page_range is None:
+        return EXTRACTOR_NAME
+    return f"{EXTRACTOR_NAME}@p{page_range[0]}-{page_range[1]}"
+
+
+def page_one_text_with_pdfplumber(pdf_path: Path) -> str:
+    """Texto da página 1 pela camada de texto do PDF (pdfplumber), sem OCR.
+
+    Usado só na checagem de trimestre, quando o docling não lê a capa.
+    """
+    try:
+        import pdfplumber
+    except ImportError as exc:
+        raise ExtractionError("pdfplumber não instalado: rode com --group ingest") from exc
+    try:
+        with pdfplumber.open(pdf_path) as pdf:
+            if not pdf.pages:
+                return ""
+            return pdf.pages[0].extract_text() or ""
+    except Exception as exc:  # pdfplumber lança exceções variadas para PDFs ruins
+        raise ExtractionError(f"pdfplumber não conseguiu ler {pdf_path.name}") from exc
 
 
 def _build_converter() -> Any:
