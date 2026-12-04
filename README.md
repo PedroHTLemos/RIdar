@@ -106,6 +106,30 @@ Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geraç
 
 Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. O valor veio de 5 perguntas de teste (1º trecho entre 0,76 e 0,77 nas perguntas respondíveis e 0,66 na pergunta sem resposta). Será recalibrado na v2, com mais perguntas. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
 
+## Frontend
+
+Página única em `frontend/` (React, Vite, TypeScript e Tailwind): faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo.
+
+O frontend lê `GET /catalog` (empresas e trimestres já embedados) para preencher os filtros. Para rodar, com a API no ar em `localhost:8000`:
+
+```bash
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173
+```
+
+- `VITE_API_URL` aponta para a API (padrão `http://localhost:8000`).
+- `CORS_ORIGINS` no backend libera as origens do frontend (padrão `http://localhost:5173`).
+- `npm test` roda os testes (Vitest + Testing Library); `npm run lint`, `npm run typecheck` e `npm run build` completam os checks.
+
+Resposta com fontes (WEG, 3T26):
+
+![Resposta com fontes clicáveis](docs/resposta-com-fontes.png)
+
+Recusa por trimestre fora da base:
+
+![Recusa com mensagem por motivo](docs/recusa.png)
+
 ## Rodar os testes
 
 ```bash
