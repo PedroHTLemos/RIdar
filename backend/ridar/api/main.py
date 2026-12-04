@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from ridar.api.routes import ask, catalog, health
-from ridar.core.config import get_settings
+from ridar.core.config import CorsSettings, get_settings
 from ridar.core.logging import configure_logging
 
 
@@ -19,7 +19,7 @@ def create_app() -> FastAPI:
     app = FastAPI(title="RIdar", version="0.1.0", lifespan=lifespan)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=get_settings().cors_origin_list,
+        allow_origins=CorsSettings().cors_origin_list,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
     )

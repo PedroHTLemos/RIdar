@@ -51,13 +51,6 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
-    # Origens liberadas pelo CORS, separadas por vírgula. Padrão: o Vite em desenvolvimento.
-    cors_origins: str = "http://localhost:5173"
-
-    @property
-    def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
-
     @property
     def database_url(self) -> URL:
         """URL do SQLAlchemy montada a partir das variáveis POSTGRES_*."""
@@ -69,6 +62,22 @@ class Settings(BaseSettings):
             port=self.postgres_port,
             database=self.postgres_db,
         )
+
+
+class CorsSettings(BaseSettings):
+    """Origens do CORS, em classe própria: importar a API não exige as variáveis do banco."""
+
+    model_config = SettingsConfigDict(
+        env_file=(REPO_DIR / ".env", BACKEND_DIR / ".env"),
+        extra="ignore",
+    )
+
+    # Origens liberadas, separadas por vírgula. Padrão: o Vite em desenvolvimento.
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

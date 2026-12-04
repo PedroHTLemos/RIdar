@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 
 from ridar.api.deps import get_embedder, get_llm
 from ridar.api.main import create_app
-from ridar.core.config import get_settings
 from ridar.core.db import get_engine
 from ridar.db.models import Document
 
@@ -56,25 +55,21 @@ def test_catalog_lists_only_embedded_quarters_in_order(base: Engine) -> None:
 
 def test_cors_allows_only_configured_origins(base: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173, https://ridar.example.invalid")
-    get_settings.cache_clear()
-    try:
-        client = _client(base)
-        allowed = client.options(
-            "/catalog",
-            headers={
-                "Origin": "https://ridar.example.invalid",
-                "Access-Control-Request-Method": "GET",
-            },
-        )
-        blocked = client.options(
-            "/catalog",
-            headers={
-                "Origin": "https://outro.example.invalid",
-                "Access-Control-Request-Method": "GET",
-            },
-        )
-    finally:
-        get_settings.cache_clear()
+    client = _client(base)
+    allowed = client.options(
+        "/catalog",
+        headers={
+            "Origin": "https://ridar.example.invalid",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    blocked = client.options(
+        "/catalog",
+        headers={
+            "Origin": "https://outro.example.invalid",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
 
     assert allowed.headers.get("access-control-allow-origin") == "https://ridar.example.invalid"
     assert "access-control-allow-origin" not in blocked.headers
