@@ -17,7 +17,7 @@ def test_prompt_numbers_excerpts_and_names_the_version() -> None:
     assert "[2] WEGE3 · 3T26 · página 3 · texto" in user
     assert "Pergunta: Qual a receita?" in user
     assert "json" in messages[0]["content"].lower()
-    assert PROMPT_VERSION.startswith("v3")
+    assert PROMPT_VERSION.startswith("v4")
     assert "moeda e escala" in messages[0]["content"]
 
 
@@ -109,3 +109,20 @@ def test_scale_exception_only_with_the_same_value_in_a_cited_excerpt() -> None:
 
     assert "outro trecho citado na mesma resposta trouxer o mesmo valor" in system
     assert "Nunca use escala de outra tabela, página ou documento." in system
+
+
+def test_prompt_names_each_version_of_a_metric_and_never_joins_them_with_or() -> None:
+    system = build_messages("Qual o lucro?", [])[0]["content"]
+
+    assert "contábil x recorrente ou gerencial" in system
+    assert "ajustado x reportado" in system
+    assert "consolidado x controladora" in system
+    assert 'Nunca junte duas métricas diferentes com "ou".' in system
+
+
+def test_prompt_requires_rounding_to_match_before_calling_values_equivalent() -> None:
+    system = build_messages("Qual a receita?", [])[0]["content"]
+
+    assert "só pode ser apresentado como equivalente" in system
+    assert "a mesma métrica e o arredondamento bater" in system
+    assert "R$ 8,9 bilhões, não para R$ 9,0 bilhões" in system
