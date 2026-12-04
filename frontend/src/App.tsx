@@ -1,186 +1,239 @@
-import { useEffect, useMemo, useState } from "react";
-import { ApiError, askQuestion, fetchCatalog } from "./api";
-import { AnswerText } from "./components/AnswerText";
-import { Coverage } from "./components/Coverage";
-import { ErrorBanner } from "./components/ErrorBanner";
-import { Examples } from "./components/Examples";
-import { Footer } from "./components/Footer";
-import { Header } from "./components/Header";
-import { HowItWorks } from "./components/HowItWorks";
-import { LoadingState } from "./components/LoadingState";
-import { QuestionForm, MAX_QUESTION, MIN_QUESTION } from "./components/QuestionForm";
-import { Refusal } from "./components/Refusal";
-import { Sources } from "./components/Sources";
-import { formatSeconds } from "./lib/format";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError, askQuestion, fetchCatalog, fetchHealth } from "./api";
+import { AnswerView } from "./components/AnswerView";
+import { CommandLine, MAX_QUESTION, MIN_QUESTION } from "./components/CommandLine";
+import { CoveragePanel } from "./components/CoveragePanel";
+import { EmptyState, Methodology } from "./components/EmptyState";
+import { MatrixPanel } from "./components/MatrixPanel";
+import { Panel, PanelHeader } from "./components/Panel";
+import { SourcesPanel, VISIBLE_SOURCES } from "./components/SourcesPanel";
+import { StatusBar } from "./components/StatusBar";
+import {
+  ErrorAnswer,
+  LoadingAnswer,
+  LoadingSources,
+  NoSourcesRefused,
+  RefusalAnswer,
+} from "./components/States";
+import { TopBar } from "./components/TopBar";
+import { cn } from "./lib/cn";
+import type { ExampleQuestion } from "./lib/examples";
 import type { AskResponse, CompanyOut } from "./types";
 
 type Status = "idle" | "loading" | "done" | "error";
-type RefusalAction = "cobertura" | "quarter" | "question";
+
+interface Asked {
+  question: string;
+  ticker: string | null;
+  quarter: string | null;
+}
+
+// No celular as colunas viram itens diretos da grade (display: contents), sem altura própria.
+const COLUMN = "min-w-0 max-[820px]:contents min-[821px]:min-h-0 min-[821px]:overflow-y-auto";
 
 export default function App() {
   const [companies, setCompanies] = useState<CompanyOut[]>([]);
-  const [catalogError, setCatalogError] = useState(false);
+  const [online, setOnline] = useState<boolean | null>(null);
   const [question, setQuestion] = useState("");
-  const [lastQuestion, setLastQuestion] = useState("");
   const [ticker, setTicker] = useState("");
   const [quarter, setQuarter] = useState("");
+  const [message, setMessage] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
+  const [asked, setAsked] = useState<Asked | null>(null);
   const [response, setResponse] = useState<AskResponse | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
   const [activeN, setActiveN] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const [scrollTo, setScrollTo] = useState<number | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    let alive = true;
     fetchCatalog()
-      .then((list) => {
-        if (!cancelled) setCompanies(list);
-      })
-      .catch(() => {
-        if (!cancelled) setCatalogError(true);
-      });
+      .then((list) => alive && setCompanies(list))
+      .catch(() => alive && setCompanies([]));
+    fetchHealth().then((ok) => alive && setOnline(ok));
     return () => {
-      cancelled = true;
+      alive = false;
     };
   }, []);
 
-  // Trimestres: os da empresa escolhida, ou a união de todas as empresas.
-  const quarters = useMemo(() => {
-    const source = ticker ? companies.filter((c) => c.ticker === ticker) : companies;
-    return [...new Set(source.flatMap((c) => c.quarters))].sort();
-  }, [companies, ticker]);
+  // "/" foca a pergunta, desde que o foco não esteja já num campo de texto ou filtro.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  async function submit(raw: string) {
-    const trimmed = raw.trim();
-    if (trimmed.length < MIN_QUESTION || trimmed.length > MAX_QUESTION) {
-      setValidationMessage(`A pergunta precisa ter de ${MIN_QUESTION} a ${MAX_QUESTION} caracteres.`);
-      return;
-    }
-    setValidationMessage(null);
-    setLastQuestion(trimmed);
+  // Rola até a fonte clicada depois que ela estiver renderizada (ela pode estar atrás de "+ N fontes").
+  useEffect(() => {
+    if (scrollTo === null) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(`fonte-${scrollTo}`)
+      ?.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    setScrollTo(null);
+  }, [scrollTo, showAll]);
+
+  const run = useCallback(async (body: Asked) => {
+    setAsked(body);
     setStatus("loading");
-    setErrorMessage(null);
-    setResponse(null);
-    setActiveN(null);
+    setError(null);
+    setShowAll(false);
     try {
       const result = await askQuestion({
-        question: trimmed,
-        ticker: ticker || null,
-        quarter: quarter || null,
+        question: body.question,
+        ticker: body.ticker,
+        quarter: body.quarter,
       });
       setResponse(result);
+      setActiveN(result.citations[0]?.n ?? null);
       setStatus("done");
-    } catch (error) {
-      setErrorMessage(error instanceof ApiError ? error.message : "Algo deu errado. Tente novamente.");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught : new ApiError("Erro inesperado.", null));
       setStatus("error");
     }
-  }
+  }, []);
 
-  function selectSource(n: number) {
-    setActiveN(n);
-    document.getElementById(`source-${n}`)?.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
-  }
-
-  function pickExample(text: string) {
-    setQuestion(text);
-    void submit(text);
-  }
-
-  function handleRefusalAction(target: RefusalAction) {
-    if (target === "cobertura") {
-      document.getElementById("cobertura")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  const submit = (text: string) => {
+    const clean = text.trim();
+    if (clean.length < MIN_QUESTION) {
+      setMessage(`Escreva pelo menos ${MIN_QUESTION} caracteres.`);
       return;
     }
-    document.getElementById(target === "quarter" ? "quarter" : "question")?.focus();
-  }
+    if (clean.length > MAX_QUESTION) {
+      setMessage(`No máximo ${MAX_QUESTION} caracteres.`);
+      return;
+    }
+    setMessage(null);
+    // Mostra o início da pergunta no campo, que pode ter rolado para o fim ao digitar.
+    if (inputRef.current) inputRef.current.scrollLeft = 0;
+    void run({ question: clean, ticker: ticker || null, quarter: quarter || null });
+  };
 
-  const loading = status === "loading";
-  const answered = response !== null && !response.refused && response.answer !== null;
+  const pickCoverage = (pickedTicker: string, pickedQuarter: string | null) => {
+    setTicker(pickedTicker);
+    setQuarter(pickedQuarter ?? "");
+  };
+
+  const pickExample = (example: ExampleQuestion) => {
+    setQuestion(example.question);
+    setTicker(example.ticker);
+    setQuarter("");
+    setMessage(null);
+    void run({ question: example.question, ticker: example.ticker, quarter: null });
+  };
+
+  const selectSource = (n: number) => {
+    setActiveN(n);
+    if (n > VISIBLE_SOURCES) setShowAll(true);
+    setScrollTo(n);
+  };
+
+  const scrollToId = (id: string) => {
+    document.getElementById(id)?.scrollIntoView?.({ block: "start" });
+  };
+
+  const releases = companies.reduce((sum, company) => sum + company.quarters.length, 0);
+  const quarters = [...new Set(companies.flatMap((c) => c.quarters))];
+  const answered = status === "done" && response && !response.refused ? response : null;
+  const refused = status === "done" && response && response.refused ? response : null;
 
   return (
-    <div id="topo" className="flex min-h-dvh flex-col">
-      <Header />
+    <div className="flex flex-col min-[821px]:h-dvh min-[821px]:overflow-hidden">
+      <TopBar
+        onConsult={() => inputRef.current?.focus()}
+        onCoverage={() => scrollToId("cobertura")}
+        onMethodology={() => scrollToId("metodologia")}
+      />
+      <CommandLine
+        value={question}
+        onChange={setQuestion}
+        companies={companies}
+        quarters={quarters}
+        ticker={ticker}
+        quarter={quarter}
+        onTicker={(value) => {
+          setTicker(value);
+          setQuarter("");
+        }}
+        onQuarter={setQuarter}
+        onSubmit={submit}
+        message={message}
+        inputRef={inputRef}
+      />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-12 px-4 pt-10 pb-36 sm:px-6 sm:pt-14">
-        <section aria-labelledby="titulo" className="space-y-6">
-          <div className="max-w-3xl space-y-3">
-            <h1 id="titulo" className="font-display text-4xl font-bold tracking-tight text-ink sm:text-5xl">
-              Pergunte aos releases. Receba a página.
-            </h1>
-            <p className="text-lg text-ink-soft">
-              Respostas curtas, com cada número ligado à página do release de onde ele veio.
-            </p>
+      <main className="grid grid-cols-1 min-[821px]:min-h-0 min-[821px]:flex-1 min-[821px]:grid-cols-[232px_minmax(0,1fr)_480px]">
+        <CoveragePanel
+          companies={companies}
+          ticker={ticker}
+          quarter={quarter}
+          onPick={pickCoverage}
+        />
+
+        <div
+          className={cn(
+            COLUMN,
+            "border-b border-line min-[821px]:border-r min-[821px]:border-b-0",
+          )}
+        >
+          {status === "idle" ? <EmptyState onExample={pickExample} /> : null}
+          {status === "loading" ? <LoadingAnswer /> : null}
+          {status === "error" && error ? (
+            <ErrorAnswer error={error} onRetry={() => asked && void run(asked)} />
+          ) : null}
+          {refused && asked ? (
+            <RefusalAnswer
+              question={asked.question}
+              response={refused}
+              inputRef={inputRef}
+              onCoverage={() => scrollToId("cobertura")}
+            />
+          ) : null}
+          {answered && asked ? (
+            <AnswerView
+              question={asked.question}
+              response={answered}
+              activeN={activeN}
+              onSelect={selectSource}
+              onHover={setActiveN}
+            />
+          ) : null}
+          <div className="max-[820px]:order-last">
+            <Methodology />
           </div>
-          <QuestionForm
-            question={question}
-            onQuestionChange={setQuestion}
-            ticker={ticker}
-            onTickerChange={(value) => {
-              setTicker(value);
-              setQuarter("");
-            }}
-            quarter={quarter}
-            onQuarterChange={setQuarter}
-            quarters={quarters}
-            companies={companies}
-            loading={loading}
-            validationMessage={validationMessage}
-            onSubmit={() => void submit(question)}
-          />
-          <Examples onPick={pickExample} disabled={loading} />
-        </section>
+        </div>
 
-        {catalogError && (
-          <p role="status" className="text-sm text-ink-soft">
-            Não foi possível carregar as empresas. A pergunta funciona mesmo assim, sem filtros.
-          </p>
-        )}
-
-        <section aria-label="Resposta" aria-live="polite" aria-busy={loading} className="min-h-12">
-          {loading && <LoadingState />}
-
-          {status === "error" && errorMessage && (
-            <ErrorBanner message={errorMessage} onRetry={() => void submit(lastQuestion)} />
-          )}
-
-          {status === "done" && response && (response.refused || !response.answer) && (
-            <Refusal reason={response.refusal_reason} onAction={handleRefusalAction} />
-          )}
-
-          {status === "done" && response && answered && response.answer && (
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
-              <article className="space-y-4 rounded-2xl border border-line bg-surface p-6 sm:p-8 lg:self-start">
-                <div className="flex items-center justify-between gap-4">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">Resposta</p>
-                  <p className="font-mono text-xs tabular-nums text-ink-soft" title="Tempo total da resposta">
-                    {formatSeconds(response.usage.latency_ms.total)}
-                  </p>
-                </div>
-                <AnswerText
-                  answer={response.answer}
-                  citations={response.citations}
-                  activeN={activeN}
-                  onSelect={selectSource}
-                  onHover={setActiveN}
-                />
-              </article>
-              <div className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
-                <Sources
-                  answer={response.answer}
-                  citations={response.citations}
-                  companies={companies}
-                  activeN={activeN}
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
-        <HowItWorks />
-        <Coverage companies={companies} />
+        <div className={COLUMN}>
+          {status === "idle" ? <MatrixPanel companies={companies} /> : null}
+          {status === "loading" ? <LoadingSources /> : null}
+          {status === "error" ? (
+            <Panel label="Fontes">
+              <PanelHeader title="FONTES" right="—" />
+              <p className="p-3.5 font-mono text-xs text-fg-3">Sem fontes nesta tentativa.</p>
+            </Panel>
+          ) : null}
+          {refused ? <NoSourcesRefused /> : null}
+          {answered ? (
+            <SourcesPanel
+              citations={answered.citations}
+              answer={answered.answer}
+              activeN={activeN}
+              showAll={showAll}
+              onShowAll={() => setShowAll(true)}
+              onActivate={setActiveN}
+            />
+          ) : null}
+        </div>
       </main>
 
-      <Footer />
+      <StatusBar online={online} companies={companies.length} releases={releases} />
     </div>
   );
 }

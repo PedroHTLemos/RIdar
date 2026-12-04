@@ -35,6 +35,7 @@ class CitationOut(BaseModel):
     page: int
     excerpt: str = Field(max_length=802)
     source_url: str
+    unit: str | None = None
 
 
 class LatencyOut(BaseModel):
@@ -51,6 +52,15 @@ class UsageOut(BaseModel):
     latency_ms: LatencyOut
 
 
+class RetrievalOut(BaseModel):
+    """Medidas da busca vetorial. Ausente quando a pergunta foi recusada antes dela."""
+
+    top_k: int
+    retrieved: int
+    top_similarity: float | None
+    min_similarity: float
+
+
 class AskResponse(BaseModel):
     answer: str | None
     refused: bool
@@ -60,6 +70,7 @@ class AskResponse(BaseModel):
     )
     citations: list[CitationOut]
     usage: UsageOut
+    retrieval: RetrievalOut | None = None
 
 
 class CompanyOut(BaseModel):

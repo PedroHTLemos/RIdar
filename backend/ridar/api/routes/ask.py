@@ -6,7 +6,14 @@ from openai import OpenAIError
 from sqlalchemy.engine import Engine
 
 from ridar.api.deps import get_embedder, get_llm
-from ridar.api.schemas import AskRequest, AskResponse, CitationOut, LatencyOut, UsageOut
+from ridar.api.schemas import (
+    AskRequest,
+    AskResponse,
+    CitationOut,
+    LatencyOut,
+    RetrievalOut,
+    UsageOut,
+)
 from ridar.clients.deepseek import DeepSeekClient
 from ridar.clients.gemini import GeminiClient
 from ridar.core.config import get_settings
@@ -54,6 +61,7 @@ def ask_route(
                 page=c.page,
                 excerpt=c.excerpt,
                 source_url=c.source_url,
+                unit=c.unit,
             )
             for c in outcome.citations
         ],
@@ -62,5 +70,15 @@ def ask_route(
             output_tokens=outcome.usage.output_tokens,
             cache_hit_tokens=outcome.usage.cache_hit_tokens,
             latency_ms=LatencyOut(**outcome.latency.as_dict()),
+        ),
+        retrieval=(
+            None
+            if outcome.retrieval is None
+            else RetrievalOut(
+                top_k=outcome.retrieval.top_k,
+                retrieved=outcome.retrieval.retrieved,
+                top_similarity=outcome.retrieval.top_similarity,
+                min_similarity=outcome.retrieval.min_similarity,
+            )
         ),
     )

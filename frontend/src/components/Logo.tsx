@@ -1,28 +1,35 @@
-interface Props {
-  variant?: "full" | "mark";
-  className?: string;
+import { cn } from "../lib/cn";
+
+// Símbolo C aprovado (monograma R, perna verde, ponto âmbar): o mesmo <symbol id="mark"> do protótipo.
+export function Mark({ size = 26, className }: { size?: number; className?: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 40 40"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="40" height="40" rx="9" fill="#0D1624" stroke="#273140" />
+      <path
+        d="M13 30V10h7.5a6 6 0 0 1 0 12H13"
+        stroke="#E9EDF3"
+        strokeWidth="3"
+        fill="none"
+        strokeLinejoin="round"
+      />
+      <path d="M20 22l7 8" stroke="#3FB990" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="29.5" cy="12" r="5" fill="#FCE38A" opacity=".2" />
+      <circle cx="29.5" cy="12" r="2.6" fill="#FCE38A" />
+    </svg>
+  );
 }
 
-// Símbolo de radar (arcos, feixe de varredura e ponto detectado) e, opcionalmente, o nome.
-// O símbolo usa currentColor nos arcos, então funciona em fundo claro e escuro.
-export function Logo({ variant = "full", className = "" }: Props) {
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-ink ${className}`}>
-      <svg viewBox="0 0 48 48" className="size-8 shrink-0" aria-hidden="true" focusable="false">
-        <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeOpacity=".28" strokeWidth="1.6" />
-        <circle cx="24" cy="24" r="14" fill="none" stroke="currentColor" strokeOpacity=".5" strokeWidth="1.6" />
-        <circle cx="24" cy="24" r="7" fill="none" stroke="currentColor" strokeOpacity=".72" strokeWidth="1.6" />
-        <path d="M24 24 L24 3 A21 21 0 0 1 38.85 9.15 Z" fill="var(--c-primary)" fillOpacity=".5" />
-        <line x1="24" y1="24" x2="24" y2="3" stroke="var(--c-primary)" strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="33" cy="15" r="6.5" fill="var(--c-accent)" fillOpacity=".22" />
-        <circle cx="33" cy="15" r="3.2" fill="var(--c-accent)" />
-      </svg>
-      {variant === "full" && (
-        <span className="font-display text-xl leading-none tracking-tight">
-          <span className="font-bold">RI</span>
-          <span className="font-medium">dar</span>
-        </span>
-      )}
+    <span className={cn("font-sans text-[16px] font-semibold tracking-[-0.01em]", className)}>
+      <span className="text-green">RI</span>dar
     </span>
   );
 }

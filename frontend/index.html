@@ -1,30 +1,23 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Perguntas com fontes sobre releases de resultados trimestrais de empresas da B3. Cada número com a página de origem." />
-    <meta name="theme-color" content="#0b7a72" />
+    <meta name="description" content="Perguntas com fontes sobre releases de resultados trimestrais de empresas da B3. Cada número, com a página de onde veio." />
+    <meta name="theme-color" content="#07090D" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="RIdar — releases da B3 com fontes" />
+    <meta property="og:description" content="Cada número, com a página de onde veio." />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RIdar — releases da B3 com fontes" />
+    <meta name="twitter:description" content="Cada número, com a página de onde veio." />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>RIdar — releases da B3 com fontes</title>
-    <script>
-      // Tema antes da primeira pintura: escolha salva, ou o do sistema por padrão.
-      (function () {
-        var theme = "light";
-        try {
-          var saved = localStorage.getItem("ridar-tema");
-          if (saved === "light" || saved === "dark") {
-            theme = saved;
-          } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-            theme = "dark";
-          }
-        } catch (e) {
-          theme = "light";
-        }
-        document.documentElement.dataset.theme = theme;
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>
