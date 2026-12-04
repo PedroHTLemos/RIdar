@@ -71,22 +71,29 @@ export function SourceCard({ citation, numbers, active, onActivate }: Props) {
           />
         ))
       ) : (
-        <p
-          className={cn(
-            "px-3.5 pb-3 text-[13px] leading-[1.6] text-fg-2",
-            canExpand && !expanded && "line-clamp-4",
-          )}
-        >
-          {highlightSegments(citation.excerpt, numbers).map((segment, index) =>
-            segment.hit ? (
-              <mark key={index} className="bg-amber px-[3px] font-mono font-semibold text-on-amber">
-                {segment.text}
-              </mark>
-            ) : (
-              <span key={index}>{segment.text}</span>
-            ),
-          )}
-        </p>
+        // O padding fica fora do parágrafo recolhido: dentro dele, o corte do line-clamp deixaria
+        // aparecer um pedaço da 5ª linha na área de padding.
+        <div className="px-3.5 pb-3">
+          <p
+            className={cn(
+              "text-[13px] leading-[1.6] text-fg-2",
+              canExpand && !expanded && "line-clamp-4",
+            )}
+          >
+            {highlightSegments(citation.excerpt, numbers).map((segment, index) =>
+              segment.hit ? (
+                <mark
+                  key={index}
+                  className="bg-amber px-[3px] font-mono font-semibold text-on-amber"
+                >
+                  {segment.text}
+                </mark>
+              ) : (
+                <span key={index}>{segment.text}</span>
+              ),
+            )}
+          </p>
+        </div>
       )}
 
       <div className="flex items-center justify-between gap-3 px-3.5 pb-3 font-mono text-[11.5px]">

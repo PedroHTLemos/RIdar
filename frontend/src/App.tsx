@@ -28,8 +28,8 @@ interface Asked {
   quarter: string | null;
 }
 
-const COLUMN =
-  "min-w-0 min-[821px]:min-h-0 min-[821px]:overflow-y-auto";
+// No celular as colunas viram itens diretos da grade (display: contents), sem altura própria.
+const COLUMN = "min-w-0 max-[820px]:contents min-[821px]:min-h-0 min-[821px]:overflow-y-auto";
 
 export default function App() {
   const [companies, setCompanies] = useState<CompanyOut[]>([]);
@@ -112,6 +112,8 @@ export default function App() {
       return;
     }
     setMessage(null);
+    // Mostra o início da pergunta no campo, que pode ter rolado para o fim ao digitar.
+    if (inputRef.current) inputRef.current.scrollLeft = 0;
     void run({ question: clean, ticker: ticker || null, quarter: quarter || null });
   };
 
@@ -144,7 +146,7 @@ export default function App() {
   const refused = status === "done" && response && response.refused ? response : null;
 
   return (
-    <div className="flex min-h-dvh flex-col min-[821px]:h-dvh min-[821px]:overflow-hidden">
+    <div className="flex flex-col min-[821px]:h-dvh min-[821px]:overflow-hidden">
       <TopBar
         onConsult={() => inputRef.current?.focus()}
         onCoverage={() => scrollToId("cobertura")}
@@ -167,7 +169,7 @@ export default function App() {
         inputRef={inputRef}
       />
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 content-start min-[821px]:content-normal min-[821px]:grid-cols-[232px_minmax(0,1fr)_480px]">
+      <main className="grid grid-cols-1 min-[821px]:min-h-0 min-[821px]:flex-1 min-[821px]:grid-cols-[232px_minmax(0,1fr)_480px]">
         <CoveragePanel
           companies={companies}
           ticker={ticker}
@@ -203,7 +205,9 @@ export default function App() {
               onHover={setActiveN}
             />
           ) : null}
-          <Methodology />
+          <div className="max-[820px]:order-last">
+            <Methodology />
+          </div>
         </div>
 
         <div className={COLUMN}>

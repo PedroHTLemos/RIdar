@@ -33,7 +33,10 @@ export interface LogLine {
   text: string;
 }
 
-// Log de verificação da recusa: só o que a API informou. Sem busca (recusa antecipada), só o motivo.
+// Log de verificação da recusa: só o que a API informou.
+// - Recusa antecipada (empresa, trimestre, escopo): só o motivo, sem busca.
+// - Limiar: a melhor similaridade ficou abaixo do mínimo; nenhum trecho passou.
+// - Modelo: a similaridade passou do mínimo, mas o modelo não achou o dado nos trechos.
 export function refusalLog(
   reason: RefusalReason | null,
   retrieval: RetrievalOut | null | undefined,
@@ -52,13 +55,17 @@ export function refusalLog(
     if (retrieval.top_similarity !== null) {
       const top = formatDecimal(retrieval.top_similarity);
       const min = formatDecimal(retrieval.min_similarity);
-      const below = retrieval.top_similarity < retrieval.min_similarity;
-      lines.push({
-        ok: !below,
-        text: below
-          ? `similaridade do melhor trecho ${top} < mínimo ${min}`
-          : `similaridade do melhor trecho ${top} ≥ mínimo ${min}`,
-      });
+      if (retrieval.top_similarity < retrieval.min_similarity) {
+        lines.push({ ok: false, text: `similaridade ${top} < mínimo ${min}` });
+      } else {
+        lines.push({ ok: true, text: `similaridade ${top} ≥ mínimo ${min}` });
+        if (reason === "no_relevant_context") {
+          lines.push({
+            ok: false,
+            text: "o modelo não encontrou o dado nos trechos recuperados",
+          });
+        }
+      }
     }
   }
   return lines;

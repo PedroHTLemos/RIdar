@@ -185,7 +185,7 @@ describe("App", () => {
 
     expect(await screen.findByText("RECUSADA · no_relevant_context")).toBeInTheDocument();
     expect(
-      screen.getByText("similaridade do melhor trecho 0,61 < mínimo 0,68"),
+      screen.getByText("similaridade 0,61 < mínimo 0,68"),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Sem fontes: respostas recusadas não citam trechos."),

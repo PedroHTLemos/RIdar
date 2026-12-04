@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { refusalLog } from "./refusal";
 
 describe("refusalLog", () => {
-  it("mostra a similaridade abaixo do mínimo, com vírgula decimal", () => {
+  it("limiar: similaridade abaixo do mínimo, com vírgula decimal", () => {
     const lines = refusalLog("no_relevant_context", {
       top_k: 8,
       retrieved: 5,
@@ -10,13 +10,25 @@ describe("refusalLog", () => {
       min_similarity: 0.68,
     });
 
-    expect(lines.map((line) => line.text)).toContain(
-      "similaridade do melhor trecho 0,61 < mínimo 0,68",
-    );
-    expect(lines.find((line) => line.text.startsWith("similaridade"))?.ok).toBe(false);
+    expect(lines).toContainEqual({ ok: false, text: "similaridade 0,61 < mínimo 0,68" });
+    expect(lines.some((line) => line.text.includes("o modelo"))).toBe(false);
   });
 
-  it("recusa antecipada não tem linha de busca", () => {
+  it("modelo: similaridade acima do mínimo e o modelo não achou o dado", () => {
+    const lines = refusalLog("no_relevant_context", {
+      top_k: 8,
+      retrieved: 8,
+      top_similarity: 0.76,
+      min_similarity: 0.68,
+    });
+
+    expect(lines.slice(-2)).toEqual([
+      { ok: true, text: "similaridade 0,76 ≥ mínimo 0,68" },
+      { ok: false, text: "o modelo não encontrou o dado nos trechos recuperados" },
+    ]);
+  });
+
+  it("recusa antecipada (empresa fora da base) mostra só o motivo, sem busca", () => {
     const lines = refusalLog("company_not_in_base", null);
 
     expect(lines).toEqual([{ ok: false, text: "empresa fora da base" }]);
