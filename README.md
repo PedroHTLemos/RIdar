@@ -119,18 +119,19 @@ npm run dev        # http://localhost:5173
 ```
 
 - `VITE_API_URL` aponta para a API (padrão `http://localhost:8000`).
+- `VITE_SITE_URL` (opcional) torna absoluta a URL da og:image; sem ela, a imagem sai relativa. Detalhes em `frontend/.env.example`.
 - `CORS_ORIGINS` no backend libera as origens do frontend (padrão `http://localhost:5173`).
 - `npm test` roda os testes (Vitest + Testing Library); `npm run lint`, `npm run typecheck` e `npm run build` completam os checks.
 
-Desktop, tema claro: resposta com fontes (WEG, 3T26). Os marcadores `[n]` levam ao cartão da fonte e o valor citado aparece realçado no trecho.
+Terminal em três colunas (cobertura, resposta, fontes), com a resposta da WEG/3T26 e a tabela citada realçada. Nas tabelas, a fonte mostra por padrão só o período citado, o comparável e a Δ%; "+ linhas do trecho" abre as demais colunas. O KPI e o cabeçalho da tabela exibem a unidade gravada na ingestão quando o valor não é percentual:
 
-![Resposta com fontes no desktop, tema claro](docs/resposta-desktop-claro.png)
+![Resposta com fontes no terminal, 1440 px](docs/terminal-resposta-1440.png)
 
-Celular (390 px):
+Celular (390 px): a cobertura vira fila de chips e as colunas empilham.
 
-![Resposta no celular, 390 px](docs/resposta-mobile.png)
+![Resposta no celular, 390 px](docs/terminal-mobile-390.png)
 
-Outras telas: tema escuro ([docs/resposta-desktop-escuro.png](docs/resposta-desktop-escuro.png)), recusa por motivo ([docs/recusa.png](docs/recusa.png)) e estado vazio ([docs/estado-vazio.png](docs/estado-vazio.png)).
+Outras telas: recusa com motivo e log de similaridade ([docs/terminal-recusa-1440.png](docs/terminal-recusa-1440.png)) e estado vazio com consultas sugeridas e matriz de cobertura ([docs/terminal-vazio-1440.png](docs/terminal-vazio-1440.png)).
 
 ## Rodar os testes
 
