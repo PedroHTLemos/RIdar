@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from ridar.clients.deepseek import LLMReply
 from ridar.db.models import AskLog, Company, Document
 from ridar.rag.answer import ModelOutputError, Verdict, parse_model_reply, validate
+from ridar.rag.excerpt import build_excerpt
 from ridar.rag.prompt import PROMPT_VERSION, Excerpt, build_messages
 from ridar.rag.query import (
     CompanyRef,
@@ -29,7 +30,6 @@ from ridar.rag.search import Hit, search_chunks
 
 log = structlog.get_logger(__name__)
 
-EXCERPT_MAX_CHARS = 300
 MAX_LLM_ATTEMPTS = 2
 REFUSAL_MESSAGES: dict[RefusalReason, str] = {
     "company_not_in_base": "Ainda não tenho releases dessa empresa na base.",
@@ -88,12 +88,6 @@ class AskOutcome:
     citations: list[Citation]
     usage: Usage = field(default_factory=Usage)
     latency: Latency = field(default_factory=Latency)
-
-
-def excerpt_text(content: str) -> str:
-    if len(content) <= EXCERPT_MAX_CHARS:
-        return content
-    return content[: EXCERPT_MAX_CHARS - 1] + "…"
 
 
 def load_knowledge_base(session: Session) -> KnowledgeBase:
@@ -208,7 +202,7 @@ def ask(
             ticker=usable[n - 1].ticker,
             quarter=Quarter(usable[n - 1].fiscal_year, usable[n - 1].fiscal_quarter).label,
             page=usable[n - 1].page,
-            excerpt=excerpt_text(usable[n - 1].content),
+            excerpt=build_excerpt(usable[n - 1].content, verdict.answer or "", n),
             source_url=f"{usable[n - 1].source_url or ''}#page={usable[n - 1].page}",
         )
         for n in verdict.cited

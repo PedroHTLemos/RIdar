@@ -64,6 +64,22 @@ class Settings(BaseSettings):
         )
 
 
+class CorsSettings(BaseSettings):
+    """Origens do CORS, em classe própria: importar a API não exige as variáveis do banco."""
+
+    model_config = SettingsConfigDict(
+        env_file=(REPO_DIR / ".env", BACKEND_DIR / ".env"),
+        extra="ignore",
+    )
+
+    # Origens liberadas, separadas por vírgula. Padrão: o Vite em desenvolvimento.
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]

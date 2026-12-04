@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import OperationalError
 
 from ridar.api.main import create_app
-from ridar.core.db import get_engine
+from ridar.core.db import get_engine_if_configured
 
 
 @pytest.fixture
@@ -19,7 +19,7 @@ def engine() -> MagicMock:
 @pytest.fixture
 def app(engine: MagicMock) -> Iterator[FastAPI]:
     application = create_app()
-    application.dependency_overrides[get_engine] = lambda: engine
+    application.dependency_overrides[get_engine_if_configured] = lambda: engine
     yield application
     application.dependency_overrides.clear()
 

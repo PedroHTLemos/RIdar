@@ -1,0 +1,111 @@
+@import "tailwindcss";
+
+/* Tokens: cada cor vem de uma variável de tema, que troca entre claro e escuro. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-ink: var(--c-ink);
+  --color-ink-soft: var(--c-ink-soft);
+  --color-line: var(--c-line);
+  --color-primary: var(--c-primary);
+  --color-primary-hover: var(--c-primary-hover);
+  --color-on-primary: var(--c-on-primary);
+  --color-link: var(--c-link);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-refusal-bg: var(--c-refusal-bg);
+  --color-refusal-line: var(--c-refusal-line);
+  --color-refusal-ink: var(--c-refusal-ink);
+  --color-danger: var(--c-danger);
+  --color-danger-bg: var(--c-danger-bg);
+  --color-danger-ink: var(--c-danger-ink);
+}
+
+:root {
+  color-scheme: light;
+  --c-canvas: #f6f7f4;
+  --c-surface: #ffffff;
+  --c-ink: #0e1a26;
+  --c-ink-soft: #4b5c6b;
+  --c-line: #d5dce0;
+  --c-primary: #0b7a72;
+  --c-primary-hover: #096a63;
+  --c-on-primary: #ffffff;
+  --c-link: #0b7a72;
+  --c-accent: #f2b441;
+  --c-on-accent: #0e1a26;
+  --c-refusal-bg: #fff6e0;
+  --c-refusal-line: #e0a526;
+  --c-refusal-ink: #6b4a00;
+  --c-danger: #b3261e;
+  --c-danger-bg: #fdecea;
+  --c-danger-ink: #8c1d17;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: #0b1b2b;
+  --c-surface: #10263b;
+  --c-ink: #e8eef3;
+  --c-ink-soft: #a9baca;
+  --c-line: #24405a;
+  --c-primary: #13a89e;
+  --c-primary-hover: #17b9ae;
+  --c-on-primary: #06141f;
+  --c-link: #3cc9be;
+  --c-accent: #f2b441;
+  --c-on-accent: #0b1b2b;
+  --c-refusal-bg: #2b2412;
+  --c-refusal-line: #8a6a1f;
+  --c-refusal-ink: #f5d88a;
+  --c-danger: #ff8a80;
+  --c-danger-bg: #3a1716;
+  --c-danger-ink: #ffb4ac;
+}
+
+/* Seta própria nos selects: o CSS aceita o data URL com espaços, a classe utilitária não. */
+.select-field {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234b5c6b' stroke-width='1.8'><path d='m6 8 4 4 4-4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 1.1rem;
+}
+
+:root[data-theme="dark"] .select-field {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a9baca' stroke-width='1.8'><path d='m6 8 4 4 4-4'/></svg>");
+}
+
+@layer base {
+  html {
+    background-color: var(--c-canvas);
+    color: var(--c-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -106,6 +106,32 @@ Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geraç
 
 Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. O valor veio de 5 perguntas de teste (1º trecho entre 0,76 e 0,77 nas perguntas respondíveis e 0,66 na pergunta sem resposta). Será recalibrado na v2, com mais perguntas. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
 
+## Frontend
+
+Página única em `frontend/` (React, Vite, TypeScript e Tailwind): faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo.
+
+O frontend lê `GET /catalog` (empresas e trimestres já embedados) para preencher os filtros. Para rodar, com a API no ar em `localhost:8000`:
+
+```bash
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173
+```
+
+- `VITE_API_URL` aponta para a API (padrão `http://localhost:8000`).
+- `CORS_ORIGINS` no backend libera as origens do frontend (padrão `http://localhost:5173`).
+- `npm test` roda os testes (Vitest + Testing Library); `npm run lint`, `npm run typecheck` e `npm run build` completam os checks.
+
+Desktop, tema claro: resposta com fontes (WEG, 3T26). Os marcadores `[n]` levam ao cartão da fonte e o valor citado aparece realçado no trecho.
+
+![Resposta com fontes no desktop, tema claro](docs/resposta-desktop-claro.png)
+
+Celular (390 px):
+
+![Resposta no celular, 390 px](docs/resposta-mobile.png)
+
+Outras telas: tema escuro ([docs/resposta-desktop-escuro.png](docs/resposta-desktop-escuro.png)), recusa por motivo ([docs/recusa.png](docs/recusa.png)) e estado vazio ([docs/estado-vazio.png](docs/estado-vazio.png)).
+
 ## Rodar os testes
 
 ```bash
