@@ -4,19 +4,95 @@
 
 Assistente RAG (busca com geração aumentada) que responde perguntas sobre releases de resultados trimestrais de empresas da B3 — WEG (WEGE3), Magazine Luiza (MGLU3), Itaú Unibanco (ITUB4) e Petrobras (PETR4). Cada resposta cita o documento e a página de origem, e o sistema recusa responder quando a informação não está na base.
 
+![Resposta com fontes citadas no terminal da demo](docs/demo.png)
+
 > **Aviso:** este projeto é um portfólio técnico. Não é recomendação de investimento, nem análise de compra ou venda de ativos.
+
+## Como funciona
+
+Duas etapas: a ingestão transforma os PDFs oficiais em trechos pesquisáveis, e o `POST /ask` responde a uma pergunta usando só esses trechos.
+
+```mermaid
+flowchart TB
+  subgraph ingestao["Ingestão (offline)"]
+    direction LR
+    A["PDF oficial do RI"] --> B["docling<br/>texto e tabelas"]
+    B --> C["Chunks ~500 tokens<br/>sobreposição ~50"]
+    C --> D["Gemini gemini-embedding-001<br/>1536 dimensões"]
+    D --> E[("Postgres + pgvector<br/>índice HNSW")]
+  end
+
+  subgraph pergunta["POST /ask"]
+    direction TB
+    Q["Pergunta"] --> F{"Empresa e trimestre<br/>estão na base?"}
+    F -- não --> R1["Recusa sem LLM"]
+    F -- sim --> L{"Limite diário<br/>da demo?"}
+    L -- atingido --> R2["Recusa sem provedor"]
+    L -- ok --> G["Embedding da pergunta"]
+    G --> H["Top-8 por similaridade<br/>de cosseno"]
+    H --> I{"1º trecho ≥ 0,68?"}
+    I -- não --> R3["Recusa sem LLM"]
+    I -- sim --> O{"Orçamento do<br/>DeepSeek?"}
+    O -- esgotado --> R4["Recusa sem provedor"]
+    O -- ok --> J["DeepSeek deepseek-flash<br/>sem raciocínio, resposta em JSON"]
+    J --> K["Valida citações:<br/>descarta as que não existem"]
+    K --> M{"Sobrou citação válida?"}
+    M -- não --> R5["Recusa"]
+    M -- sim --> S["Resposta com fontes"]
+  end
+
+  E -.-> H
+```
+
+Pontos do fluxo:
+
+- A checagem de empresa e trimestre usa só a base. Pergunta sobre algo fora dela é recusada antes de qualquer chamada a provedor.
+- O limite de similaridade (`RAG_MIN_SIMILARITY`, 0,68) vale para o 1º trecho. Se ele não passa, nenhum trecho segue para o modelo.
+- Os trechos recuperados (`RAG_TOP_K`, 8) vão todos para o modelo quando o limite passa.
+- O modelo responde em JSON, com citações numeradas. A API confere cada citação contra os trechos enviados.
 
 ## Stack
 
-- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, pydantic-settings, structlog. Dependências gerenciadas com [uv](https://docs.astral.sh/uv/) (`uv.lock` versionado).
-- **Banco:** PostgreSQL 18 com pgvector 0.8.7 (imagem `pgvector/pgvector:0.8.7-pg18-trixie`).
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2, Alembic, pydantic-settings, structlog. Dependências com [uv](https://docs.astral.sh/uv/) (`uv.lock` versionado).
+- **Banco:** PostgreSQL 18 com pgvector 0.8.7.
 - **Embeddings:** Gemini `gemini-embedding-001`, com 1536 dimensões.
 - **Geração:** DeepSeek `deepseek-flash`, pela API compatível com OpenAI.
-- **Qualidade:** ruff, mypy (strict), pytest, e CI no GitHub Actions.
+- **Frontend:** React, Vite, TypeScript e Tailwind.
+- **Qualidade:** ruff, mypy (strict), pytest, Vitest e CI no GitHub Actions.
+- **Hospedagem:** Vercel (API e frontend) e Neon (Postgres).
 
-Os PDFs dos releases não fazem parte do repositório. O catálogo de fontes fica em `backend/data/sources.yaml`.
+## Decisões técnicas
 
-## Subir com Docker Compose
+- **Sem LangChain:** o pipeline é pequeno e cada etapa é explícita: chamadas diretas ao Gemini, ao DeepSeek e ao Postgres.
+- **docling em vez de pdfplumber:** nas tabelas dos releases, sem linhas de grade, o pdfplumber (estratégia por linhas) não achou nenhuma tabela nas páginas testadas da WEG. O docling achou. O pdfplumber continua só na checagem de trimestre da capa.
+- **1536 dimensões:** o índice HNSW do pgvector aceita até 2000.
+- **Limite 0,68:** veio de 5 perguntas de teste. Será recalibrado na v2 com um conjunto de avaliação.
+- **Itaú só páginas 1–33:** o PDF inteiro estouraria a cota gratuita de embeddings, e as demonstrações contábeis seguintes repetem números já presentes na análise gerencial.
+- **Banco com papel mínimo:** `ridar_api` tem só SELECT e INSERT em `ask_logs`. Foi criado por SQL porque papéis criados no painel do Neon herdam `neon_superuser`.
+- **Proteções da demo:** limite por IP, teto diário, orçamento total do DeepSeek e cache. Em serverless, o teto diário e o orçamento valem para todas as cópias da função, porque ficam no banco. O limite por IP vale por cópia.
+- **Custo zero de infraestrutura:** Vercel Hobby e Neon free. O único gasto é o DeepSeek, e a aplicação limita esse gasto.
+
+Detalhes de cada proteção estão em [Limites da demo](#limites-da-demo), e a medição em produção, em [API em produção](#api-em-produção).
+
+## Roadmap
+
+- **v2: avaliação**
+  - Conjunto de perguntas com resposta esperada.
+  - Juiz LLM para avaliar as respostas.
+  - Recalibrar o limite de similaridade e o `top-k` com esse conjunto.
+  - Respostas mais curtas.
+  - Recusar empresa fora da base antes do LLM.
+- **v3: comparações e busca**
+  - Comparações entre trimestres e entre empresas.
+  - Busca híbrida (vetorial e textual).
+
+---
+
+## Para desenvolver
+
+Esta seção é para quem quer rodar o projeto, ingerir releases ou fazer deploy.
+
+### Subir com Docker Compose
 
 1. Copie o arquivo de exemplo e preencha as variáveis:
 
@@ -43,7 +119,7 @@ Os PDFs dos releases não fazem parte do repositório. O catálogo de fontes fic
 
 O banco fica exposto no host na porta **5433** (para não colidir com um Postgres local na 5432).
 
-## Rodar sem Docker
+### Rodar sem Docker
 
 Com o banco do compose de pé, e as variáveis `POSTGRES_*` do `.env` apontando para `localhost:5433` (já são os valores do `.env.example`):
 
@@ -54,7 +130,20 @@ uv run alembic upgrade head
 uv run uvicorn ridar.api.main:app --reload
 ```
 
-## Ingestão
+### Perguntas (`POST /ask`)
+
+```bash
+curl -s localhost:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question": "Qual a receita líquida da WEG no 3T26?", "ticker": "WEGE3", "quarter": "3T26"}'
+```
+
+Resposta com citação de página. Sem resposta na base, recusa com o motivo (`no_relevant_context`, `quarter_not_in_base`, `company_not_in_base`, `out_of_scope`). Não dá opinião nem recomendação de investimento.
+
+Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geração, com o raciocínio desligado). Cada pergunta é registrada na tabela `ask_logs`, sem a resposta completa.
+
+Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
+
+### Ingestão
 
 O catálogo fica em `backend/data/sources.yaml`. Cada entrada tem a URL oficial do release, e a ingestão confere se o trimestre da primeira página bate com o catálogo. Os PDFs são baixados para `backend/data/pdfs/`, que não vai para o git.
 
@@ -95,20 +184,47 @@ Intervalo de páginas: o catálogo aceita `first_page` e `last_page` (base 1, in
 
 Limitação conhecida: tabelas cujo cabeçalho é numérico (por exemplo `16.690 | 20.937`, em alguns releases da Petrobras) saem sem nome de coluna e sem unidade. Não foi corrigido.
 
-## Perguntas (`POST /ask`)
-
-Responde com base nos trechos dos releases já ingeridos, com citação de página. Sem resposta na base, recusa com o motivo (`no_relevant_context`, `quarter_not_in_base`, `company_not_in_base`, `out_of_scope`). Não dá opinião nem recomendação de investimento.
+### Testes
 
 ```bash
-curl -s localhost:8000/ask -H 'Content-Type: application/json' \
-  -d '{"question": "Qual a receita líquida da WEG no 3T26?", "ticker": "WEGE3", "quarter": "3T26"}'
+cd backend
+uv run ruff check .
+uv run mypy
+uv run pytest
 ```
 
-Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geração, com o raciocínio desligado). Cada pergunta é registrada na tabela `ask_logs`, sem a resposta completa.
+Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
 
-Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. O valor veio de 5 perguntas de teste (1º trecho entre 0,76 e 0,77 nas perguntas respondíveis e 0,66 na pergunta sem resposta). Será recalibrado na v2, com mais perguntas. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
+Os testes de integração (pipeline contra Postgres) rodam quando `RIDAR_TEST_PG_HOST` está definido. O banco precisa ter nome terminado em `_test`, porque o schema `public` é recriado a cada teste. No CI, o Postgres sobe como serviço.
 
-## Produção (banco)
+### Frontend
+
+Página única em `frontend/`: faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo. O frontend lê `GET /catalog` (empresas e trimestres já embedados) para preencher os filtros.
+
+Para rodar, com a API no ar em `localhost:8000`:
+
+```bash
+cd frontend
+npm ci
+npm run dev        # http://localhost:5173
+```
+
+- `VITE_API_URL` aponta para a API (padrão `http://localhost:8000`).
+- `VITE_SITE_URL` (opcional) torna absoluta a URL da og:image; sem ela, a imagem sai relativa. Detalhes em `frontend/.env.example`.
+- `CORS_ORIGINS` no backend libera as origens do frontend (padrão `http://localhost:5173`).
+- `npm test` roda os testes (Vitest + Testing Library); `npm run lint`, `npm run typecheck` e `npm run build` completam os checks.
+
+Terminal em três colunas (cobertura, resposta, fontes), com a resposta da WEG/3T26 e a tabela citada realçada. Nas tabelas, a fonte mostra por padrão só o período citado, o comparável e a Δ%; "+ linhas do trecho" abre as demais colunas. O KPI e o cabeçalho da tabela exibem a unidade gravada na ingestão quando o valor não é percentual.
+
+Celular (390 px): a cobertura vira fila de chips e as colunas empilham.
+
+![Resposta no celular, 390 px](docs/terminal-mobile-390.png)
+
+Outras telas: recusa com motivo e log de similaridade ([docs/terminal-recusa-1440.png](docs/terminal-recusa-1440.png)) e estado vazio com consultas sugeridas e matriz de cobertura ([docs/terminal-vazio-1440.png](docs/terminal-vazio-1440.png)).
+
+### Produção
+
+#### Banco
 
 - Banco: Neon, região AWS sa-east-1 (São Paulo), PostgreSQL 18.7, pgvector 0.8.7. A mesma versão do banco local.
 - Duas conexões, definidas por variável de ambiente (nunca no código ou no Git):
@@ -117,20 +233,7 @@ Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1
 - Migrações: `DATABASE_URL="$NEON_DATABASE_URL" uv run alembic upgrade head` (em `backend/`). Sem `DATABASE_URL`, o Alembic usa `POSTGRES_*`.
 - Carga da base (só `companies`, `documents` e `chunks`; `ask_logs` não vai): `NEON_DATABASE_URL=... backend/scripts/carregar_producao.sh`. O script pede confirmação antes de apagar o conteúdo do destino, faz a carga em uma transação e não imprime a URL. Precisa do serviço `db` do compose rodando.
 
-## Limites da demo
-
-A demo pública tem quatro proteções, todas configuráveis por variável de ambiente:
-
-- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás do Cloud Run), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
-- **Diário**: `DAILY_ASK_LIMIT=300` perguntas por dia (fuso America/Sao_Paulo) que chegaram a chamar o embedding ou o LLM. Atingido: recusa `daily_limit` sem chamar provedor.
-- **Orçamento**: `DEEPSEEK_BUDGET_USD=2.00` no total, acumulado. Cada chamada grava tokens (com e sem cache) e `cost_usd` em `ask_logs`. Antes de chamar o DeepSeek, a API reserva o pior caso (`DEEPSEEK_MAX_CONTEXT_TOKENS` de entrada e saída máxima, em todas as tentativas); se o gasto somado mais a reserva passar do orçamento, recusa `budget_exhausted`. O gasto de chamadas que falham também é registrado.
-- **Cache**: respostas do modelo ficam em memória por 24 h (`CACHE_MAX=200`), com chave na pergunta normalizada, ticker, trimestre e versão do prompt. Resposta do cache traz `cached: true` e não gera gasto nem conta no limite diário. Recusas antecipadas e erros não entram no cache.
-
-Preços usados (deepseek-flash, USD por milhão de tokens, horário de pico, o mais caro): entrada sem cache 0,30; entrada com cache 0,006; saída 1,20. Fonte: [página oficial de preços do DeepSeek](https://api-docs.deepseek.com/quick_start/pricing), consultada em 2026-12-08. Fora do pico o preço é metade; usar o pico deixa a reserva folgada. Se a página mudar, ajuste as três variáveis `DEEPSEEK_PRICE_*`.
-
-Limitações: os limites e o orçamento vivem na memória do processo, então valem para uma instância só. O teto de contexto precisa ser maior que o prompt real (medido em cerca de 5 mil tokens com 8 trechos).
-
-## Produção (API)
+#### API em produção
 
 - API em https://ridar-api.vercel.app. Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/`, `scripts/` e `migrations/` do bundle.
 - Banco: a função usa a URL pooled do Neon com o papel `ridar_api`, nunca a do dono. Engine com pool pequeno (`pool_size=1`, `max_overflow=2`) e `prepare_threshold=None`, porque o pooler é PgBouncer em modo transação.
@@ -155,7 +258,7 @@ Como os limites se comportam em serverless:
 - **Orçamento de US$ 1,90 (e não 2,00):** a reserva de cada pergunta no pior caso custa cerca de US$ 0,0097. Com cópias concorrentes, cada uma reserva sem ver a reserva da outra. Com US$ 0,10 de folga, cabem cerca de 10 perguntas simultâneas no pior caso antes de passar de US$ 2,00.
 - **IP:** `X-Forwarded-For` só é lido com `TRUST_PROXY=true`, e usa o último valor. Vercel sobrescreve esse cabeçalho quando há proxy na frente.
 
-## Produção (frontend)
+#### Frontend
 
 - Hospedagem: Vercel, plano Hobby. Segundo projeto do repositório, com Root Directory `frontend` (preset Vite). A demo está em https://ridar-demo.vercel.app e chama a API em https://ridar-api.vercel.app.
 - Variáveis de build públicas (nenhuma é segredo):
@@ -171,42 +274,15 @@ Medido em produção (2026-12-08, uma amostra por medida):
 - Pergunta real pelo site (receita líquida da WEG, 3T26): respondida com citações. Latência registrada pela API: 2,0 s no total (embedding 398 ms, busca 63 ms, LLM 1538 ms). Custo de US$ 0,000187, gravado em `ask_logs`.
 - Gasto total registrado em `ask_logs` após essa pergunta: US$ 0,002306, em 12 linhas.
 
-## Frontend
+#### Limites da demo
 
-Página única em `frontend/` (React, Vite, TypeScript e Tailwind): faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo.
+A demo pública tem quatro proteções, todas configuráveis por variável de ambiente:
 
-O frontend lê `GET /catalog` (empresas e trimestres já embedados) para preencher os filtros. Para rodar, com a API no ar em `localhost:8000`:
+- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás do Cloud Run), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
+- **Diário**: `DAILY_ASK_LIMIT=300` perguntas por dia (fuso America/Sao_Paulo) que chegaram a chamar o embedding ou o LLM. Atingido: recusa `daily_limit` sem chamar provedor.
+- **Orçamento**: `DEEPSEEK_BUDGET_USD=2.00` no total, acumulado. Cada chamada grava tokens (com e sem cache) e `cost_usd` em `ask_logs`. Antes de chamar o DeepSeek, a API reserva o pior caso (`DEEPSEEK_MAX_CONTEXT_TOKENS` de entrada e saída máxima, em todas as tentativas); se o gasto somado mais a reserva passar do orçamento, recusa `budget_exhausted`. O gasto de chamadas que falham também é registrado.
+- **Cache**: respostas do modelo ficam em memória por 24 h (`CACHE_MAX=200`), com chave na pergunta normalizada, ticker, trimestre e versão do prompt. Resposta do cache traz `cached: true` e não gera gasto nem conta no limite diário. Recusas antecipadas e erros não entram no cache.
 
-```bash
-cd frontend
-npm ci
-npm run dev        # http://localhost:5173
-```
+Preços usados (deepseek-flash, USD por milhão de tokens, horário de pico, o mais caro): entrada sem cache 0,30; entrada com cache 0,006; saída 1,20. Fonte: [página oficial de preços do DeepSeek](https://api-docs.deepseek.com/quick_start/pricing), consultada em 2026-12-08. Fora do pico o preço é metade; usar o pico deixa a reserva folgada. Se a página mudar, ajuste as três variáveis `DEEPSEEK_PRICE_*`.
 
-- `VITE_API_URL` aponta para a API (padrão `http://localhost:8000`).
-- `VITE_SITE_URL` (opcional) torna absoluta a URL da og:image; sem ela, a imagem sai relativa. Detalhes em `frontend/.env.example`.
-- `CORS_ORIGINS` no backend libera as origens do frontend (padrão `http://localhost:5173`).
-- `npm test` roda os testes (Vitest + Testing Library); `npm run lint`, `npm run typecheck` e `npm run build` completam os checks.
-
-Terminal em três colunas (cobertura, resposta, fontes), com a resposta da WEG/3T26 e a tabela citada realçada. Nas tabelas, a fonte mostra por padrão só o período citado, o comparável e a Δ%; "+ linhas do trecho" abre as demais colunas. O KPI e o cabeçalho da tabela exibem a unidade gravada na ingestão quando o valor não é percentual:
-
-![Resposta com fontes no terminal, 1440 px](docs/terminal-resposta-1440.png)
-
-Celular (390 px): a cobertura vira fila de chips e as colunas empilham.
-
-![Resposta no celular, 390 px](docs/terminal-mobile-390.png)
-
-Outras telas: recusa com motivo e log de similaridade ([docs/terminal-recusa-1440.png](docs/terminal-recusa-1440.png)) e estado vazio com consultas sugeridas e matriz de cobertura ([docs/terminal-vazio-1440.png](docs/terminal-vazio-1440.png)).
-
-## Rodar os testes
-
-```bash
-cd backend
-uv run ruff check .
-uv run mypy
-uv run pytest
-```
-
-Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
-
-Os testes de integração (pipeline contra Postgres) rodam quando `RIDAR_TEST_PG_HOST` está definido. O banco precisa ter nome terminado em `_test`, porque o schema `public` é recriado a cada teste. No CI, o Postgres sobe como serviço.
+Limitações: os limites e o orçamento vivem na memória do processo, então valem para uma instância só. O teto de contexto precisa ser maior que o prompt real (medido em cerca de 5 mil tokens com 8 trechos).
