@@ -18,7 +18,7 @@
     "gasto_da_rodada_usd": 0.050165,
     "gasto_acumulado_usd": 0.426672,
     "reavaliado_em": "2026-12-08",
-    "gasto_da_reavaliacao_usd": 0.001611
+    "gasto_da_reavaliacao_usd": 0.001631
   },
   "agregado": {
     "itens": 0,
@@ -83,7 +83,7 @@
       "hit_pagina": 14,
       "valor_avaliado": 21,
       "valor_certo": 15,
-      "citacao_com_valor": 9,
+      "citacao_com_valor": 15,
       "citacao_correta": 10,
       "total_respondidas": 21
     },
@@ -226,7 +226,7 @@
             "valor_certo": true,
             "por_juiz": false,
             "citacao_correta": false,
-            "citacao_com_valor": false
+            "citacao_com_valor": true
           },
           {
             "ticker": "WEGE3",
@@ -362,7 +362,7 @@
             "valor_certo": true,
             "por_juiz": false,
             "citacao_correta": false,
-            "citacao_com_valor": false
+            "citacao_com_valor": true
           },
           {
             "ticker": "WEGE3",
@@ -1095,7 +1095,7 @@
             "valor_certo": true,
             "por_juiz": false,
             "citacao_correta": false,
-            "citacao_com_valor": false
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": false,
@@ -1247,7 +1247,7 @@
             "valor_certo": true,
             "por_juiz": false,
             "citacao_correta": true,
-            "citacao_com_valor": false
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": true,
@@ -1378,7 +1378,7 @@
             "valor_certo": true,
             "por_juiz": false,
             "citacao_correta": false,
-            "citacao_com_valor": false
+            "citacao_com_valor": true
           },
           {
             "ticker": "MGLU3",
@@ -1666,7 +1666,7 @@
             "valor_certo": true,
             "por_juiz": false,
             "citacao_correta": false,
-            "citacao_com_valor": false
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": null,
