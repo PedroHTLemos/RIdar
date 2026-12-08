@@ -3,7 +3,7 @@
   "functions": {
     "ridar/api/main.py": {
       "maxDuration": 60,
-      "excludeFiles": "{tests/**,data/**,scripts/**,migrations/**,**/__pycache__/**,.venv/**,.mypy_cache/**,.pytest_cache/**,.ruff_cache/**}"
+      "excludeFiles": "{tests/**,data/pdfs/**,scripts/**,migrations/**,**/__pycache__/**,.venv/**,.mypy_cache/**,.pytest_cache/**,.ruff_cache/**}"
     }
   }
 }
