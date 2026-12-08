@@ -1,5 +1,6 @@
 import type { RefusalReason, RetrievalOut } from "../types";
 import { formatDecimal } from "./format";
+import { repoUrl } from "./links";
 
 const TITLES: Record<RefusalReason, string> = {
   company_not_in_base: "Empresa fora da base.",
@@ -10,7 +11,8 @@ const TITLES: Record<RefusalReason, string> = {
   budget_exhausted: "Orçamento da demo esgotado.",
 };
 
-const MESSAGES: Record<RefusalReason, string> = {
+// budget_exhausted tem texto próprio (ver budgetMessage).
+const MESSAGES: Record<Exclude<RefusalReason, "budget_exhausted">, string> = {
   company_not_in_base:
     "Essa empresa ainda não está na base de releases. Escolha uma das empresas disponíveis.",
   quarter_not_in_base:
@@ -20,15 +22,25 @@ const MESSAGES: Record<RefusalReason, string> = {
   no_relevant_context:
     "Nenhum trecho do release responde com segurança. O RIdar não completa com estimativa.",
   daily_limit: "A demo atingiu o limite de hoje. Volta amanhã.",
-  budget_exhausted: "A demo atingiu o orçamento. Veja o código no GitHub.",
 };
+
+// O orçamento tem texto próprio: cita o GitHub só quando o link do repositório está visível.
+function budgetMessage(repo: string | null): string {
+  return repo
+    ? "A demo atingiu o orçamento. Veja o código no GitHub."
+    : "A demo atingiu o orçamento de uso.";
+}
 
 export function refusalTitle(reason: RefusalReason | null): string {
   return reason ? TITLES[reason] : "Não consegui responder a essa pergunta.";
 }
 
-export function refusalMessage(reason: RefusalReason | null): string {
+export function refusalMessage(
+  reason: RefusalReason | null,
+  repo: string | null = repoUrl(),
+): string {
   if (reason === null) return "Não consegui responder a essa pergunta.";
+  if (reason === "budget_exhausted") return budgetMessage(repo);
   return MESSAGES[reason];
 }
 
