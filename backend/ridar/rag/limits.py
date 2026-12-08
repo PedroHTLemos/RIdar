@@ -17,7 +17,7 @@ from ridar.rag.prompt import PROMPT_VERSION
 def client_ip(peer: str | None, forwarded_for: str | None, trust_proxy: bool) -> str:
     """IP do cliente. Com trust_proxy, usa o último valor do X-Forwarded-For.
 
-    O último valor é o que o proxy confiável anexou (no Cloud Run, o IP que a borda viu).
+    O último valor é o que o proxy confiável anexou (na Vercel, o IP que a borda viu).
     Os valores anteriores vêm do próprio cliente e podem ser forjados.
     """
     if trust_proxy and forwarded_for:
