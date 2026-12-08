@@ -47,6 +47,7 @@ flowchart TB
 Pontos do fluxo:
 
 - A checagem de empresa e trimestre usa só a base. Pergunta sobre algo fora dela é recusada antes de qualquer chamada a provedor.
+- Empresa citada pelo código ou pelo nome, mas fora da base, também é recusada antes de qualquer chamada. Os nomes vêm da carteira do Ibovespa (`backend/data/empresas_b3.yaml`).
 - O limite de similaridade (`RAG_MIN_SIMILARITY`, 0,68) vale para o 1º trecho. Se ele não passa, nenhum trecho segue para o modelo.
 - Os trechos recuperados (`RAG_TOP_K`, 8) vão todos para o modelo quando o limite passa.
 - O modelo responde em JSON, com citações numeradas. A API confere cada citação contra os trechos enviados.
@@ -66,7 +67,7 @@ Pontos do fluxo:
 - **Sem LangChain:** o pipeline é pequeno e cada etapa é explícita: chamadas diretas ao Gemini, ao DeepSeek e ao Postgres.
 - **docling em vez de pdfplumber:** nas tabelas dos releases, sem linhas de grade, o pdfplumber (estratégia por linhas) não achou nenhuma tabela nas páginas testadas da WEG. O docling achou. O pdfplumber continua só na checagem de trimestre da capa.
 - **1536 dimensões:** o índice HNSW do pgvector aceita até 2000.
-- **Limite 0,68:** veio de 5 perguntas de teste. Será recalibrado na v2 com um conjunto de avaliação.
+- **Limite 0,68:** veio de 5 perguntas de teste. Na v2, a varredura de limiar e top-k com o conjunto de avaliação manteve o 0,68 (ver [Avaliação](#avaliação)).
 - **Itaú só páginas 1–33:** o PDF inteiro estouraria a cota gratuita de embeddings, e as demonstrações contábeis seguintes repetem números já presentes na análise gerencial.
 - **Banco com papel mínimo:** `ridar_api` tem só SELECT e INSERT em `ask_logs`. Foi criado por SQL porque papéis criados no painel do Neon herdam `neon_superuser`.
 - **Proteções da demo:** limite por IP, teto diário, orçamento total do DeepSeek e cache. Em serverless, o teto diário e o orçamento valem para todas as cópias da função, porque ficam no banco. O limite por IP vale por cópia.
@@ -144,15 +145,10 @@ O teto da avaliação é `EVAL_BUDGET_USD` (padrão 1,00). Ele é contado em `ba
 
 ## Roadmap
 
-- **v2: avaliação**
-  - Conjunto de perguntas com resposta esperada.
-  - Juiz LLM para avaliar as respostas.
-  - Recalibrar o limite de similaridade e o `top-k` com esse conjunto.
-  - Respostas mais curtas.
-  - Recusar empresa fora da base antes do LLM.
+- **v2: avaliação** (concluída, ver [Avaliação](#avaliação)): conjunto de 40 perguntas, juiz LLM, varredura de limiar e top-k, respostas mais curtas e recusa antecipada de empresa fora da base.
 - **v3: comparações e busca**
   - Comparações entre trimestres e entre empresas.
-  - Busca híbrida (vetorial e textual).
+  - Busca híbrida (vetorial e full-text), medida com o mesmo conjunto. Os casos-alvo são o nt08 e o nt04, que a busca vetorial perde hoje.
 
 ---
 
@@ -280,7 +276,7 @@ uv run pytest
 
 Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
 
-Os testes de integração (pipeline contra Postgres) rodam quando `RIDAR_TEST_PG_HOST` está definido. O banco precisa ter nome terminado em `_test`, porque o schema `public` é recriado a cada teste. No CI, o Postgres sobe como serviço.
+Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers (precisa de Docker). Também dá para apontar para o banco do compose com as variáveis `RIDAR_TEST_PG_*`. Detalhes na seção de testes de [Para desenvolver](#para-desenvolver).
 
 ### Frontend
 
