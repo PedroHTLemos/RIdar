@@ -70,3 +70,63 @@ def test_chunk_unit_reads_the_resolved_unit_without_origin() -> None:
 
 def test_chunk_unit_is_none_without_the_header_line() -> None:
     assert chunk_unit("Receita Operacional Líquida | 3T26: 10.860.809") is None
+
+
+ND11_CHUNK = (
+    "Seção: Análise Gerencial da Operação > Qualidade do Crédito\nAnálise Gerencial da "
+    "Operação > Qualidade do Crédito A partir do primeiro trimestre de 2025, passamos a "
+    "divulgar a carteira de crédito reestruturada de acordo com os requerimentos da "
+    "Resolução CMN N° 4.966/21. Esta carteira é composta por operações de crédito e títulos"
+    " em que houve alteração significativa nas condições originais do contrato em "
+    "decorrência da deterioração da sua qualidade creditícia, e apresentou um aumento de "
+    "1,7% comparado ao segundo trimestre de 2026. A carteira renegociada de crédito e TVM "
+    "(que inclui a carteira reestruturada) apresentou um aumento de 1,7% em relação ao "
+    "trimestre anterior e redução de 3,6% em relação ao mesmo período do ano anterior, "
+    "fechando o terceiro trimestre de 2026 em R$ 37,0 bilhões. O programa Desenrola "
+    "impactou o crescimento do trimestre em aproximadamente R$ 200 milhões na carteira "
+    "renegociada dos Negócios de Varejo no Brasil. Contudo, a relação entre a carteira "
+    "renegociada sobre a carteira total permanece em 2,6%. O indicador de NPL Creation "
+    "sobre carteira de crédito manteve-se estável em relação ao tri- mestre anterior, "
+    "fechando em 0,8%. O NPL Creation encerrou o terceiro trimestre em R$ 10.837 milhões, "
+    "alinhado com a dinâmica de crescimento da carteira. A baixa de carteiras de crédito "
+    "para prejuízo (write-off) aumentou 2,7% em relação ao trimestre anterior, crescimento "
+    "relacionado aos Negócios de Varejo."
+)
+
+
+def test_anchor_skips_years_and_prefers_values_with_separator() -> None:
+    # Caso real (nd11): a frase cita "2026" antes de "R$ 10.837 milhões". O ano não é âncora.
+    answer = (
+        "O NPL Creation do Itaú Unibanco encerrou o terceiro trimestre de 2026 "
+        "em R$ 10.837 milhões [1]."
+    )
+
+    excerpt = build_excerpt(ND11_CHUNK, answer, 1)
+
+    assert "10.837" in excerpt
+    assert len(excerpt) <= EXCERPT_MAX_CHARS + 2
+
+
+def test_anchor_prefers_percent_over_a_bare_number() -> None:
+    content = (
+        "Texto de apoio. " * 40 + "Lucro de 12 meses. " + "x " * 300 + "Margem de 24,3% no período."
+    )
+    answer = "A margem foi de 24,3% no período, em 12 meses [1]."
+    assert "24,3%" in build_excerpt(content, answer, 1)
+
+
+def test_table_with_unit_in_the_header_keeps_the_unit_out_of_the_excerpt_and_in_citation() -> None:
+    rows = "\n".join(f"Linha {i} | 3T26: {i * 1000:,}".replace(",", ".") for i in range(1, 80))
+    content = (
+        "Seção: Demonstração de Resultado\n"
+        "Tabela 4 da página 7: Receita\n"
+        "Unidade: US$ milhões (declarada na tabela)\n"
+        "Colunas: Rótulo | 3T26\n" + rows
+    )
+    answer = "A linha 40 somou 40.000 [1]."
+
+    excerpt = build_excerpt(content, answer, 1)
+
+    assert "Unidade:" not in excerpt
+    assert "40.000" in excerpt
+    assert chunk_unit(content) == "US$ milhões"

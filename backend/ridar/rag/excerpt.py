@@ -12,6 +12,7 @@ _LEAD = 250  # caracteres antes do número, quando a janela é centrada nele
 _HEADER_LINE = re.compile(r"^(Seção:|Tabela \d+ da página|Unidade:|Colunas:)")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 _NUMBER = re.compile(r"(?<![\w.,])\d[\d.,]*\d(?![\w])|(?<![\w.,])\d(?![\w.,])")
+_YEAR = re.compile(r"(19|20)\d{2}")
 
 
 def chunk_unit(content: str) -> str | None:
@@ -54,18 +55,51 @@ def numbers_in(text: str) -> list[str]:
     return list(dict.fromkeys(_NUMBER.findall(text)))
 
 
+def _is_value(number: str, sentence: str) -> bool:
+    """Valor com separador de milhar ou decimal, ou marcado por %, R$ ou US$."""
+    if "." in number or "," in number:
+        return True
+    escaped = re.escape(number)
+    return (
+        re.search(rf"{escaped}\s*%", sentence) is not None
+        or re.search(rf"(R\$|US\$)\s*{escaped}(?![\w.,])", sentence) is not None
+    )
+
+
+def anchor_numbers(sentence: str) -> tuple[list[str], list[str]]:
+    """Âncoras da frase em ordem de preferência: valores marcados, depois os outros números.
+
+    Anos isolados (19xx/20xx sem separador, sem %, R$ ou US$) não entram: 'segundo trimestre
+    de 2026' não é o número citado.
+    """
+    numbers = [
+        n for n in numbers_in(sentence) if not (_YEAR.fullmatch(n) and not _is_value(n, sentence))
+    ]
+    values = [n for n in numbers if _is_value(n, sentence)]
+    others = [n for n in numbers if n not in values]
+    return values, others
+
+
+def _first_position(body: str, numbers: list[str]) -> int | None:
+    positions = []
+    for number in numbers:
+        match = re.search(rf"(?<![\w.,]){re.escape(number)}(?![\w])", body)
+        if match:
+            positions.append(match.start())
+    return min(positions) if positions else None
+
+
 def build_excerpt(content: str, answer: str, n: int) -> str:
     body = strip_header(content)
     if len(body) <= EXCERPT_MAX_CHARS:
         return body
-    positions = []
-    for number in numbers_in(sentence_for_marker(answer, n)):
-        match = re.search(rf"(?<![\w.,]){re.escape(number)}(?![\w])", body)
-        if match:
-            positions.append(match.start())
-    if not positions:
+    values, others = anchor_numbers(sentence_for_marker(answer, n))
+    position = _first_position(body, values)
+    if position is None:
+        position = _first_position(body, others)
+    if position is None:
         return body[: EXCERPT_MAX_CHARS - 1].rstrip() + "…"
-    start = max(0, min(positions) - _LEAD)
+    start = max(0, position - _LEAD)
     end = min(len(body), start + EXCERPT_MAX_CHARS)
     start = max(0, end - EXCERPT_MAX_CHARS)
     window = body[start:end].strip()
