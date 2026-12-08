@@ -6,6 +6,9 @@
 # Source PDFs are never versioned
 backend/data/pdfs/
 
+# Export da carteira do Ibovespa baixado da B3 (a lista versionada é backend/data/empresas_b3.yaml)
+backend/data/IBOVDia_*
+
 # Saídas locais de scripts (relatórios de comparação)
 backend/scripts/out/
 

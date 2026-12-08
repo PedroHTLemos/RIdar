@@ -1,0 +1,409 @@
+# Empresas da carteira teórica do Ibovespa, para detectar pergunta sobre empresa fora da base.
+# Fonte: B3, carteira do Ibovespa (IBOV) de 08/12/2026.
+# URL: https://sistemaswebb3-listados.b3.com.br/indexPage/day/IBOV?language=pt-br
+# Data da consulta: 2026-12-08 (download manual do export IBOVDia_08-12-26; o export não é versionado).
+# nome_pregao: nome curto do export. nome: nome usual, derivado de forma conservadora.
+# modo: nome (casa com maiúscula em qualquer posição) | nome_no_meio (não casa no início
+#   da pergunta; para palavras comuns) | excluido (não detecta por nome).
+# Ações de uma mesma empresa (ex.: PETR3 e PETR4) aparecem em entradas separadas.
+empresas:
+  - ticker: ALOS3
+    nome_pregao: "ALLOS"
+    nome: "Allos"
+    aliases: ["Allos"]
+    modo: nome
+  - ticker: ABEV3
+    nome_pregao: "AMBEV S/A"
+    nome: "Ambev"
+    aliases: ["Ambev"]
+    modo: nome
+  - ticker: ASAI3
+    nome_pregao: "ASSAI"
+    nome: "Assaí"
+    aliases: ["Assaí", "Assai"]
+    modo: nome
+  - ticker: AURE3
+    nome_pregao: "AUREN"
+    nome: "Auren"
+    aliases: ["Auren"]
+    modo: nome
+  - ticker: AXIA3
+    nome_pregao: "AXIA ENERGIA"
+    nome: "Axia Energia"
+    aliases: ["Axia Energia"]
+    modo: nome
+  - ticker: AZZA3
+    nome_pregao: "AZZAS 2154"
+    nome: "Azzas 2154"
+    aliases: ["Azzas 2154", "Azzas"]
+    modo: nome
+  - ticker: B3SA3
+    nome_pregao: "B3"
+    nome: "B3"
+    aliases: ["B3"]
+    modo: excluido
+    motivo: "nome da bolsa; aparece em releases como local de negociação, não como empresa"
+  - ticker: BBSE3
+    nome_pregao: "BBSEGURIDADE"
+    nome: "BB Seguridade"
+    aliases: ["BB Seguridade"]
+    modo: nome
+  - ticker: BBDC3
+    nome_pregao: "BRADESCO"
+    nome: "Bradesco"
+    aliases: ["Bradesco"]
+    modo: nome
+  - ticker: BBDC4
+    nome_pregao: "BRADESCO"
+    nome: "Bradesco"
+    aliases: ["Bradesco"]
+    modo: nome
+  - ticker: BRAP4
+    nome_pregao: "BRADESPAR"
+    nome: "Bradespar"
+    aliases: ["Bradespar"]
+    modo: nome
+  - ticker: BBAS3
+    nome_pregao: "BRASIL"
+    nome: "Banco do Brasil"
+    aliases: ["Banco do Brasil"]
+    modo: nome
+    motivo: "o export diz 'BRASIL'; o nome usual é Banco do Brasil"
+  - ticker: BRAV3
+    nome_pregao: "BRAVA"
+    nome: "Brava"
+    aliases: ["Brava"]
+    modo: nome_no_meio
+    motivo: "palavra comum (adjetivo 'brava')"
+  - ticker: BPAC11
+    nome_pregao: "BTGP BANCO"
+    nome: "BTG Pactual"
+    aliases: ["BTG Pactual"]
+    modo: nome
+  - ticker: CXSE3
+    nome_pregao: "CAIXA SEGURI"
+    nome: "Caixa Seguridade"
+    aliases: ["Caixa Seguridade"]
+    modo: nome
+    motivo: "o nome completo evita 'caixa' sozinho (substantivo comum)"
+  - ticker: CEAB3
+    nome_pregao: "CEA MODAS"
+    nome: "C&A"
+    aliases: ["C&A"]
+    modo: nome
+    motivo: "o export diz 'CEA MODAS'; a marca usual é C&A"
+  - ticker: CMIG4
+    nome_pregao: "CEMIG"
+    nome: "Cemig"
+    aliases: ["Cemig"]
+    modo: nome
+  - ticker: COGN3
+    nome_pregao: "COGNA ON"
+    nome: "Cogna"
+    aliases: ["Cogna"]
+    modo: nome
+  - ticker: CSMG3
+    nome_pregao: "COPASA"
+    nome: "Copasa"
+    aliases: ["Copasa"]
+    modo: nome
+  - ticker: CPLE3
+    nome_pregao: "COPEL"
+    nome: "Copel"
+    aliases: ["Copel"]
+    modo: nome
+  - ticker: CSAN3
+    nome_pregao: "COSAN"
+    nome: "Cosan"
+    aliases: ["Cosan"]
+    modo: nome
+  - ticker: CPFE3
+    nome_pregao: "CPFL ENERGIA"
+    nome: "CPFL Energia"
+    aliases: ["CPFL Energia"]
+    modo: nome
+  - ticker: CMIN3
+    nome_pregao: "CSNMINERACAO"
+    nome: "CSN Mineração"
+    aliases: ["CSN Mineração", "CSN Mineracao"]
+    modo: nome
+    motivo: "o export diz 'CSNMINERACAO'"
+  - ticker: CURY3
+    nome_pregao: "CURY S/A"
+    nome: "Cury"
+    aliases: ["Cury"]
+    modo: nome
+  - ticker: CYRE3
+    nome_pregao: "CYRELA REALT"
+    nome: "Cyrela"
+    aliases: ["Cyrela"]
+    modo: nome
+    motivo: "o export diz 'CYRELA REALT'"
+  - ticker: DIRR3
+    nome_pregao: "DIRECIONAL"
+    nome: "Direcional"
+    aliases: ["Direcional"]
+    modo: nome_no_meio
+    motivo: "palavra comum (adjetivo 'direcional')"
+  - ticker: EMBJ3
+    nome_pregao: "EMBRAER"
+    nome: "Embraer"
+    aliases: ["Embraer"]
+    modo: nome
+  - ticker: ENGI11
+    nome_pregao: "ENERGISA"
+    nome: "Energisa"
+    aliases: ["Energisa"]
+    modo: nome
+  - ticker: ENEV3
+    nome_pregao: "ENEVA"
+    nome: "Eneva"
+    aliases: ["Eneva"]
+    modo: nome
+  - ticker: EGIE3
+    nome_pregao: "ENGIE BRASIL"
+    nome: "Engie"
+    aliases: ["Engie"]
+    modo: nome
+    motivo: "o export diz 'ENGIE BRASIL'"
+  - ticker: EQTL3
+    nome_pregao: "EQUATORIAL"
+    nome: "Equatorial"
+    aliases: ["Equatorial"]
+    modo: nome_no_meio
+    motivo: "palavra comum (adjetivo 'equatorial')"
+  - ticker: FLRY3
+    nome_pregao: "FLEURY"
+    nome: "Fleury"
+    aliases: ["Fleury"]
+    modo: nome
+  - ticker: GGBR4
+    nome_pregao: "GERDAU"
+    nome: "Gerdau"
+    aliases: ["Gerdau"]
+    modo: nome
+  - ticker: GOAU4
+    nome_pregao: "GERDAU MET"
+    nome: "Metalúrgica Gerdau"
+    aliases: ["Metalúrgica Gerdau"]
+    modo: nome
+    motivo: "ação da Gerdau Metalúrgica; o nome 'Gerdau' cabe às duas"
+  - ticker: HAPV3
+    nome_pregao: "HAPVIDA"
+    nome: "Hapvida"
+    aliases: ["Hapvida"]
+    modo: nome
+  - ticker: HYPE3
+    nome_pregao: "HYPERA"
+    nome: "Hypera"
+    aliases: ["Hypera"]
+    modo: nome
+  - ticker: IGTI11
+    nome_pregao: "IGUATEMI S.A"
+    nome: "Iguatemi"
+    aliases: ["Iguatemi"]
+    modo: nome
+  - ticker: ISAE4
+    nome_pregao: "ISA ENERGIA"
+    nome: "ISA Energia"
+    aliases: ["ISA Energia"]
+    modo: nome
+  - ticker: ITSA4
+    nome_pregao: "ITAUSA"
+    nome: "Itaúsa"
+    aliases: ["Itaúsa"]
+    modo: nome
+  - ticker: ITUB4
+    nome_pregao: "ITAUUNIBANCO"
+    nome: "Itaú Unibanco"
+    aliases: ["Itaú Unibanco", "Itaú"]
+    modo: nome
+  - ticker: KLBN11
+    nome_pregao: "KLABIN S/A"
+    nome: "Klabin"
+    aliases: ["Klabin"]
+    modo: nome
+  - ticker: RENT3
+    nome_pregao: "LOCALIZA"
+    nome: "Localiza"
+    aliases: ["Localiza"]
+    modo: nome
+  - ticker: LREN3
+    nome_pregao: "LOJAS RENNER"
+    nome: "Lojas Renner"
+    aliases: ["Lojas Renner"]
+    modo: nome
+  - ticker: MGLU3
+    nome_pregao: "MAGAZ LUIZA"
+    nome: "Magazine Luiza"
+    aliases: ["Magazine Luiza", "Magalu"]
+    modo: nome
+  - ticker: POMO4
+    nome_pregao: "MARCOPOLO"
+    nome: "Marcopolo"
+    aliases: ["Marcopolo"]
+    modo: nome
+  - ticker: MBRF3
+    nome_pregao: "MARFRIG"
+    nome: "Marfrig"
+    aliases: ["Marfrig"]
+    modo: nome
+    motivo: "o export diz 'MARFRIG'"
+  - ticker: BEEF3
+    nome_pregao: "MINERVA"
+    nome: "Minerva"
+    aliases: ["Minerva"]
+    modo: nome
+  - ticker: MOTV3
+    nome_pregao: "MOTIVA SA"
+    nome: "Motiva"
+    aliases: ["Motiva"]
+    modo: nome
+  - ticker: MRVE3
+    nome_pregao: "MRV"
+    nome: "MRV"
+    aliases: ["MRV"]
+    modo: nome
+  - ticker: MULT3
+    nome_pregao: "MULTIPLAN"
+    nome: "Multiplan"
+    aliases: ["Multiplan"]
+    modo: nome
+  - ticker: NATU3
+    nome_pregao: "NATURA"
+    nome: "Natura"
+    aliases: ["Natura", "Natura &Co"]
+    modo: nome
+  - ticker: PETR3
+    nome_pregao: "PETROBRAS"
+    nome: "Petrobras"
+    aliases: ["Petrobras"]
+    modo: nome
+  - ticker: PETR4
+    nome_pregao: "PETROBRAS"
+    nome: "Petrobras"
+    aliases: ["Petrobras"]
+    modo: nome
+  - ticker: PSSA3
+    nome_pregao: "PORTO SEGURO"
+    nome: "Porto Seguro"
+    aliases: ["Porto Seguro"]
+    modo: nome
+  - ticker: PRIO3
+    nome_pregao: "PRIO"
+    nome: "PRIO"
+    aliases: ["PRIO"]
+    modo: nome
+  - ticker: RADL3
+    nome_pregao: "RAIADROGASIL"
+    nome: "Raia Drogasil"
+    aliases: ["Raia Drogasil", "RaiaDrogasil"]
+    modo: nome
+  - ticker: RDOR3
+    nome_pregao: "REDE D OR"
+    nome: "Rede D'Or"
+    aliases: ["Rede D'Or", "Rede D’Or"]
+    modo: nome
+  - ticker: RAIL3
+    nome_pregao: "RUMO S.A."
+    nome: "Rumo"
+    aliases: ["Rumo"]
+    modo: nome_no_meio
+    motivo: "palavra comum ('rumo', substantivo e verbo)"
+  - ticker: SBSP3
+    nome_pregao: "SABESP"
+    nome: "Sabesp"
+    aliases: ["Sabesp"]
+    modo: nome
+  - ticker: SANB11
+    nome_pregao: "SANTANDER BR"
+    nome: "Santander"
+    aliases: ["Santander"]
+    modo: nome
+  - ticker: CSNA3
+    nome_pregao: "SID NACIONAL"
+    nome: "CSN"
+    aliases: ["CSN"]
+    modo: nome
+    motivo: "o export diz 'SID NACIONAL'; a sigla CSN é o nome usual"
+  - ticker: SMFT3
+    nome_pregao: "SMART FIT"
+    nome: "Smart Fit"
+    aliases: ["Smart Fit"]
+    modo: nome
+  - ticker: SUZB3
+    nome_pregao: "SUZANO S.A."
+    nome: "Suzano"
+    aliases: ["Suzano"]
+    modo: nome
+  - ticker: TAEE11
+    nome_pregao: "TAESA"
+    nome: "Taesa"
+    aliases: ["Taesa"]
+    modo: nome
+  - ticker: VIVT3
+    nome_pregao: "TELEF BRASIL"
+    nome: "Vivo"
+    aliases: ["Vivo"]
+    modo: nome_no_meio
+    motivo: "palavra comum (adjetivo 'vivo'); o export diz 'TELEF BRASIL'"
+  - ticker: TEND3
+    nome_pregao: "TENDA"
+    nome: "Tenda"
+    aliases: ["Tenda"]
+    modo: nome_no_meio
+    motivo: "palavra comum ('tenda')"
+  - ticker: TIMS3
+    nome_pregao: "TIM"
+    nome: "TIM"
+    aliases: ["TIM"]
+    modo: nome_no_meio
+    motivo: "sigla curta; evita casar em texto comum"
+  - ticker: TOTS3
+    nome_pregao: "TOTVS"
+    nome: "Totvs"
+    aliases: ["Totvs"]
+    modo: nome
+  - ticker: UGPA3
+    nome_pregao: "ULTRAPAR"
+    nome: "Ultrapar"
+    aliases: ["Ultrapar"]
+    modo: nome
+  - ticker: USIM5
+    nome_pregao: "USIMINAS"
+    nome: "Usiminas"
+    aliases: ["Usiminas"]
+    modo: nome
+  - ticker: VALE3
+    nome_pregao: "VALE"
+    nome: "Vale"
+    aliases: ["Vale"]
+    modo: nome_no_meio
+    motivo: "palavra comum (verbo 'vale'); 'Vale a pena' é checado antes como opinião"
+  - ticker: VAMO3
+    nome_pregao: "VAMOS"
+    nome: "Vamos"
+    aliases: ["Vamos"]
+    modo: nome_no_meio
+    motivo: "palavra comum (verbo 'vamos')"
+  - ticker: VBBR3
+    nome_pregao: "VIBRA"
+    nome: "Vibra"
+    aliases: ["Vibra"]
+    modo: nome_no_meio
+    motivo: "palavra comum (forma verbal 'vibra')"
+  - ticker: VIVA3
+    nome_pregao: "VIVARA S.A."
+    nome: "Vivara"
+    aliases: ["Vivara"]
+    modo: nome
+  - ticker: WEGE3
+    nome_pregao: "WEG"
+    nome: "WEG"
+    aliases: ["WEG"]
+    modo: nome
+  - ticker: YDUQ3
+    nome_pregao: "YDUQS PART"
+    nome: "Yduqs"
+    aliases: ["Yduqs"]
+    modo: nome
