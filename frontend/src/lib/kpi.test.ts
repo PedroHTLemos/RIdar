@@ -62,4 +62,23 @@ describe("buildKpi", () => {
 
     expect(buildKpi("A margem foi de 32,9% [1].", [margin])).toBeNull();
   });
+
+  it("usa a primeira citação no texto, não a de menor n (ce01: lucro contábil antes do recorrente)", () => {
+    // n segue a similaridade: o recorrente (n=3) é o mais similar, mas o texto cita o contábil antes.
+    const answer =
+      "Lucro líquido contábil R$ 12.181 milhões [4]; resultado recorrente gerencial R$ 12.407 milhões [3].";
+    const recorrente = "Resultado recorrente gerencial | 2T26: 12.407 | 1T26: 11.000";
+    const contabil = "Lucro Líquido | 2T26: 12.181 | 1T26: 10.900";
+    const kpi = buildKpi(answer, [citation(3, recorrente), { ...citation(4, contabil), ticker: "ITUB4" }]);
+
+    expect(kpi?.label).toBe("Lucro Líquido");
+    expect(kpi?.value).toBe("12.181");
+  });
+
+  it("cada número fica com a sua citação, mesmo na mesma frase", () => {
+    const answer = "Receita de 10.860.809 mil [1] e lucro de 1.665.222 mil [2].";
+    const kpi = buildKpi(answer, [citation(1, TABLE), citation(2, TABLE)]);
+
+    expect(kpi?.value).toBe("10.860.809");
+  });
 });
