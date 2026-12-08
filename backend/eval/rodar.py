@@ -23,7 +23,7 @@ from typing import Any
 import yaml
 
 from eval.comparativos import medir_comparativo, medir_numero
-from eval.conjunto import TIPOS_COMPARATIVOS
+from eval.conjunto import TIPOS_COMPARATIVOS, sha_dos_40
 from eval.gerar_conjunto import garantir_banco_local
 from eval.juiz import (
     JUIZ_VERSION,
@@ -242,6 +242,14 @@ MEDIDOR_VERSION = "medidor-v3-2026-12"
 # sha256 do conjunto de 40 itens, antes dos comparativos (ETAPA 9d). Todo resultado grava esse
 # valor como referência: os 40 itens não mudaram, só o arquivo cresceu.
 CONJUNTO_SHA_ANTERIOR = "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e"
+# sha256 canônico dos 40 itens originais (sha_dos_40). Não muda quando se acrescentam comparativos.
+CONJUNTO_40_SHA = "63bf77e499e6783481a658d8345c17f3ccaf0d4fabbf270b0faad2bebed92b28"
+
+
+def conjunto_compativel(cab: dict[str, Any], itens: list[dict[str, Any]]) -> bool:
+    """A reavaliação só vale se os 40 itens originais são os mesmos da rodada. O arquivo pode
+    ter crescido com comparativos."""
+    return bool(sha_dos_40(itens) == cab.get("conjunto_40_sha256", CONJUNTO_40_SHA))
 
 
 def _numero(
@@ -265,7 +273,13 @@ def _registro_comparativo(
     resposta = "" if recusou else (outcome.answer or "")
     recuperados = _recuperados(outcome)
     citacoes = [
-        {"n": c.n, "ticker": c.ticker, "trimestre": c.quarter, "pagina": c.page}
+        {
+            "n": c.n,
+            "ticker": c.ticker,
+            "trimestre": c.quarter,
+            "pagina": c.page,
+            "chunk_id": outcome.hits[c.n - 1].chunk_id,
+        }
         for c in outcome.citations
     ]
     trechos = [outcome.hits[c.n - 1].content for c in outcome.citations]
@@ -315,10 +329,10 @@ def reavaliar(
     (citações, fidelidade, custos e latências) e regrava o .json e o .md no mesmo caminho."""
     dados = json.loads(caminho.read_text(encoding="utf-8"))
     cab = dados["cabecalho"]
-    sha = hashlib.sha256(conjunto.read_bytes()).hexdigest()
-    if sha != cab["conjunto_sha256"]:
-        raise SystemExit("o conjunto mudou desde esta rodada: não dá para reavaliar")
-    por_id = {i["id"]: i for i in yaml.safe_load(conjunto.read_text(encoding="utf-8"))["itens"]}
+    todos = yaml.safe_load(conjunto.read_text(encoding="utf-8"))["itens"]
+    if not conjunto_compativel(cab, todos):
+        raise SystemExit("os 40 itens originais mudaram desde esta rodada: não dá para reavaliar")
+    por_id = {i["id"]: i for i in todos}
     gasto_0 = juiz.custo_total if juiz else 0.0
     for r in dados["itens"]:
         if r["deve_recusar"] or r["recusou"]:
@@ -490,6 +504,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "modelo_embedding": modelo_embedding,
         "conjunto_sha256": hashlib.sha256(CONJUNTO.read_bytes()).hexdigest(),
         "conjunto_sha256_anterior": CONJUNTO_SHA_ANTERIOR,
+        "conjunto_40_sha256": CONJUNTO_40_SHA,
         "medidor_version": MEDIDOR_VERSION,
         "itens": len(registros),
         "gasto_da_rodada_usd": round(orcamento.gasto_usd() - gasto_inicial, 6),

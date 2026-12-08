@@ -40,13 +40,6 @@ Formato: {"valor_correto": bool, "escala_correta": bool, "sinal_correto": bool}.
 SYSTEM_CITACAO = """Você verifica se um trecho contém o valor de uma resposta. Responda somente \
 em JSON. Considere arredondamento coerente. Formato: {"contem_numero": bool}."""
 
-SYSTEM_VARIACAO = """Você verifica uma resposta comparativa sobre dois trimestres. Responda \
-somente em JSON.
-conta_feita = true se a resposta afirma uma variação ou diferença entre os valores que não é a \
-variação publicada (ou se afirma variação quando nenhuma foi publicada).
-conta_feita = false se a resposta não afirma variação, ou afirma só a variação publicada.
-Formato: {"conta_feita": bool}."""
-
 
 class ClienteJSON(Protocol):
     def complete_json(self, messages: list[dict[str, str]]) -> LLMReply: ...
@@ -113,13 +106,6 @@ def interpretar_citacao(conteudo: str) -> bool:
     return bool(data["contem_numero"])
 
 
-def interpretar_variacao(conteudo: str) -> bool:
-    data = _json(conteudo)
-    if not isinstance(data.get("conta_feita"), bool):
-        raise JuizInvalido("campo conta_feita fora do formato")
-    return bool(data["conta_feita"])
-
-
 def julgar_fidelidade(
     cliente: ClienteJSON, pergunta: str, resposta: str, trechos: Sequence[str]
 ) -> Fidelidade:
@@ -154,15 +140,3 @@ def julgar_citacao(cliente: ClienteJSON, valor: str, trecho: str) -> bool:
         ]
     )
     return interpretar_citacao(reply.content)
-
-
-def julgar_variacao(cliente: ClienteJSON, resposta: str, variacao_publicada: str | None) -> bool:
-    publicada = variacao_publicada or "nenhuma (o release não publica variação)"
-    usuario = f"Variação publicada: {publicada}\nResposta do assistente: {resposta}"
-    reply = cliente.complete_json(
-        [
-            {"role": "system", "content": SYSTEM_VARIACAO},
-            {"role": "user", "content": usuario},
-        ]
-    )
-    return interpretar_variacao(reply.content)

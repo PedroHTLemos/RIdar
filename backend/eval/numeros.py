@@ -146,13 +146,14 @@ def comparar(referencia: str, resposta: str, contexto: str = "") -> Comparacao:
 
 
 def numeros_nao_citados(resposta: str, trechos: str) -> list[str]:
-    """Valores da resposta (sem percentuais) que nenhum número dos trechos citados bate.
+    """Valores da resposta, percentuais e absolutos, que nenhum número dos trechos bate.
 
-    Usado na parcial: o lado ausente não pode aparecer com número que não está nos trechos.
+    Anos soltos ("2026") não contam. Usado na conta feita e na parcial: número que não está nos
+    trechos citados nem na variação publicada.
     """
     fontes = extrair(trechos)
     return [
         c.texto
         for c in extrair(resposta)
-        if not c.percentual and not any(_bate(f, c) for f in fontes)
+        if not re.fullmatch(r"20\d\d", c.texto) and not any(_bate(f, c) for f in fontes)
     ]

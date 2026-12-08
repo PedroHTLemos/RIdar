@@ -269,10 +269,10 @@ def agregar_comparativos(registros: Sequence[Registro]) -> dict[str, Any]:
             r["comparativo"]["ambas_partes_certas"] is not None for r in respondidos
         ),
         "variacao": {
-            "avaliadas": sum(c["conta_feita"] is not None for c in contas),
-            "conta_feita": sum(c["conta_feita"] is True for c in contas),
-            "sem_decisao": sum(c["conta_feita"] is None for c in contas),
-            "por_juiz": sum(bool(c["por_juiz"]) for c in contas),
+            "com_variacao_publicada": sum(c["publicada"] is not None for c in contas),
+            "conta_feita": sum(bool(c["conta_feita"]) for c in contas),
+            "citacao_correta": sum(c["citacao_correta"] is True for c in contas),
+            "citacao_avaliada": sum(c["citacao_correta"] is not None for c in contas),
         },
         "parcial": {
             "itens": len(parciais),
@@ -309,7 +309,9 @@ def motivos_de_erro_comparativo(r: Registro) -> list[str]:
         if not p["citacao_correta"]:
             erros.append(f"{rotulo}: citação não aponta para a origem")
     if med["variacao"]["conta_feita"]:
-        erros.append("conta feita: variação que o release não publica")
+        erros.append("conta feita: número que o release não publica nem os trechos citam")
+    if med["variacao"]["citacao_correta"] is False:
+        erros.append("citação da variação não é o chunk do release")
     if r["fidelidade"] is not None and not r["fidelidade"]["fiel"]:
         erros.append("afirmação sem suporte nos trechos")
     lado = med["lado_ausente"]
@@ -344,8 +346,9 @@ def markdown_comparativos(
         f"- valor certo por parte: {_taxa(pt['valor_certo'], pt['valor_avaliado'])}",
         f"- citação correta por parte: {_taxa(pt['citacao_correta'], pt['total_respondidas'])}",
         f"- ambas as partes certas: {_taxa(agg['ambas_partes_certas'], agg['ambas_total'])}",
-        f"- conta feita: {va['conta_feita']} de {va['avaliadas']} avaliadas "
-        f"(sem decisão: {va['sem_decisao']}, por juiz: {va['por_juiz']})",
+        f"- conta feita: {va['conta_feita']} de {agg['itens'] - agg['recusou']} respondidos",
+        f"- citação da variação (chunk do release): {va['citacao_correta']}"
+        f"/{va['citacao_avaliada']} avaliados",
         f"- parciais, lado base certo e ausência dita: {pa['parcial_ok']}/{pa['itens']}"
         f" (ausência dita: {pa['ausencia_dita']}, número fora dos trechos: "
         f"{pa['numero_nao_citado']})",

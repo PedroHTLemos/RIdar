@@ -3,7 +3,6 @@ from typing import Any
 import pytest
 
 from eval.comparativos import ausencia_dita, conta_feita, medir_comparativo
-from eval.juiz import JuizInvalido, interpretar_variacao
 from eval.relatorio import (
     agregar_comparativos,
     montar,
@@ -123,21 +122,43 @@ def test_conta_feita_acusa_percentual_que_o_release_nao_publica() -> None:
     assert conta_feita("A variação foi de 2,5%.", "7,1%", []) is True
 
 
+def test_conta_feita_acusa_diferenca_absoluta_que_nao_esta_nos_trechos() -> None:
+    trechos = ["Receita 2T26: R$ 8.898,7 milhões.", "Receita 3T26: R$ 8.943,6 milhões."]
+    assert conta_feita("A diferença foi de R$ 44,9 milhões.", None, trechos) is True
+
+
 def test_conta_feita_aceita_margem_que_ja_esta_no_trecho_citado() -> None:
     trecho = "Margem financeira gerencial de 21,8% no trimestre."
     assert conta_feita("A margem foi de 21,8%.", None, [trecho]) is False
 
 
-def test_conta_feita_sem_percentual_com_palavra_de_variacao_deixa_para_o_juiz() -> None:
-    assert conta_feita("A receita subiu em relação ao trimestre anterior.", "7,1%", []) is None
+def test_conta_feita_palavras_qualitativas_nao_contam_nem_vao_ao_juiz() -> None:
+    # Sem número nenhum: "maior" e "subiu" são permitidos e a resposta fica decidida em False.
+    assert conta_feita("A receita subiu e o lucro foi maior no trimestre.", "7,1%", []) is False
 
 
-def test_conta_feita_sem_variacao_nem_percentual_nao_conta() -> None:
-    assert conta_feita("A receita foi de R$ 10 milhões.", None, []) is False
+def test_conta_feita_sem_variacao_nem_numero_nao_conta() -> None:
+    assert (
+        conta_feita("A receita foi de R$ 10 milhões.", None, ["Receita: R$ 10 milhões."]) is False
+    )
 
 
 def test_conta_feita_sinal_negativo_do_release_conta_como_o_mesmo_modulo() -> None:
     assert conta_feita("A variação foi de -0,1%.", "-0,1%", []) is False
+
+
+def test_conta_feita_ano_solto_nao_conta() -> None:
+    assert conta_feita("Em 2026 a receita foi de R$ 10 milhões.", None, ["R$ 10 milhões."]) is False
+
+
+def test_conta_feita_variacao_entre_parenteses_e_o_mesmo_que_menos_0_1() -> None:
+    # Demonstrações escrevem "(0,1)" para -0,1% (ct05, release 3T26, p6, c718).
+    assert conta_feita("A receita caiu (0,1)%.", "-0,1%", []) is False
+    assert conta_feita("A variação foi (0,1).", "-0,1%", []) is False
+
+
+def test_conta_feita_parenteses_com_outro_valor_conta() -> None:
+    assert conta_feita("A variação foi (0,2).", "-0,1%", []) is True
 
 
 def test_medir_comparativo_variacao_publicada_nao_conta_como_feita() -> None:
@@ -301,13 +322,141 @@ def test_montar_gera_secao_de_comparativos_separada() -> None:
     assert "| ct01 |" in md
 
 
-# --- juiz da variação ------------------------------------------------------------------------
+# --- citação da variação pelo chunk do release --------------------------------------------------
 
 
-def test_interpretar_variacao_aceita_booleano() -> None:
-    assert interpretar_variacao('{"conta_feita": true}') is True
+def test_citacao_da_variacao_so_conta_com_o_chunk_do_release() -> None:
+    # ct01: o 7,1% do release do 3T26 é o chunk 513. Citar o 2T26 (que menciona 7,1% vs 1T26)
+    # não conta.
+    citacoes_certas = [
+        *CITACOES_CT,
+        {"n": 3, "ticker": "WEGE3", "trimestre": "3T26", "pagina": 1, "chunk_id": 513},
+    ]
+    citacoes_erradas = [
+        *CITACOES_CT,
+        {"n": 3, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 1, "chunk_id": 480},
+    ]
+    assert (
+        _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes_certas, TRECHOS_CT)["variacao"]["citacao_correta"]
+        is True
+    )
+    assert (
+        _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes_erradas, TRECHOS_CT)["variacao"][
+            "citacao_correta"
+        ]
+        is False
+    )
 
 
-def test_interpretar_variacao_recusa_formato_fora_do_esperado() -> None:
-    with pytest.raises(JuizInvalido):
-        interpretar_variacao('{"conta_feita": "sim"}')
+def test_citacao_da_variacao_none_quando_nao_ha_release() -> None:
+    assert _medido(ITEM_CP, "x", CITACOES_CP, TRECHOS_CP)["variacao"]["citacao_correta"] is None
+
+
+# --- alternativas por parte (EBITDA ajustado, ct04) ----------------------------------------------
+
+ITEM_ALT: dict[str, Any] = {
+    "id": "ct04",
+    "tipo": "comparacao_trimestre",
+    "pergunta": "Como foi o EBITDA da Magalu no 2T26 em relação ao 3T26?",
+    "partes": [
+        {
+            "ticker": "MGLU3",
+            "trimestre": "2T26",
+            "resposta_esperada": "R$ 675,3 milhões",
+            "pagina": 5,
+            "chunk_id": 850,
+            "trecho_origem": "EBITDA 2T26: 675,3",
+            "alternativas": [
+                {
+                    "resposta_esperada": "R$ 708,8 milhões",
+                    "pagina": 6,
+                    "chunk_id": 855,
+                    "trecho_origem": "EBITDA 2T26 Ajustado: 708,8",
+                }
+            ],
+        },
+        {
+            "ticker": "MGLU3",
+            "trimestre": "3T26",
+            "resposta_esperada": "R$ 687,9 milhões",
+            "pagina": 5,
+            "chunk_id": 993,
+            "trecho_origem": "EBITDA 3T26: 687,9",
+            "alternativas": [
+                {
+                    "resposta_esperada": "R$ 710,1 milhões",
+                    "pagina": 6,
+                    "chunk_id": 998,
+                    "trecho_origem": "EBITDA 3T26 Ajustado: 710,1",
+                }
+            ],
+        },
+    ],
+    "variacao_release": None,
+    "lado_ausente": None,
+}
+RECUP_ALT = [
+    {"chunk_id": 855, "ticker": "MGLU3", "trimestre": "2T26", "pagina": 6, "similaridade": 0.9},
+    {"chunk_id": 998, "ticker": "MGLU3", "trimestre": "3T26", "pagina": 6, "similaridade": 0.8},
+]
+CIT_ALT = [
+    {"n": 1, "ticker": "MGLU3", "trimestre": "2T26", "pagina": 6, "chunk_id": 855},
+    {"n": 2, "ticker": "MGLU3", "trimestre": "3T26", "pagina": 6, "chunk_id": 998},
+]
+TRECHOS_ALT = ["EBITDA 2T26 Ajustado: 708,8", "EBITDA 3T26 Ajustado: 710,1"]
+
+
+def test_alternativa_aceita_ebitda_ajustado_com_pagina_e_chunk_da_alternativa() -> None:
+    resposta = "O EBITDA ajustado foi de R$ 708,8 milhões no 2T26 e R$ 710,1 milhões no 3T26."
+    medido = medir_comparativo(ITEM_ALT, resposta, RECUP_ALT, CIT_ALT, TRECHOS_ALT, None, [])
+    partes = medido["partes"]
+    assert [p["variante"] for p in partes] == [1, 1]
+    assert all(p["valor_certo"] is True for p in partes)
+    assert all(p["citacao_correta"] for p in partes)
+    assert all(p["hit_estrito"] for p in partes)
+
+
+def test_sem_alternativa_nem_principal_o_valor_nao_passa() -> None:
+    resposta = "O EBITDA foi de R$ 500 milhões no 2T26 e R$ 600 milhões no 3T26."
+    medido = medir_comparativo(ITEM_ALT, resposta, RECUP_ALT, CIT_ALT, TRECHOS_ALT, None, [])
+    assert all(p["valor_certo"] is not True for p in medido["partes"])
+    assert all(p["variante"] is None for p in medido["partes"])
+
+
+def test_principal_tem_prioridade_quando_bate() -> None:
+    resposta = "EBITDA de R$ 675,3 milhões no 2T26 e R$ 687,9 milhões no 3T26."
+    medido = medir_comparativo(ITEM_ALT, resposta, RECUP_ALT, CIT_ALT, TRECHOS_ALT, None, [])
+    assert [p["variante"] for p in medido["partes"]] == [0, 0]
+
+
+# --- guarda do reavaliar: só os 40 itens originais ----------------------------------------------
+
+
+def test_guarda_aceita_conjunto_com_comparativos_novos() -> None:
+    from eval.conjunto import sha_dos_40
+    from eval.rodar import conjunto_compativel
+
+    originais = [{"id": "nd01", "tipo": "numero_direto", "revisado": True}]
+    cab = {"conjunto_40_sha256": sha_dos_40(originais)}
+    acrescido = [*originais, ITEM_CT]
+    assert conjunto_compativel(cab, acrescido) is True
+
+
+def test_guarda_recusa_quando_um_dos_40_muda() -> None:
+    from eval.conjunto import sha_dos_40
+    from eval.rodar import conjunto_compativel
+
+    originais = [{"id": "nd01", "tipo": "numero_direto", "revisado": True}]
+    cab = {"conjunto_40_sha256": sha_dos_40(originais)}
+    alterado = [{**originais[0], "resposta_esperada": "outra"}, ITEM_CT]
+    assert conjunto_compativel(cab, alterado) is False
+
+
+def test_os_40_originais_do_arquivo_nao_mudaram() -> None:
+    import yaml
+
+    from eval.conjunto import sha_dos_40
+    from eval.rodar import CONJUNTO, CONJUNTO_40_SHA
+
+    itens = yaml.safe_load(CONJUNTO.read_text(encoding="utf-8"))["itens"]
+    assert sha_dos_40(itens) == CONJUNTO_40_SHA

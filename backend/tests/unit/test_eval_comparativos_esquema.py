@@ -47,7 +47,7 @@ def _parcial() -> dict[str, Any]:
     return item
 
 
-def test_comparacao_valida() -> None:
+def test_comparacao() -> None:
     assert validar([_comparacao()]) == []
 
 
@@ -105,3 +105,42 @@ def test_comparativo_nao_pode_ser_recusa() -> None:
     item = copy.deepcopy(_comparacao())
     item["deve_recusar"] = True
     assert any("não é recusa" in e for e in validar([item]))
+
+
+def _item_com_alternativa(alternativa: dict[str, object]) -> dict[str, object]:
+    item = _comparacao()
+    partes = item["partes"]
+    assert isinstance(partes, list)
+    partes[0]["alternativas"] = [alternativa]
+    return item
+
+
+def test_alternativa_valida_passa() -> None:
+    alt = {
+        "resposta_esperada": "R$ 708,8 milhões",
+        "pagina": 6,
+        "chunk_id": 855,
+        "trecho_origem": "EBITDA 2T26 Ajustado: 708,8",
+    }
+    assert validar([_item_com_alternativa(alt)]) == []
+
+
+def test_alternativa_sem_chunk_nao_passa() -> None:
+    alt = {
+        "resposta_esperada": "R$ 708,8 milhões",
+        "pagina": 6,
+        "chunk_id": None,
+        "trecho_origem": "EBITDA 2T26 Ajustado: 708,8",
+    }
+    assert validar([_item_com_alternativa(alt)]) != []
+
+
+def test_alternativa_com_campo_extra_nao_passa() -> None:
+    alt = {
+        "resposta_esperada": "R$ 708,8 milhões",
+        "pagina": 6,
+        "chunk_id": 855,
+        "trecho_origem": "x",
+        "ticker": "MGLU3",
+    }
+    assert validar([_item_com_alternativa(alt)]) != []

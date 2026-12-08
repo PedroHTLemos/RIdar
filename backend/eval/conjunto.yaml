@@ -772,8 +772,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: WEGE3
     trimestre: 2T26
@@ -815,8 +815,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: WEGE3
     trimestre: 2T26
@@ -857,8 +857,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: MGLU3
     trimestre: 2T26
@@ -906,8 +906,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: MGLU3
     trimestre: 2T26
@@ -924,6 +924,11 @@ itens:
       Var% 1S26 vs 1S25: -0,3 pp
 
       Lucro Líquido | 2T26: (72,5) | 2T25: (…'
+    alternativas:
+    - resposta_esperada: R$ 708,8 milhões
+      pagina: 6
+      chunk_id: 855
+      trecho_origem: "…EBITDA | 2T26 Ajustado: 708,8 | AV% 2T26 Ajustado: 8,0% | Ajustes Não Recorrentes: (33,5) | 2T26: 675,3 | AV% 2T26: 7,6%"
   - ticker: MGLU3
     trimestre: 3T26
     resposta_esperada: R$ 687,9 milhões
@@ -939,6 +944,11 @@ itens:
       Var% 9M26 vs 9M25: -0,6 pp
 
       Lucro Líquido | 3T26: (10,7) | 3T25:…'
+    alternativas:
+    - resposta_esperada: R$ 710,1 milhões
+      pagina: 6
+      chunk_id: 998
+      trecho_origem: "…EBITDA | 3T26 Ajustado: 710,1 | AV% 3T26 Ajustado: 7,9% | Ajustes Não Recorrentes: (22,3) | 3T26: 687,9 | AV% 3T26: 7,7%"
   variacao_release: null
   lado_ausente: null
 - id: ct05
@@ -955,8 +965,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: PETR4
     trimestre: 2T26
@@ -1005,8 +1015,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: ITUB4
     trimestre: 2T26
@@ -1056,8 +1066,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: ITUB4
     trimestre: 2T26
@@ -1102,8 +1112,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: MGLU3
     trimestre: 3T26
@@ -1146,8 +1156,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: WEGE3
     trimestre: 2T26
@@ -1174,6 +1184,11 @@ itens:
       Var% 1S26 vs 1S25: -0,3 pp
 
       Lucro Líquido | 2T26: (72,5) | 2T25: (…'
+    alternativas:
+    - resposta_esperada: R$ 708,8 milhões
+      pagina: 6
+      chunk_id: 855
+      trecho_origem: "…EBITDA | 2T26 Ajustado: 708,8 | AV% 2T26 Ajustado: 8,0% | Ajustes Não Recorrentes: (33,5) | 2T26: 675,3 | AV% 2T26: 7,6%"
   variacao_release: null
   lado_ausente: null
 - id: ce04
@@ -1189,8 +1204,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: ITUB4
     trimestre: 3T26
@@ -1238,8 +1253,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: WEGE3
     trimestre: 2T26
@@ -1269,8 +1284,8 @@ itens:
   trecho_origem: null
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: conferido no PDF pelo Pedro
   partes:
   - ticker: WEGE3
     trimestre: 3T26

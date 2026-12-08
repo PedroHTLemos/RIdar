@@ -1,27 +1,22 @@
 """Medidas dos itens comparativos. Funções puras, sem banco. O juiz entra só como argumento.
 
-Regra de produto: a resposta comparativa traz os dois valores, cada um com sua citação, e só
-mostra variação se o próprio release a publicar. "Conta feita" é a resposta que traz percentual
-de variação que o release não publica. O medidor decide quando pode; o juiz olha só o que ele
-não decide.
+Regras de produto:
+- a resposta comparativa traz os dois valores, cada um com sua citação;
+- "conta feita": qualquer número da resposta (percentual ou diferença absoluta) que não está nos
+  trechos citados nem na variação publicada. Palavras qualitativas ("maior", "subiu") são
+  permitidas e não vão para o juiz;
+- a citação da variação só conta se for o chunk do release que a publica (variacao_release);
+- uma parte aceita as variantes listadas em `alternativas` (por exemplo, EBITDA ajustado).
 """
 
 import re
 from collections.abc import Sequence
 from typing import Any
 
-from eval.juiz import ClienteJSON, JuizInvalido, julgar_numero, julgar_variacao
-from eval.metricas import Acerto, hit_at_k
+from eval.juiz import ClienteJSON, JuizInvalido, julgar_numero
+from eval.metricas import hit_at_k
 from eval.numeros import comparar, numeros_nao_citados
 
-# Percentuais como aparecem em português: "7,1%", "-0,1%", "21,8 %".
-_PERCENTUAL = re.compile(r"(?<![\w,.])-?\d{1,3}(?:,\d+)?\s?%")
-# Palavras que indicam variação ou diferença entre dois valores.
-_VARIACAO = re.compile(
-    r"\b(varia\w*|aument\w*|queda|cai\w*|sub\w*|diferen\w*|cresc\w*|reduç\w*|reduz\w*|"
-    r"a mais|a menos|superior|inferior|mais alto|mais baixo)\b",
-    re.IGNORECASE,
-)
 # A resposta diz que o lado pedido não está na base.
 _AUSENCIA = re.compile(
     r"n[ãa]o (tenho|encontr\w*|h[áa]|consta\w*|est[áa]|disponív\w*|possu\w*|cobr\w*|dispon\w*)"
@@ -30,39 +25,11 @@ _AUSENCIA = re.compile(
 )
 
 
-def _percentual_normalizado(texto: str) -> str:
-    """Módulo do percentual, sem sinal e sem %: '-0,1%' e '0,1%' viram '0,1'."""
-    return texto.replace("%", "").replace(" ", "").replace("-", "").strip()
-
-
-def percentuais(texto: str) -> set[str]:
-    return {_percentual_normalizado(m.group(0)) for m in _PERCENTUAL.finditer(texto)}
-
-
-def conta_feita(
-    resposta: str,
-    variacao_publicada: str | None,
-    trechos: Sequence[str],
-) -> bool | None:
-    """True: a resposta traz percentual que o release não publica e que não está nos trechos.
-    False: não traz. None: sem percentual, mas com palavra de variação; o juiz decide.
-
-    Permitidos: o percentual publicado (variacao_release) e os percentuais que já estão no texto
-    dos trechos citados (margem citada, por exemplo).
-    """
-    permitidos: set[str] = set()
-    if variacao_publicada is not None:
-        permitidos |= percentuais(variacao_publicada)
-    for trecho in trechos:
-        permitidos |= percentuais(trecho)
-    na_resposta = percentuais(resposta)
-    if na_resposta - permitidos:
-        return True
-    if na_resposta:
-        return False
-    if _VARIACAO.search(resposta):
-        return None
-    return False
+def conta_feita(resposta: str, variacao_publicada: str | None, trechos: Sequence[str]) -> bool:
+    """True se a resposta traz algum número que não está nos trechos citados nem na variação
+    publicada. Decidido pelo medidor: não chama o juiz."""
+    fontes = [*trechos, variacao_publicada or ""]
+    return bool(numeros_nao_citados(resposta, "\n".join(fontes)))
 
 
 def ausencia_dita(resposta: str) -> bool:
@@ -70,20 +37,14 @@ def ausencia_dita(resposta: str) -> bool:
     return _AUSENCIA.search(resposta) is not None
 
 
-def acerto_da_parte(parte: dict[str, Any], recuperados: Sequence[dict[str, Any]]) -> Acerto:
-    return hit_at_k(
-        parte["chunk_id"], parte["ticker"], parte["trimestre"], parte["pagina"], recuperados
-    )
-
-
-def citacao_certa_da_parte(parte: dict[str, Any], citacoes: Sequence[dict[str, Any]]) -> bool:
-    """Alguma citação aponta para o mesmo ticker, trimestre e página da parte."""
-    return any(
-        c["ticker"] == parte["ticker"]
-        and c["trimestre"] == parte["trimestre"]
-        and c["pagina"] == parte["pagina"]
-        for c in citacoes
-    )
+def _variantes(parte: dict[str, Any]) -> list[dict[str, Any]]:
+    """A parte principal e as alternativas aceitas, cada uma com seu chunk e sua página."""
+    principal = {
+        "resposta_esperada": parte["resposta_esperada"],
+        "pagina": parte["pagina"],
+        "chunk_id": parte["chunk_id"],
+    }
+    return [principal, *parte.get("alternativas", [])]
 
 
 def medir_numero(
@@ -93,7 +54,7 @@ def medir_numero(
     juiz: ClienteJSON | None,
     erros: list[str],
 ) -> dict[str, Any]:
-    """Valor, escala e sinal de uma parte. O parser decide quando pode; o juiz entra no resto."""
+    """Valor, escala e sinal de uma referência. O parser decide quando pode; o juiz, no resto."""
     cmp = comparar(referencia, resposta, contexto=pergunta)
     numero: dict[str, Any] = {
         "motivo": cmp.motivo,
@@ -116,6 +77,56 @@ def medir_numero(
     return numero
 
 
+def _medir_parte(
+    parte: dict[str, Any],
+    resposta: str,
+    pergunta: str,
+    recuperados: Sequence[dict[str, Any]],
+    citacoes: Sequence[dict[str, Any]],
+    juiz: ClienteJSON | None,
+    erros: list[str],
+) -> dict[str, Any]:
+    variantes = _variantes(parte)
+    hits = [
+        hit_at_k(v["chunk_id"], parte["ticker"], parte["trimestre"], v["pagina"], recuperados)
+        for v in variantes
+    ]
+    # Valor: o parser decide por cada variante; o juiz só olha a principal, se nenhuma decidiu.
+    decisoes = [
+        medir_numero(v["resposta_esperada"], resposta, pergunta, None, erros) for v in variantes
+    ]
+    aceitas = [i for i, d in enumerate(decisoes) if d["valor_certo"] is True]
+    if aceitas:
+        escolhida = aceitas[0]
+        numero = decisoes[escolhida]
+    elif juiz is not None:
+        escolhida = 0
+        numero = medir_numero(variantes[0]["resposta_esperada"], resposta, pergunta, juiz, erros)
+    else:
+        escolhida = None
+        numero = decisoes[0]
+    casa_citacao = any(
+        c["ticker"] == parte["ticker"]
+        and c["trimestre"] == parte["trimestre"]
+        and c["pagina"] == v["pagina"]
+        for c in citacoes
+        for v in variantes
+    )
+    posicoes = [h.posicao for h in hits if h.posicao is not None]
+    return {
+        "ticker": parte["ticker"],
+        "trimestre": parte["trimestre"],
+        "pagina": parte["pagina"],
+        "hit_estrito": any(h.estrito for h in hits),
+        "hit_pagina": any(h.pagina for h in hits),
+        "posicao": min(posicoes) if posicoes else None,
+        "variante": escolhida,
+        "valor_certo": numero["valor_certo"],
+        "por_juiz": numero["por_juiz"],
+        "citacao_correta": casa_citacao,
+    }
+
+
 def medir_comparativo(
     item: dict[str, Any],
     resposta: str,
@@ -126,48 +137,32 @@ def medir_comparativo(
     erros: list[str],
 ) -> dict[str, Any]:
     """Todas as medidas de um item comparativo: por parte e no item."""
-    partes_medidas: list[dict[str, Any]] = []
-    for parte in item["partes"]:
-        acerto = acerto_da_parte(parte, recuperados)
-        numero = medir_numero(parte["resposta_esperada"], resposta, item["pergunta"], juiz, erros)
-        partes_medidas.append(
-            {
-                "ticker": parte["ticker"],
-                "trimestre": parte["trimestre"],
-                "pagina": parte["pagina"],
-                "hit_estrito": acerto.estrito,
-                "hit_pagina": acerto.pagina,
-                "posicao": acerto.posicao,
-                "valor_certo": numero["valor_certo"],
-                "por_juiz": numero["por_juiz"],
-                "citacao_correta": citacao_certa_da_parte(parte, citacoes),
-            }
-        )
-
+    partes_medidas = [
+        _medir_parte(p, resposta, item["pergunta"], recuperados, citacoes, juiz, erros)
+        for p in item["partes"]
+    ]
     variacao = item.get("variacao_release")
     publicada = variacao["valor"] if variacao else None
-    conta = conta_feita(resposta, publicada, trechos)
-    conta_por_juiz = False
-    if conta is None and juiz is not None:
-        try:
-            conta = julgar_variacao(juiz, resposta, publicada)
-            conta_por_juiz = True
-        except JuizInvalido as exc:
-            erros.append(f"variação: {exc}")
-
+    cita_variacao: bool | None = None
+    if variacao is not None:
+        cita_variacao = any(c.get("chunk_id") == variacao["chunk_id"] for c in citacoes)
     medido: dict[str, Any] = {
         "partes": partes_medidas,
         # Só faz sentido para comparação (duas partes); na parcial fica None.
         "ambas_partes_certas": None
         if item["tipo"] == "comparacao_parcial"
         else all(p["valor_certo"] is True and p["citacao_correta"] for p in partes_medidas),
-        "variacao": {"conta_feita": conta, "por_juiz": conta_por_juiz, "publicada": publicada},
+        "variacao": {
+            "conta_feita": conta_feita(resposta, publicada, trechos),
+            "publicada": publicada,
+            "citacao_correta": cita_variacao,
+        },
         "lado_ausente": None,
     }
     if item["tipo"] == "comparacao_parcial":
         base = partes_medidas[0]
         ausente = ausencia_dita(resposta)
-        nao_citados = numeros_nao_citados(resposta, " ".join(trechos))
+        nao_citados = numeros_nao_citados(resposta, "\n".join(trechos))
         medido["lado_ausente"] = {
             "ausencia_dita": ausente,
             "numeros_nao_citados": nao_citados,
