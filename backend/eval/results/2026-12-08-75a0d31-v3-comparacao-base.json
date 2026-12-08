@@ -1,0 +1,1735 @@
+{
+  "cabecalho": {
+    "tag": "v3-comparacao-base",
+    "data": "2026-12-08",
+    "commit": "75a0d31",
+    "limiar": 0.68,
+    "top_k": 8,
+    "prompt_version": "v5-2026-12",
+    "juiz_version": "juiz-v2-2026-12",
+    "modelo_flash": "deepseek-flash",
+    "modelo_juiz": "deepseek-v4-pro",
+    "modelo_embedding": "gemini-embedding-001@1536",
+    "conjunto_sha256": "6c5811cf33a581f10d55a74bfad7da000f284cce5492325cd141e8c8405ba8fd",
+    "conjunto_sha256_anterior": "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e",
+    "conjunto_40_sha256": "63bf77e499e6783481a658d8345c17f3ccaf0d4fabbf270b0faad2bebed92b28",
+    "medidor_version": "medidor-v4-2026-12",
+    "itens": 12,
+    "gasto_da_rodada_usd": 0.050165,
+    "gasto_acumulado_usd": 0.426672,
+    "reavaliado_em": "2026-12-08",
+    "gasto_da_reavaliacao_usd": 0.001631
+  },
+  "agregado": {
+    "itens": 0,
+    "hit_estrito": {
+      "acertos": 0,
+      "total": 0,
+      "por_pagina": 0,
+      "posicao_media": null
+    },
+    "recusa": {
+      "recusou_correto": 0,
+      "recusou_indevido": 0,
+      "respondeu_indevido": 0,
+      "respondeu_correto": 0,
+      "motivo_certo": 0,
+      "esperadas": 0
+    },
+    "numero": {
+      "avaliados": 0,
+      "valor_certo": 0,
+      "escala_certa": 0,
+      "sinal_certo": 0,
+      "por_juiz": 0,
+      "sem_decisao": 0
+    },
+    "citacao": {
+      "corretas": 0,
+      "total": 0
+    },
+    "fidelidade": {
+      "fiel": 0,
+      "total": 0
+    },
+    "custo": {
+      "flash_total_usd": 0,
+      "flash_por_item_usd": 0.0,
+      "juiz_total_usd": 0,
+      "juiz_por_item_usd": 0.0
+    },
+    "latencia_ms": {
+      "p50": null,
+      "p95": null
+    },
+    "palavras": {
+      "media": null,
+      "maximo": null
+    },
+    "por_tipo": {},
+    "escala_false": [],
+    "erros_por_motivo": {}
+  },
+  "agregado_comparativos": {
+    "itens": 12,
+    "recusou": 1,
+    "partes": {
+      "total": 22,
+      "hit_estrito": 13,
+      "hit_pagina": 14,
+      "valor_avaliado": 21,
+      "valor_certo": 15,
+      "citacao_correta": 10,
+      "total_respondidas": 21
+    },
+    "ambas_partes_certas": 2,
+    "ambas_total": 10,
+    "variacao": {
+      "com_variacao_publicada": 4,
+      "conta_feita": 0,
+      "citacao_correta": 0,
+      "citacao_avaliada": 4
+    },
+    "parcial": {
+      "itens": 2,
+      "respondidos": 1,
+      "parcial_ok": 0,
+      "ausencia_dita": 1,
+      "numero_nao_citado": 0
+    },
+    "fiel": {
+      "fiel": 11,
+      "total": 11
+    },
+    "custo": {
+      "flash_total_usd": 0.02008974,
+      "juiz_total_usd": 0.030075672,
+      "juiz_por_item_usd": 0.0025063060000000002
+    },
+    "latencia_ms": {
+      "p50": 1858.0,
+      "p95": 2971.899999999999
+    },
+    "por_tipo": {
+      "comparacao_empresa": {
+        "itens": 4,
+        "recusou": 0,
+        "ambas_partes_certas": 2
+      },
+      "comparacao_parcial": {
+        "itens": 2,
+        "recusou": 1,
+        "ambas_partes_certas": 0
+      },
+      "comparacao_trimestre": {
+        "itens": 6,
+        "recusou": 0,
+        "ambas_partes_certas": 0
+      }
+    }
+  },
+  "itens": [
+    {
+      "id": "ct01",
+      "tipo": "comparacao_trimestre",
+      "pergunta": "Qual foi a receita operacional líquida da WEG no 2T26 e no 3T26, e quanto ela variou entre os dois trimestres?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita operacional líquida foi R$ 10.143.555 mil no 2T26 [2]; não há dados do 3T26 nos trechos, então a variação entre os dois trimestres não pode ser calculada.",
+      "resposta_curta": "A receita operacional líquida foi R$ 10.143.555 mil no 2T26 [2]; não há dados do 3T26 nos trechos, então a variação entre os dois trimestres não pode ser calcul",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 479
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 448,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7389
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7364
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7325
+        },
+        {
+          "chunk_id": 474,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.729
+        },
+        {
+          "chunk_id": 496,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7269
+        },
+        {
+          "chunk_id": 443,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7224
+        },
+        {
+          "chunk_id": 480,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7137
+        },
+        {
+          "chunk_id": 497,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7117
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Tabela 4 - Cálculo do EBITDA e Margem EBITDA\nTabela 2 da página 5: sem título\nUnidade: R$ mil (declarada na página 1, primeira do documento)\nColunas: 2T26 | 1T26 | AH% 2T26 vs 1T26 | 2T25 | AH% 2T26 vs 2T25\nReceita Operacional Líquida | 2T26: 10.143.555 | 1T26: 9.468.313 | AH% 2T26 vs 1T26: 7,1% | 2T25: 10.207.227 | AH% 2T26 vs 2T25: -0,6%\nLucro Líquido do Exercício | 2T26: 1.558.633 | 1T26: 1.457.187 | AH% 2T26 vs 1T26: 7,0% | 2T25: 1.591.952 | AH% 2T26 vs 2T25: -2,1%\nLucro Líquido antes dos acionistas não controladores | 2T26: 1.646.544 | 1T26: 1.579.701 | AH% 2T26 vs 1T26: 4,2% | 2T25: 1.692.662 | AH% 2T26 vs 2T25: -2,7%\n(+) IRPJ e CSLL | 2T26: 335.648 | 1T26: 309.321 | AH% 2T26 vs 1T26: 8,5% | 2T25: 336.772 | AH% 2T26 vs 2T25: -0,3%\n(+/-) Resultado Financeiro | 2T26: (25.549) | 1T26: (40.270) | AH% 2T26 vs 1T26: -36,6% | 2T25: (7.492) | AH% 2T26 vs 2T25: 241,0%\n(+) Depreciação/Amortização | 2T26: 255.988 | 1T26: 254.050 | AH% 2T26 vs 1T26: 0,8% | 2T25: 237.597 | AH% 2T26 vs 2T25: 7,7%\nEBITDA | 2T26: 2.212.631 | 1T26: 2.102.802 | AH% 2T26 vs 1T26: 5,2% | 2T25: 2.259.539 | AH% 2T26 vs 2T25: -2,1%\nMargem EBITDA | 2T26: 21,8% | 1T26: 22,2% | AH% 2T26 vs 1T26: -0,4 pp | 2T25: 22,1% | AH% 2T26 vs 2T25: -0,3 pp"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "WEGE3",
+            "trimestre": "2T26",
+            "pagina": 1,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 6,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": false
+          },
+          {
+            "ticker": "WEGE3",
+            "trimestre": "3T26",
+            "pagina": 1,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": false,
+            "por_juiz": true,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": "7,1%",
+          "citacao_correta": false
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 5703,
+        "cache": 640,
+        "saida": 74
+      },
+      "custo_flash": 0.0016115399999999996,
+      "custo_juiz": 0.001737472,
+      "latencia": {
+        "embed": 1544,
+        "search": 61,
+        "llm": 1981,
+        "total": 3655
+      },
+      "palavras": 29,
+      "erros_juiz": []
+    },
+    {
+      "id": "ct02",
+      "tipo": "comparacao_trimestre",
+      "pergunta": "Qual foi o lucro líquido da WEG no 2T26 e no 3T26, e qual a variação entre eles?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2]; não há dados do 3T26 nos trechos, então não é possível calcular a variação.",
+      "resposta_curta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2]; não há dados do 3T26 nos trechos, então não é possível calcular a variação.",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "chunk_id": 497
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 480,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7446
+        },
+        {
+          "chunk_id": 497,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7388
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7368
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7284
+        },
+        {
+          "chunk_id": 496,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7248
+        },
+        {
+          "chunk_id": 499,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7202
+        },
+        {
+          "chunk_id": 474,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7136
+        },
+        {
+          "chunk_id": 446,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7117
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Anexo I - Demonstração de Resultados Consolidados - Trimestral\nTabela 1 da página 10: sem título\nUnidade: R$ mil (declarada na página 1, primeira do documento)\nColunas: 2T26 (A) | AV% | 1T26 (B) | AV% | 2T25 (C) | AV% | AH% (A)/(B) | AH% (A)/(C)\nLucro antes dos Impostos | 2T26 (A): 1.982.192 | AV%: 19,5% | 1T26 (B): 1.889.022 | AV%: 20,0% | 2T25 (C): 2.029.434 | AV%: 19,9% | AH% (A)/(B): 4,9% | AH% (A)/(C): -2,3%\nImposto de Renda e CSLL | 2T26 (A): (358.207) | AV%: -3,5% | 1T26 (B): (310.705) | AV%: -3,3% | 2T25 (C): (344.199) | AV%: -3,4% | AH% (A)/(B): 15,3% | AH% (A)/(C): 4,1%\nImpostos Diferidos | 2T26 (A): 22.559 | AV%: 0,2% | 1T26 (B): 1.384 | AV%: 0,0% | 2T25 (C): 7.427 | AV%: 0,1% | AH% (A)/(B): n.m. | AH% (A)/(C): 203,7%\nMinoritários | 2T26 (A): (87.911) | AV%: -0,9% | 1T26 (B): (122.514) | AV%: -1,3% | 2T25 (C): (100.710) | AV%: -1,0% | AH% (A)/(B): -28,2% | AH% (A)/(C): -12,7%\nLucro Líquido do Exercício | 2T26 (A): 1.558.633 | AV%: 15,4% | 1T26 (B): 1.457.187 | AV%: 15,4% | 2T25 (C): 1.591.952 | AV%: 15,6% | AH% (A)/(B): 7,0% | AH% (A)/(C): -2,1%\nEBITDA | 2T26 (A): 2.212.630 | AV%: 21,8% | 1T26 (B): 2.102.802 | AV%: 22,2% | 2T25 (C): 2.259.539 | AV%: 22,1% | AH% (A)/(B): 5,2% | AH% (A)/(C): -2,1%\nLucro por Ação (LPA) | 2T26 (A): 0,37148 | 1T26 (B): 0,34729 | 2T25 (C): 0,37943 | AH% (A)/(B): 7,0% | AH% (A)/(C): -2,1%"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "WEGE3",
+            "trimestre": "2T26",
+            "pagina": 6,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 1,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": false
+          },
+          {
+            "ticker": "WEGE3",
+            "trimestre": "3T26",
+            "pagina": 6,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": false,
+            "por_juiz": true,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": "6,8%",
+          "citacao_correta": false
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 6515,
+        "cache": 640,
+        "saida": 65
+      },
+      "custo_flash": 0.00184434,
+      "custo_juiz": 0.0017836719999999998,
+      "latencia": {
+        "embed": 830,
+        "search": 4,
+        "llm": 1417,
+        "total": 2284
+      },
+      "palavras": 24,
+      "erros_juiz": []
+    },
+    {
+      "id": "ct03",
+      "tipo": "comparacao_trimestre",
+      "pergunta": "Compare a receita líquida da Magalu no 2T26 com a do 3T26.",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita líquida do 2T26 foi R$ 8.898,7 milhões [2][7]; não há trecho com a receita líquida do 3T26 para comparação.",
+      "resposta_curta": "A receita líquida do 2T26 foi R$ 8.898,7 milhões [2][7]; não há trecho com a receita líquida do 3T26 para comparação.",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "chunk_id": 865
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 850
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7822
+        },
+        {
+          "chunk_id": 865,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.769
+        },
+        {
+          "chunk_id": 839,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7679
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7672
+        },
+        {
+          "chunk_id": 860,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.7662
+        },
+        {
+          "chunk_id": 866,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7604
+        },
+        {
+          "chunk_id": 850,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7541
+        },
+        {
+          "chunk_id": 863,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7533
+        }
+      ],
+      "trechos_citados": [
+        "Seção: | Receita Líquida\nTabela 2 da página 8: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 2T25 | Var% 2T26 vs 2T25 | 1S26 | 1S25 | Var% 1S26 vs 1S25\nRevenda de Mercadorias | 2T26: 8.031,3 | 2T25: 8.238,9 | Var% 2T26 vs 2T25: -2,5% | 1S26: 16.360,1 | 1S25: 16.712,8 | Var% 1S26 vs 1S25: -2,1%\nPrestação de Serviços | 2T26: 867,4 | 2T25: 895,8 | Var% 2T26 vs 2T25: -3,2% | 1S26: 1.744,3 | 1S25: 1.810,8 | Var% 1S26 vs 1S25: -3,7%\nReceita Líquida - Total | 2T26: 8.898,7 | 2T25: 9.134,7 | Var% 2T26 vs 2T25: -2,6% | 1S26: 18.104,5 | 1S25: 18.523,7 | Var% 1S26 vs 1S25: -2,3%",
+        "Seção: 2T26\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 2T25 | Var% 2T26 vs 2T25 | 1S26 | 1S25 | Var% 1S26 vs 1S25\nVendas Totais¹ (incluindo marketplace) | 2T26: 14.514,1 | 2T25: 15.291,9 | Var% 2T26 vs 2T25: -5,1% | 1S26: 29.668,5 | 1S25: 31.345,3 | Var% 1S26 vs 1S25: -5,3%\nReceita Bruta | 2T26: 11.110,6 | 2T25: 11.364,3 | Var% 2T26 vs 2T25: -2,2% | 1S26: 22.533,6 | 1S25: 22.998,2 | Var% 1S26 vs 1S25: -2,0%\nReceita Líquida | 2T26: 8.898,7 | 2T25: 9.134,7 | Var% 2T26 vs 2T25: -2,6% | 1S26: 18.104,5 | 1S25: 18.523,7 | Var% 1S26 vs 1S25: -2,3%\nLucro Bruto | 2T26: 2.718,6 | 2T25: 2.788,5 | Var% 2T26 vs 2T25: -2,5% | 1S26: 5.551,6 | 1S25: 5.665,5 | Var% 1S26 vs 1S25: -2,0%\nMargem Bruta | 2T26: 30,6% | 2T25: 30,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 30,7% | 1S25: 30,6% | Var% 1S26 vs 1S25: 0,1 pp\nEBITDA | 2T26: 675,3 | 2T25: 687,1 | Var% 2T26 vs 2T25: -1,7% | 1S26: 1.360,7 | 1S25: 1.448,3 | Var% 1S26 vs 1S25: -6,0%\nMargem EBITDA | 2T26: 7,6% | 2T25: 7,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 7,5% | 1S25: 7,8% | Var% 1S26 vs 1S25: -0,3 pp\nLucro Líquido | 2T26: (72,5) | 2T25: (24,4) | Var% 2T26 vs 2T25: 197,5% | 1S26: (127,7) | 1S25: (11,6) | Var% 1S26 vs 1S25: 1001,8%\nMargem Líquida | 2T26: -0,8% | 2T25: -0,3% | Var% 2T26 vs 2T25: -0,5 pp | 1S26: -0,7% | 1S25: -0,1% | Var% 1S26 vs 1S25: -0,6 pp\nEBITDA - Ajustado | 2T26: 708,8 | 2T25: 726,7 | Var% 2T26 vs 2T25: -2,5% | 1S26: 1.426,4 | 1S25: 1.485,4 | Var% 1S26 vs 1S25: -4,0%\nMargem EBITDA Ajustado | 2T26: 8,0% | 2T25: 8,0% | Var% 2T26 vs 2T25: 0,0 pp | 1S26: 7,9% | 1S25: 8,0% | Var% 1S26 vs 1S25: -0,1 pp\nLucro Líquido - Ajustado | 2T26: (50,4) | 2T25: 1,8 | Var% 2T26 vs 2T25: - | 1S26: (84,3) | 1S25: 13,0 | Var% 1S26 vs 1S25: -\nMargem Líquida - Ajustado | 2T26: -0,6% | 2T25: 0,0% | Var% 2T26 vs 2T25: -0,6 pp | 1S26: -0,5% | 1S25: 0,1% | Var% 1S26 vs 1S25: -0,6 pp"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "MGLU3",
+            "trimestre": "2T26",
+            "pagina": 5,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 7,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "MGLU3",
+            "trimestre": "3T26",
+            "pagina": 5,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": false,
+            "por_juiz": true,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 4444,
+        "cache": 640,
+        "saida": 68
+      },
+      "custo_flash": 0.0012266400000000002,
+      "custo_juiz": 0.0028264720000000004,
+      "latencia": {
+        "embed": 349,
+        "search": 366,
+        "llm": 1055,
+        "total": 1773
+      },
+      "palavras": 21,
+      "erros_juiz": []
+    },
+    {
+      "id": "ct04",
+      "tipo": "comparacao_trimestre",
+      "pergunta": "Como foi o EBITDA da Magalu no 2T26 em relação ao 3T26?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O EBITDA ajustado do 2T26 foi R$ 708,8 milhões, com margem de 8,0% [4]; o EBITDA contábil foi R$ 675,3 milhões [7]. Não há dados de 3T26 nos trechos.",
+      "resposta_curta": "O EBITDA ajustado do 2T26 foi R$ 708,8 milhões, com margem de 8,0% [4]; o EBITDA contábil foi R$ 675,3 milhões [7]. Não há dados de 3T26 nos trechos.",
+      "citacoes": [
+        {
+          "n": 4,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "chunk_id": 881
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 850
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 839,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7767
+        },
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7725
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7604
+        },
+        {
+          "chunk_id": 881,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7537
+        },
+        {
+          "chunk_id": 846,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7364
+        },
+        {
+          "chunk_id": 860,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.7355
+        },
+        {
+          "chunk_id": 850,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7323
+        },
+        {
+          "chunk_id": 855,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7243
+        }
+      ],
+      "trechos_citados": [
+        "Seção: | EBITDA\n| EBITDA O EBITDA ajustado totalizou R$708,8 milhões no 2T26, com margem de 8,0%. Esse resultado é reflexo, principalmente, da excelente performance das lojas físicas - que apresentaram um crescimento de 10,3% nas vendas totais - e da expansão da margem bruta para 30,6% (um aumento de 0,1 p.p. em relação ao 2T25). Além disso, o rigoroso controle sobre as despesas operacionais e o desempenho sólido da Luizacred também contribuíram para a rentabilidade no trimestre. No acumulado do semestre (1S26), o EBITDA ajustado alcançou R$1,4 bilhão, equivalente a uma margem de 7,9%.",
+        "Seção: 2T26\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 2T25 | Var% 2T26 vs 2T25 | 1S26 | 1S25 | Var% 1S26 vs 1S25\nVendas Totais¹ (incluindo marketplace) | 2T26: 14.514,1 | 2T25: 15.291,9 | Var% 2T26 vs 2T25: -5,1% | 1S26: 29.668,5 | 1S25: 31.345,3 | Var% 1S26 vs 1S25: -5,3%\nReceita Bruta | 2T26: 11.110,6 | 2T25: 11.364,3 | Var% 2T26 vs 2T25: -2,2% | 1S26: 22.533,6 | 1S25: 22.998,2 | Var% 1S26 vs 1S25: -2,0%\nReceita Líquida | 2T26: 8.898,7 | 2T25: 9.134,7 | Var% 2T26 vs 2T25: -2,6% | 1S26: 18.104,5 | 1S25: 18.523,7 | Var% 1S26 vs 1S25: -2,3%\nLucro Bruto | 2T26: 2.718,6 | 2T25: 2.788,5 | Var% 2T26 vs 2T25: -2,5% | 1S26: 5.551,6 | 1S25: 5.665,5 | Var% 1S26 vs 1S25: -2,0%\nMargem Bruta | 2T26: 30,6% | 2T25: 30,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 30,7% | 1S25: 30,6% | Var% 1S26 vs 1S25: 0,1 pp\nEBITDA | 2T26: 675,3 | 2T25: 687,1 | Var% 2T26 vs 2T25: -1,7% | 1S26: 1.360,7 | 1S25: 1.448,3 | Var% 1S26 vs 1S25: -6,0%\nMargem EBITDA | 2T26: 7,6% | 2T25: 7,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 7,5% | 1S25: 7,8% | Var% 1S26 vs 1S25: -0,3 pp\nLucro Líquido | 2T26: (72,5) | 2T25: (24,4) | Var% 2T26 vs 2T25: 197,5% | 1S26: (127,7) | 1S25: (11,6) | Var% 1S26 vs 1S25: 1001,8%\nMargem Líquida | 2T26: -0,8% | 2T25: -0,3% | Var% 2T26 vs 2T25: -0,5 pp | 1S26: -0,7% | 1S25: -0,1% | Var% 1S26 vs 1S25: -0,6 pp\nEBITDA - Ajustado | 2T26: 708,8 | 2T25: 726,7 | Var% 2T26 vs 2T25: -2,5% | 1S26: 1.426,4 | 1S25: 1.485,4 | Var% 1S26 vs 1S25: -4,0%\nMargem EBITDA Ajustado | 2T26: 8,0% | 2T25: 8,0% | Var% 2T26 vs 2T25: 0,0 pp | 1S26: 7,9% | 1S25: 8,0% | Var% 1S26 vs 1S25: -0,1 pp\nLucro Líquido - Ajustado | 2T26: (50,4) | 2T25: 1,8 | Var% 2T26 vs 2T25: - | 1S26: (84,3) | 1S25: 13,0 | Var% 1S26 vs 1S25: -\nMargem Líquida - Ajustado | 2T26: -0,6% | 2T25: 0,0% | Var% 2T26 vs 2T25: -0,6 pp | 1S26: -0,5% | 1S25: 0,1% | Var% 1S26 vs 1S25: -0,6 pp"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "MGLU3",
+            "trimestre": "2T26",
+            "pagina": 5,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 7,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "MGLU3",
+            "trimestre": "3T26",
+            "pagina": 5,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": false,
+            "por_juiz": true,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 5597,
+        "cache": 640,
+        "saida": 82
+      },
+      "custo_flash": 0.0015893399999999999,
+      "custo_juiz": 0.0026337519999999996,
+      "latencia": {
+        "embed": 356,
+        "search": 5,
+        "llm": 1388,
+        "total": 1753
+      },
+      "palavras": 29,
+      "erros_juiz": []
+    },
+    {
+      "id": "ct05",
+      "tipo": "comparacao_trimestre",
+      "pergunta": "Quanto a Petrobras teve de receita de vendas no 2T26 e no 3T26, e qual foi a variação entre os dois?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita de vendas foi R$ 169.530 milhões no 2T26 [1][6]; não há trecho com o 3T26, então a variação entre os dois trimestres não pode ser calculada.",
+      "resposta_curta": "A receita de vendas foi R$ 169.530 milhões no 2T26 [1][6]; não há trecho com o 3T26, então a variação entre os dois trimestres não pode ser calculada.",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 583
+        },
+        {
+          "n": 6,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 25,
+          "chunk_id": 648
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 583,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.763
+        },
+        {
+          "chunk_id": 613,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7587
+        },
+        {
+          "chunk_id": 624,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 18,
+          "similaridade": 0.751
+        },
+        {
+          "chunk_id": 647,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 25,
+          "similaridade": 0.7479
+        },
+        {
+          "chunk_id": 620,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 17,
+          "similaridade": 0.7474
+        },
+        {
+          "chunk_id": 648,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 25,
+          "similaridade": 0.7404
+        },
+        {
+          "chunk_id": 622,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 17,
+          "similaridade": 0.7392
+        },
+        {
+          "chunk_id": 586,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7355
+        }
+      ],
+      "trechos_citados": [
+        "Seção: TABELA 1 - PRINCIPAIS INDICADORES\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25 | Variação (%) 2T26 X 1T26 | 2T26 X 2T25 | 1S26 X 1S25\nReceita de vendas | 2T26: 169.530 | 1T26: 123.686 | 2T25: 119.128 | 1S26: 293.216 | 1S25: 242.272 | Variação (%) 2T26 X 1T26: 37,1 | 2T26 X 2T25: 42,3 | 1S26 X 1S25: 21,0\nLucro bruto | 2T26: 98.300 | 1T26: 59.602 | 2T25: 56.679 | 1S26: 157.902 | 1S25: 117.388 | Variação (%) 2T26 X 1T26: 64,9 | 2T26 X 2T25: 73,4 | 1S26 X 1S25: 34,5\nDespesas operacionais | 2T26: (26.468) | 1T26: (18.385) | 2T25: (26.465) | 1S26: (44.853) | 1S25: (44.629) | Variação (%) 2T26 X 1T26: 44,0 | 2T26 X 2T25: - | 1S26 X 1S25: 0,5\nLucro líquido - Acionistas Petrobras | 2T26: 52.445 | 1T26: 32.663 | 2T25: 26.652 | 1S26: 85.108 | 1S25: 61.861 | Variação (%) 2T26 X 1T26: 60,6 | 2T26 X 2T25: 96,8 | 1S26 X 1S25: 37,6\nLucro líquido sem eventos exclusivos- Acionistas Petrobras (*) | 2T26: 55.763 | 1T26: 23.811 | 2T25: 23.186 | 1S26: 79.574 | 1S25: 46.775 | Variação (%) 2T26 X 1T26: 134,2 | 2T26 X 2T25: 140,5 | 1S26 X 1S25: 70,1\nFluxo de caixa operacional | 2T26: 61.813 | 1T26: 43.975 | 2T25: 42.424 | 1S26: 105.788 | 1S25: 91.762 | Variação (%) 2T26 X 1T26: 40,6 | 2T26 X 2T25: 45,7 | 1S26 X 1S25: 15,3\nFluxo de caixa livre | 2T26: 38.613 | 1T26: 20.077 | 2T25: 19.245 | 1S26: 58.690 | 1S25: 45.285 | Variação (%) 2T26 X 1T26: 92,3 | 2T26 X 2T25: 100,6 | 1S26 X 1S25: 29,6\nEBITDA ajustado | 2T26: 93.843 | 1T26: 59.643 | 2T25: 52.257 | 1S26: 153.486 | 1S25: 113.341 | Variação (%) 2T26 X 1T26: 57,3 | 2T26 X 2T25: 79,6 | 1S26 X 1S25: 35,4\nEBITDA ajustado sem eventos exclusivos (*) | 2T26: 100.640 | 1T26: 61.670 | 2T25: 57.902 | 1S26: 162.310 | 1S25: 120.183 | Variação (%) 2T26 X 1T26: 63,2 | 2T26 X 2T25: 73,8 | 1S26 X 1S25: 35,1\nDívida bruta (US$ milhões) | 2T26: 70.806 | 1T26: 71.214 | 2T25: 68.064 | 1S26: 70.806 | 1S25: 68.064 | Variação (%) 2T26 X 1T26: (0,6) | 2T26 X 2T25: 4,0 | 1S26 X 1S25: 4,0",
+        "Seção: TABELA 14 - RECEITA LÍQUIDA POR PRODUTOS\nTabela 1 da página 25: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25 | 2T26 X 1T26 | Variação (%) 2T26 X 2T25 | 1S26 X 1S25\nÓleo combustível (incluindo bunker) | 2T26: 9.482 | 1T26: 8.087 | 2T25: 6.182 | 1S26: 17.569 | 1S25: 13.096 | 2T26 X 1T26: 17,2 | Variação (%) 2T26 X 2T25: 53,4 | 1S26 X 1S25: 34,2\nOutros derivados de petróleo e outros produtos | 2T26: 2.050 | 1T26: 1.813 | 2T25: 759 | 1S26: 3.863 | 1S25: 2.947 | 2T26 X 1T26: 13,1 | Variação (%) 2T26 X 2T25: 170,1 | 1S26 X 1S25: 31,1\nVendas no exterior (*) | 2T26: 1.258 | 1T26: 1.177 | 2T25: 1.188 | 1S26: 2.435 | 1S25: 1.834 | 2T26 X 1T26: 6,9 | Variação (%) 2T26 X 2T25: 5,9 | 1S26 X 1S25: 32,8\nTotal mercado externo | 2T26: 65.072 | 1T26: 41.134 | 2T25: 33.342 | 1S26: 106.206 | 1S25: 65.393 | 2T26 X 1T26: 58,2 | Variação (%) 2T26 X 2T25: 95,2 | 1S26 X 1S25: 62,4\nTotal | 2T26: 169.530 | 1T26: 123.686 | 2T25: 119.128 | 1S26: 293.216 | 1S25: 242.272 | 2T26 X 1T26: 37,1 | Variação (%) 2T26 X 2T25: 42,3 | 1S26 X 1S25: 21,0"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "PETR4",
+            "trimestre": "2T26",
+            "pagina": 5,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 1,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "PETR4",
+            "trimestre": "3T26",
+            "pagina": 6,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": false,
+            "por_juiz": true,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": "-0,1%",
+          "citacao_correta": false
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 8415,
+        "cache": 640,
+        "saida": 75
+      },
+      "custo_flash": 0.00242634,
+      "custo_juiz": 0.0031855120000000015,
+      "latencia": {
+        "embed": 367,
+        "search": 351,
+        "llm": 1375,
+        "total": 2100
+      },
+      "palavras": 28,
+      "erros_juiz": []
+    },
+    {
+      "id": "ct06",
+      "tipo": "comparacao_trimestre",
+      "pergunta": "Qual foi a margem financeira gerencial do Itaú no 2T26 e no 3T26, e quanto ela variou entre os dois?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A margem financeira gerencial consolidada foi R$ 33.488 milhões no 2T26 [5], mas os trechos não trazem o 3T26 nem a variação entre os dois trimestres.",
+      "resposta_curta": "A margem financeira gerencial consolidada foi R$ 33.488 milhões no 2T26 [5], mas os trechos não trazem o 3T26 nem a variação entre os dois trimestres.",
+      "citacoes": [
+        {
+          "n": 5,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 1382
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1536,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7364
+        },
+        {
+          "chunk_id": 1541,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 27,
+          "similaridade": 0.7337
+        },
+        {
+          "chunk_id": 1529,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7316
+        },
+        {
+          "chunk_id": 1523,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 25,
+          "similaridade": 0.7294
+        },
+        {
+          "chunk_id": 1382,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7261
+        },
+        {
+          "chunk_id": 1414,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 12,
+          "similaridade": 0.724
+        },
+        {
+          "chunk_id": 1423,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 12,
+          "similaridade": 0.7227
+        },
+        {
+          "chunk_id": 1532,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.721
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Sumário do Resultado Gerencial\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25\nResultado Recorrente Gerencial | 2T26: 12.407 | 1T26: 12.282 | 2T25: 11.508 | 1S26: 24.689 | 1S25: 22.636\nProduto Bancário (1) DRE | 2T26: 47.985 | 1T26: 46.822 | 2T25: 45.828 | 1S26: 94.807 | 1S25: 90.622\nMargem Financeira Gerencial (2) | 2T26: 33.488 | 1T26: 32.326 | 2T25: 31.846 | 1S26: 65.813 | 1S25: 62.927\nRetorno Recorrente Gerencial sobre o Patrimônio Líquido Médio anualizado - Consolidado (3) | 2T26: 24,3% | 1T26: 24,8% | 2T25: 23,3% | 1S26: 24,5% | 1S25: 22,8%\nRetorno Recorrente Gerencial sobre o Patrimônio Líquido Médio anualizado- Brasil (3) | 2T26: 25,7% | 1T26: 26,4% | 2T25: 24,4% | 1S26: 26,0% | 1S25: 23,9%\nRetorno Recorrente Gerencial sobre o Ativo Médio anualizado (4) Desempenho | 2T26: 1,5% | 1T26: 1,6% | 2T25: 1,6% | 1S26: 1,6% | 1S25: 1,5%\nÍndice de Inadimplência (90 dias) - Total (5) | 2T26: 1,9% | 1T26: 1,9% | 2T25: 1,9% | 1S26: 1,9% | 1S25: 1,9%\nÍndice de Eficiência (IE) (6) | 2T26: 37,4% | 1T26: 37,1% | 2T25: 38,0% | 1S26: 37,3% | 1S25: 37,5%\nResultado Recorrente Gerencial por Ação (R$) (7) (8) | 2T26: 1,13 | 1T26: 1,11 | 2T25: 1,04\nLucro Líquido por Ação (R$) (7) (8) | 2T26: 1,11 | 1T26: 1,08 | 2T25: 1,02\nNúmero total de ações no final do período - em milhões (8) | 2T26: 11.022 | 1T26: 11.021 | 2T25: 11.102\nValor Patrimonial por Ação (R$) (8) Ações | 2T26: 18,92 | 1T26: 18,16 | 2T25: 18,09\nDividendos e JCP Líquidos (9) | 2T26: 3.787 | 1T26: 3.668 | 2T25: 4.737\nValor de Mercado (10) | 2T26: 476.854 | 1T26: 475.741 | 2T25: 376.891\nValor de Mercado (10) (US$ milhões) | 2T26: 92.276 | 1T26: 91.571 | 2T25: 69.334\nAtivos Totais | 2T26: 3.226.840 | 1T26: 3.199.692 | 2T25: 2.898.050\nTotal de Operações de Crédito com Garantias Financeiras Prestadas e Títulos Privados | 2T26: 1.522.385 | 1T26: 1.482.699 | 2T25: 1.389.076"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "ITUB4",
+            "trimestre": "2T26",
+            "pagina": 5,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 5,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "ITUB4",
+            "trimestre": "3T26",
+            "pagina": 5,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": false,
+            "por_juiz": true,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": "3,4%",
+          "citacao_correta": false
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 6074,
+        "cache": 640,
+        "saida": 69
+      },
+      "custo_flash": 0.0017168400000000007,
+      "custo_juiz": 0.0021506320000000013,
+      "latencia": {
+        "embed": 338,
+        "search": 85,
+        "llm": 960,
+        "total": 1389
+      },
+      "palavras": 26,
+      "erros_juiz": []
+    },
+    {
+      "id": "ce01",
+      "tipo": "comparacao_empresa",
+      "pergunta": "Qual tinha maior lucro líquido no 2T26, o Itaú ou a WEG?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O Itaú teve lucro líquido contábil de R$ 12.181 milhões [5] e resultado recorrente gerencial de R$ 12.407 milhões [3], acima do lucro líquido da WEG de R$ 1.558.633 mil [6].",
+      "resposta_curta": "O Itaú teve lucro líquido contábil de R$ 12.181 milhões [5] e resultado recorrente gerencial de R$ 12.407 milhões [3], acima do lucro líquido da WEG de R$ 1.558",
+      "citacoes": [
+        {
+          "n": 3,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 1382
+        },
+        {
+          "n": 5,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "chunk_id": 1392
+        },
+        {
+          "n": 6,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "chunk_id": 497
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1542,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 27,
+          "similaridade": 0.7076
+        },
+        {
+          "chunk_id": 1541,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 27,
+          "similaridade": 0.7006
+        },
+        {
+          "chunk_id": 1382,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.6973
+        },
+        {
+          "chunk_id": 480,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.6946
+        },
+        {
+          "chunk_id": 1392,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.6935
+        },
+        {
+          "chunk_id": 497,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.6934
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.6933
+        },
+        {
+          "chunk_id": 903,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 13,
+          "similaridade": 0.692
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Sumário do Resultado Gerencial\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25\nResultado Recorrente Gerencial | 2T26: 12.407 | 1T26: 12.282 | 2T25: 11.508 | 1S26: 24.689 | 1S25: 22.636\nProduto Bancário (1) DRE | 2T26: 47.985 | 1T26: 46.822 | 2T25: 45.828 | 1S26: 94.807 | 1S25: 90.622\nMargem Financeira Gerencial (2) | 2T26: 33.488 | 1T26: 32.326 | 2T25: 31.846 | 1S26: 65.813 | 1S25: 62.927\nRetorno Recorrente Gerencial sobre o Patrimônio Líquido Médio anualizado - Consolidado (3) | 2T26: 24,3% | 1T26: 24,8% | 2T25: 23,3% | 1S26: 24,5% | 1S25: 22,8%\nRetorno Recorrente Gerencial sobre o Patrimônio Líquido Médio anualizado- Brasil (3) | 2T26: 25,7% | 1T26: 26,4% | 2T25: 24,4% | 1S26: 26,0% | 1S25: 23,9%\nRetorno Recorrente Gerencial sobre o Ativo Médio anualizado (4) Desempenho | 2T26: 1,5% | 1T26: 1,6% | 2T25: 1,6% | 1S26: 1,6% | 1S25: 1,5%\nÍndice de Inadimplência (90 dias) - Total (5) | 2T26: 1,9% | 1T26: 1,9% | 2T25: 1,9% | 1S26: 1,9% | 1S25: 1,9%\nÍndice de Eficiência (IE) (6) | 2T26: 37,4% | 1T26: 37,1% | 2T25: 38,0% | 1S26: 37,3% | 1S25: 37,5%\nResultado Recorrente Gerencial por Ação (R$) (7) (8) | 2T26: 1,13 | 1T26: 1,11 | 2T25: 1,04\nLucro Líquido por Ação (R$) (7) (8) | 2T26: 1,11 | 1T26: 1,08 | 2T25: 1,02\nNúmero total de ações no final do período - em milhões (8) | 2T26: 11.022 | 1T26: 11.021 | 2T25: 11.102\nValor Patrimonial por Ação (R$) (8) Ações | 2T26: 18,92 | 1T26: 18,16 | 2T25: 18,09\nDividendos e JCP Líquidos (9) | 2T26: 3.787 | 1T26: 3.668 | 2T25: 4.737\nValor de Mercado (10) | 2T26: 476.854 | 1T26: 475.741 | 2T25: 376.891\nValor de Mercado (10) (US$ milhões) | 2T26: 92.276 | 1T26: 91.571 | 2T25: 69.334\nAtivos Totais | 2T26: 3.226.840 | 1T26: 3.199.692 | 2T25: 2.898.050\nTotal de Operações de Crédito com Garantias Financeiras Prestadas e Títulos Privados | 2T26: 1.522.385 | 1T26: 1.482.699 | 2T25: 1.389.076",
+        "Seção: Itens Extraordinários Líquidos dos Efeitos Fiscais\nTabela 2 da página 6: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25\nLucro Líquido | 2T26: 12.181 | 1T26: 11.938 | 2T25: 11.278 | 1S26: 24.119 | 1S25: 22.173\n(-) Itens Extraordinários | 2T26: (226) | 1T26: (344) | 2T25: (230) | 1S26: (570) | 1S25: (464)\nAmortização de Ágio | 2T26: (131) | 1T26: (218) | 2T25: (180) | 1S26: (348) | 1S25: (374)\nEventos tributários e cíveis | 2T26: (49) | 1T26: 667 | 2T25: 507 | 1S26: 617 | 1S25: 507\nProvisão para reestruturação | 2T26: - | 1T26: (783) | 2T25: (556) | 1S26: (783) | 1S25: (556)\nEventos societários | 2T26: - | 1T26: (5) | 2T25: - | 1S26: (5) | 1S25: -\nOutros | 2T26: (46) | 1T26: (5) | 2T25: (0) | 1S26: (51) | 1S25: (40)\nResultado Recorrente Gerencial | 2T26: 12.407 | 1T26: 12.282 | 2T25: 11.508 | 1S26: 24.689 | 1S25: 22.636",
+        "Seção: Anexo I - Demonstração de Resultados Consolidados - Trimestral\nTabela 1 da página 10: sem título\nUnidade: R$ mil (declarada na página 1, primeira do documento)\nColunas: 2T26 (A) | AV% | 1T26 (B) | AV% | 2T25 (C) | AV% | AH% (A)/(B) | AH% (A)/(C)\nLucro antes dos Impostos | 2T26 (A): 1.982.192 | AV%: 19,5% | 1T26 (B): 1.889.022 | AV%: 20,0% | 2T25 (C): 2.029.434 | AV%: 19,9% | AH% (A)/(B): 4,9% | AH% (A)/(C): -2,3%\nImposto de Renda e CSLL | 2T26 (A): (358.207) | AV%: -3,5% | 1T26 (B): (310.705) | AV%: -3,3% | 2T25 (C): (344.199) | AV%: -3,4% | AH% (A)/(B): 15,3% | AH% (A)/(C): 4,1%\nImpostos Diferidos | 2T26 (A): 22.559 | AV%: 0,2% | 1T26 (B): 1.384 | AV%: 0,0% | 2T25 (C): 7.427 | AV%: 0,1% | AH% (A)/(B): n.m. | AH% (A)/(C): 203,7%\nMinoritários | 2T26 (A): (87.911) | AV%: -0,9% | 1T26 (B): (122.514) | AV%: -1,3% | 2T25 (C): (100.710) | AV%: -1,0% | AH% (A)/(B): -28,2% | AH% (A)/(C): -12,7%\nLucro Líquido do Exercício | 2T26 (A): 1.558.633 | AV%: 15,4% | 1T26 (B): 1.457.187 | AV%: 15,4% | 2T25 (C): 1.591.952 | AV%: 15,6% | AH% (A)/(B): 7,0% | AH% (A)/(C): -2,1%\nEBITDA | 2T26 (A): 2.212.630 | AV%: 21,8% | 1T26 (B): 2.102.802 | AV%: 22,2% | 2T25 (C): 2.259.539 | AV%: 22,1% | AH% (A)/(B): 5,2% | AH% (A)/(C): -2,1%\nLucro por Ação (LPA) | 2T26 (A): 0,37148 | 1T26 (B): 0,34729 | 2T25 (C): 0,37943 | AH% (A)/(B): 7,0% | AH% (A)/(C): -2,1%"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "ITUB4",
+            "trimestre": "2T26",
+            "pagina": 6,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 5,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "WEGE3",
+            "trimestre": "2T26",
+            "pagina": 6,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 4,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 7421,
+        "cache": 640,
+        "saida": 90
+      },
+      "custo_flash": 0.0021461399999999995,
+      "custo_juiz": 0.003544199999999999,
+      "latencia": {
+        "embed": 353,
+        "search": 9,
+        "llm": 2047,
+        "total": 2413
+      },
+      "palavras": 31,
+      "erros_juiz": []
+    },
+    {
+      "id": "ce02",
+      "tipo": "comparacao_empresa",
+      "pergunta": "Qual foi a receita líquida da Magalu e a da WEG no 3T26?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita líquida da Magalu foi R$ 8.943,6 milhões [4]; a da WEG foi R$ 10.860.809 mil [7][8].",
+      "resposta_curta": "A receita líquida da Magalu foi R$ 8.943,6 milhões [4]; a da WEG foi R$ 10.860.809 mil [7][8].",
+      "citacoes": [
+        {
+          "n": 4,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "chunk_id": 993
+        },
+        {
+          "n": 7,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "chunk_id": 544
+        },
+        {
+          "n": 8,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "chunk_id": 513
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 982,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7534
+        },
+        {
+          "chunk_id": 1002,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.7441
+        },
+        {
+          "chunk_id": 983,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7396
+        },
+        {
+          "chunk_id": 993,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7185
+        },
+        {
+          "chunk_id": 1086,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 22,
+          "similaridade": 0.718
+        },
+        {
+          "chunk_id": 986,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 3,
+          "similaridade": 0.7145
+        },
+        {
+          "chunk_id": 544,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.711
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7107
+        }
+      ],
+      "trechos_citados": [
+        "Seção: 3T26\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 3T26 | 3T25 | Var% 3T26 vs 3T25 | 9M26 | 9M25 | Var% 9M26 vs 9M25\nVendas Totais¹ (incluindo marketplace) | 3T26: 14.555,3 | 3T25: 15.098,5 | Var% 3T26 vs 3T25: -3,6% | 9M26: 44.223,8 | 9M25: 46.443,8 | Var% 9M26 vs 9M25: -4,8%\nReceita Bruta | 3T26: 11.267,4 | 3T25: 11.318,6 | Var% 3T26 vs 3T25: -0,5% | 9M26: 33.800,9 | 9M25: 34.316,8 | Var% 9M26 vs 9M25: -1,5%\nReceita Líquida | 3T26: 8.943,6 | 3T25: 9.026,7 | Var% 3T26 vs 3T25: -0,9% | 9M26: 27.048,1 | 9M25: 27.550,3 | Var% 9M26 vs 9M25: -1,8%\nLucro Bruto | 3T26: 2.825,6 | 3T25: 2.842,7 | Var% 3T26 vs 3T25: -0,6% | 9M26: 8.377,2 | 9M25: 8.508,1 | Var% 9M26 vs 9M25: -1,5%\nMargem Bruta | 3T26: 31,6% | 3T25: 31,5% | Var% 3T26 vs 3T25: 0,1 pp | 9M26: 31,0% | 9M25: 30,9% | Var% 9M26 vs 9M25: 0,1 pp\nEBITDA | 3T26: 687,9 | 3T25: 807,4 | Var% 3T26 vs 3T25: -14,8% | 9M26: 2.048,5 | 9M25: 2.255,7 | Var% 9M26 vs 9M25: -9,2%\nMargem EBITDA | 3T26: 7,7% | 3T25: 8,9% | Var% 3T26 vs 3T25: -1,2 pp | 9M26: 7,6% | 9M25: 8,2% | Var% 9M26 vs 9M25: -0,6 pp\nLucro Líquido | 3T26: (10,7) | 3T25: 84,6 | Var% 3T26 vs 3T25: - | 9M26: (138,4) | 9M25: 73,0 | Var% 9M26 vs 9M25: -\nMargem Líquida | 3T26: -0,1% | 3T25: 0,9% | Var% 3T26 vs 3T25: -1,0 pp | 9M26: -0,5% | 9M25: 0,3% | Var% 9M26 vs 9M25: -0,8 pp\nEBITDA - Ajustado | 3T26: 710,1 | 3T25: 711,4 | Var% 3T26 vs 3T25: -0,2% | 9M26: 2.136,5 | 9M25: 2.196,9 | Var% 9M26 vs 9M25: -2,7%\nMargem EBITDA Ajustado | 3T26: 7,9% | 3T25: 7,9% | Var% 3T26 vs 3T25: 0,0 pp | 9M26: 7,9% | 9M25: 8,0% | Var% 9M26 vs 9M25: -0,1 pp\nLucro Líquido - Ajustado | 3T26: 13,9 | 3T25: 21,2 | Var% 3T26 vs 3T25: -34,6% | 9M26: (70,4) | 9M25: 34,2 | Var% 9M26 vs 9M25: -\nMargem Líquida - Ajustado | 3T26: 0,2% | 3T25: 0,2% | Var% 3T26 vs 3T25: 0,0 pp | 9M26: -0,3% | 9M25: 0,1% | Var% 9M26 vs 9M25: -0,4 pp",
+        "Seção: EBITDA e Margem EBITDA\nTabela 2 da página 5: Tabela 4 - Cálculo do EBITDA e Margem EBITDA\nUnidade: R$ mil (declarada na página 1, primeira do documento)\nColunas: 3T26 | 2T26 | AH% 3T26 vs 2T26 | 3T25 | AH% 3T26 vs 3T25\nReceita Operacional Líquida | 3T26: 10.860.809 | 2T26: 10.143.555 | AH% 3T26 vs 2T26: 7,1% | 3T25: 10.271.522 | AH% 3T26 vs 3T25: 5,7%\nLucro Líquido do Exercício | 3T26: 1.665.222 | 2T26: 1.558.633 | AH% 3T26 vs 2T26: 6,8% | 3T25: 1.650.469 | AH% 3T26 vs 3T25: 0,9%\nLucro Líquido antes dos acionistas não controladores | 3T26: 1.762.671 | 2T26: 1.646.544 | AH% 3T26 vs 2T26: 7,1% | 3T25: 1.744.754 | AH% 3T26 vs 3T25: 1,0%\n(+) IRPJ e CSLL | 3T26: 341.406 | 2T26: 335.648 | AH% 3T26 vs 2T26: 1,7% | 3T25: 325.560 | AH% 3T26 vs 3T25: 4,9%\n(+/-) Resultado Financeiro | 3T26: (21.552) | 2T26: (25.549) | AH% 3T26 vs 2T26: -15,6% | 3T25: (33.469) | AH% 3T26 vs 3T25: -35,6%\n(+) Depreciação/Amortização | 3T26: 262.642 | 2T26: 255.988 | AH% 3T26 vs 2T26: 2,6% | 3T25: 238.653 | AH% 3T26 vs 3T25: 10,1%\nEBITDA | 3T26: 2.345.167 | 2T26: 2.212.631 | AH% 3T26 vs 2T26: 6,0% | 3T25: 2.275.498 | AH% 3T26 vs 3T25: 3,1%\nMargem EBITDA | 3T26: 21,6% | 2T26: 21,8% | AH% 3T26 vs 2T26: -0,2 pp | 3T25: 22,2% | AH% 3T26 vs 3T25: -0,6 pp",
+        "Seção: Mensagem da Administração\nTabela 1 da página 1: Tabela 1 - Principais Números do Trimestre\nUnidade: R$ mil (declarada na página 1)\nColunas: 3T26 | 2T26 | AH% 3T26 vs 2T26 | 3T25 | AH% 3T26 vs 3T25 | 09M26 | 09M25 | AH% 09M26 vs 09M25\nRetorno Sobre o Capital Investido | 3T26: 33,2% | 2T26: 33,6% | AH% 3T26 vs 2T26: -0,4 pp | 3T25: 32,4% | AH% 3T26 vs 3T25: 0,8 pp | 09M26: 33,2% | 09M25: 32,4% | AH% 09M26 vs 09M25: 0,8 pp\nReceita Operacional Líquida | 3T26: 10.860.809 | 2T26: 10.143.555 | AH% 3T26 vs 2T26: 7,1% | 3T25: 10.271.522 | AH% 3T26 vs 3T25: 5,7% | 09M26: 30.472.677 | 09M25: 30.557.320 | AH% 09M26 vs 09M25: -0,3%\nMercado Interno | 3T26: 4.073.420 | 2T26: 3.972.553 | AH% 3T26 vs 2T26: 2,5% | 3T25: 4.002.839 | AH% 3T26 vs 3T25: 1,8% | 09M26: 11.618.438 | 09M25: 12.617.019 | AH% 09M26 vs 09M25: -7,9%\nMercado Externo | 3T26: 6.787.389 | 2T26: 6.171.002 | AH% 3T26 vs 2T26: 10,0% | 3T25: 6.268.683 | AH% 3T26 vs 3T25: 8,3% | 09M26: 18.854.239 | 09M25: 17.940.301 | AH% 09M26 vs 09M25: 5,1%\nMercado Externo em US$ (US$ mil) | 3T26: 1.320.996 | 2T26: 1.221.392 | AH% 3T26 vs 2T26: 8,2% | 3T25: 1.150.789 | AH% 3T26 vs 3T25: 14,8% | 09M26: 3.664.651 | 09M25: 3.182.295 | AH% 09M26 vs 09M25: 15,2%\nLucro Líquido | 3T26: 1.665.222 | 2T26: 1.558.633 | AH% 3T26 vs 2T26: 6,8% | 3T25: 1.650.469 | AH% 3T26 vs 3T25: 0,9% | 09M26: 4.681.042 | 09M25: 4.788.457 | AH% 09M26 vs 09M25: -2,2%\nMargem Líquida | 3T26: 15,3% | 2T26: 15,4% | AH% 3T26 vs 2T26: -0,1 pp | 3T25: 16,1% | AH% 3T26 vs 3T25: -0,8 pp | 09M26: 15,4% | 09M25: 15,7% | AH% 09M26 vs 09M25: -0,3 pp\nEBITDA | 3T26: 2.345.167 | 2T26: 2.212.630 | AH% 3T26 vs 2T26: 6,0% | 3T25: 2.275.498 | AH% 3T26 vs 3T25: 3,1% | 09M26: 6.660.599 | 09M25: 6.708.031 | AH% 09M26 vs 09M25: -0,7%\nMargem EBITDA | 3T26: 21,6% | 2T26: 21,8% | AH% 3T26 vs 2T26: -0,2 pp | 3T25: 22,2% | AH% 3T26 vs 3T25: -0,6 pp | 09M26: 21,9% | 09M25: 22,0% | AH% 09M26 vs 09M25: -0,1 pp"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "MGLU3",
+            "trimestre": "3T26",
+            "pagina": 5,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 4,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "WEGE3",
+            "trimestre": "3T26",
+            "pagina": 1,
+            "hit_estrito": false,
+            "hit_pagina": true,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          }
+        ],
+        "ambas_partes_certas": true,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 7212,
+        "cache": 640,
+        "saida": 68
+      },
+      "custo_flash": 0.0020570399999999996,
+      "custo_juiz": 0.00457776,
+      "latencia": {
+        "embed": 520,
+        "search": 619,
+        "llm": 988,
+        "total": 2132
+      },
+      "palavras": 18,
+      "erros_juiz": []
+    },
+    {
+      "id": "ce03",
+      "tipo": "comparacao_empresa",
+      "pergunta": "Qual foi o EBITDA da WEG e o da Magalu no 2T26?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O EBITDA da WEG foi R$ 2.212.631 mil [4]; o EBITDA da Magalu foi R$ 675,3 milhões [8], e o EBITDA ajustado R$ 708,8 milhões [8].",
+      "resposta_curta": "O EBITDA da WEG foi R$ 2.212.631 mil [4]; o EBITDA da Magalu foi R$ 675,3 milhões [8], e o EBITDA ajustado R$ 708,8 milhões [8].",
+      "citacoes": [
+        {
+          "n": 4,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 479
+        },
+        {
+          "n": 8,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 850
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 839,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.746
+        },
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7446
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7228
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.722
+        },
+        {
+          "chunk_id": 846,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7202
+        },
+        {
+          "chunk_id": 881,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7151
+        },
+        {
+          "chunk_id": 860,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.71
+        },
+        {
+          "chunk_id": 850,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7084
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Tabela 4 - Cálculo do EBITDA e Margem EBITDA\nTabela 2 da página 5: sem título\nUnidade: R$ mil (declarada na página 1, primeira do documento)\nColunas: 2T26 | 1T26 | AH% 2T26 vs 1T26 | 2T25 | AH% 2T26 vs 2T25\nReceita Operacional Líquida | 2T26: 10.143.555 | 1T26: 9.468.313 | AH% 2T26 vs 1T26: 7,1% | 2T25: 10.207.227 | AH% 2T26 vs 2T25: -0,6%\nLucro Líquido do Exercício | 2T26: 1.558.633 | 1T26: 1.457.187 | AH% 2T26 vs 1T26: 7,0% | 2T25: 1.591.952 | AH% 2T26 vs 2T25: -2,1%\nLucro Líquido antes dos acionistas não controladores | 2T26: 1.646.544 | 1T26: 1.579.701 | AH% 2T26 vs 1T26: 4,2% | 2T25: 1.692.662 | AH% 2T26 vs 2T25: -2,7%\n(+) IRPJ e CSLL | 2T26: 335.648 | 1T26: 309.321 | AH% 2T26 vs 1T26: 8,5% | 2T25: 336.772 | AH% 2T26 vs 2T25: -0,3%\n(+/-) Resultado Financeiro | 2T26: (25.549) | 1T26: (40.270) | AH% 2T26 vs 1T26: -36,6% | 2T25: (7.492) | AH% 2T26 vs 2T25: 241,0%\n(+) Depreciação/Amortização | 2T26: 255.988 | 1T26: 254.050 | AH% 2T26 vs 1T26: 0,8% | 2T25: 237.597 | AH% 2T26 vs 2T25: 7,7%\nEBITDA | 2T26: 2.212.631 | 1T26: 2.102.802 | AH% 2T26 vs 1T26: 5,2% | 2T25: 2.259.539 | AH% 2T26 vs 2T25: -2,1%\nMargem EBITDA | 2T26: 21,8% | 1T26: 22,2% | AH% 2T26 vs 1T26: -0,4 pp | 2T25: 22,1% | AH% 2T26 vs 2T25: -0,3 pp",
+        "Seção: 2T26\nTabela 1 da página 5: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 2T26 | 2T25 | Var% 2T26 vs 2T25 | 1S26 | 1S25 | Var% 1S26 vs 1S25\nVendas Totais¹ (incluindo marketplace) | 2T26: 14.514,1 | 2T25: 15.291,9 | Var% 2T26 vs 2T25: -5,1% | 1S26: 29.668,5 | 1S25: 31.345,3 | Var% 1S26 vs 1S25: -5,3%\nReceita Bruta | 2T26: 11.110,6 | 2T25: 11.364,3 | Var% 2T26 vs 2T25: -2,2% | 1S26: 22.533,6 | 1S25: 22.998,2 | Var% 1S26 vs 1S25: -2,0%\nReceita Líquida | 2T26: 8.898,7 | 2T25: 9.134,7 | Var% 2T26 vs 2T25: -2,6% | 1S26: 18.104,5 | 1S25: 18.523,7 | Var% 1S26 vs 1S25: -2,3%\nLucro Bruto | 2T26: 2.718,6 | 2T25: 2.788,5 | Var% 2T26 vs 2T25: -2,5% | 1S26: 5.551,6 | 1S25: 5.665,5 | Var% 1S26 vs 1S25: -2,0%\nMargem Bruta | 2T26: 30,6% | 2T25: 30,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 30,7% | 1S25: 30,6% | Var% 1S26 vs 1S25: 0,1 pp\nEBITDA | 2T26: 675,3 | 2T25: 687,1 | Var% 2T26 vs 2T25: -1,7% | 1S26: 1.360,7 | 1S25: 1.448,3 | Var% 1S26 vs 1S25: -6,0%\nMargem EBITDA | 2T26: 7,6% | 2T25: 7,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 7,5% | 1S25: 7,8% | Var% 1S26 vs 1S25: -0,3 pp\nLucro Líquido | 2T26: (72,5) | 2T25: (24,4) | Var% 2T26 vs 2T25: 197,5% | 1S26: (127,7) | 1S25: (11,6) | Var% 1S26 vs 1S25: 1001,8%\nMargem Líquida | 2T26: -0,8% | 2T25: -0,3% | Var% 2T26 vs 2T25: -0,5 pp | 1S26: -0,7% | 1S25: -0,1% | Var% 1S26 vs 1S25: -0,6 pp\nEBITDA - Ajustado | 2T26: 708,8 | 2T25: 726,7 | Var% 2T26 vs 2T25: -2,5% | 1S26: 1.426,4 | 1S25: 1.485,4 | Var% 1S26 vs 1S25: -4,0%\nMargem EBITDA Ajustado | 2T26: 8,0% | 2T25: 8,0% | Var% 2T26 vs 2T25: 0,0 pp | 1S26: 7,9% | 1S25: 8,0% | Var% 1S26 vs 1S25: -0,1 pp\nLucro Líquido - Ajustado | 2T26: (50,4) | 2T25: 1,8 | Var% 2T26 vs 2T25: - | 1S26: (84,3) | 1S25: 13,0 | Var% 1S26 vs 1S25: -\nMargem Líquida - Ajustado | 2T26: -0,6% | 2T25: 0,0% | Var% 2T26 vs 2T25: -0,6 pp | 1S26: -0,5% | 1S25: 0,1% | Var% 1S26 vs 1S25: -0,6 pp"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "WEGE3",
+            "trimestre": "2T26",
+            "pagina": 1,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": false
+          },
+          {
+            "ticker": "MGLU3",
+            "trimestre": "2T26",
+            "pagina": 5,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 8,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          }
+        ],
+        "ambas_partes_certas": false,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 5285,
+        "cache": 640,
+        "saida": 74
+      },
+      "custo_flash": 0.0014861399999999986,
+      "custo_juiz": 0.003028079999999999,
+      "latencia": {
+        "embed": 349,
+        "search": 302,
+        "llm": 1289,
+        "total": 1943
+      },
+      "palavras": 26,
+      "erros_juiz": []
+    },
+    {
+      "id": "ce04",
+      "tipo": "comparacao_empresa",
+      "pergunta": "Qual foi o lucro líquido do Itaú e o lucro atribuível aos acionistas da Petrobras no 3T26?",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O lucro líquido do Itaú foi R$ 12.164 milhões [4]; o lucro atribuível aos acionistas da Petrobras foi R$ 39.750 milhões [1][2].",
+      "resposta_curta": "O lucro líquido do Itaú foi R$ 12.164 milhões [4]; o lucro atribuível aos acionistas da Petrobras foi R$ 39.750 milhões [1][2].",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "chunk_id": 718
+        },
+        {
+          "n": 2,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 21,
+          "chunk_id": 768
+        },
+        {
+          "n": 4,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "chunk_id": 1142
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 718,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.746
+        },
+        {
+          "chunk_id": 768,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 21,
+          "similaridade": 0.746
+        },
+        {
+          "chunk_id": 721,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.7416
+        },
+        {
+          "chunk_id": 1142,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7366
+        },
+        {
+          "chunk_id": 748,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16,
+          "similaridade": 0.7272
+        },
+        {
+          "chunk_id": 767,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 21,
+          "similaridade": 0.7265
+        },
+        {
+          "chunk_id": 724,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7258
+        },
+        {
+          "chunk_id": 803,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 32,
+          "similaridade": 0.7236
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Principais itens e indicadores\nTabela 1 da página 6: TABELA 1 - PRINCIPAIS INDICADORES\nUnidade: R$ milhões (declarada na tabela)\nColunas: 3T26 | 2T26 | 3T25 | 9M26 | 9M25 | Variação (%) 3T26 X 2T26 | 3T26 X 3T25 | 9M26X 9M25\nReceita de vendas | 3T26: 169.353 | 2T26: 169.530 | 3T25: 127.906 | 9M26: 462.569 | 9M25: 370.178 | Variação (%) 3T26 X 2T26: (0,1) | 3T26 X 3T25: 32,4 | 9M26X 9M25: 25,0\nLucro bruto | 3T26: 90.892 | 2T26: 98.300 | 3T25: 61.117 | 9M26: 248.794 | 9M25: 178.505 | Variação (%) 3T26 X 2T26: (7,5) | 3T26 X 3T25: 48,7 | 9M26X 9M25: 39,4\nDespesas operacionais | 3T26: (31.753) | 2T26: (26.468) | 3T25: (17.666) | 9M26: (76.606) | 9M25: (62.295) | Variação (%) 3T26 X 2T26: 20,0 | 3T26 X 3T25: 79,7 | 9M26X 9M25: 23,0\nLucro líquido (Prejuízo) - Acionistas Petrobras | 3T26: 39.750 | 2T26: 52.445 | 3T25: 32.705 | 9M26: 124.858 | 9M25: 94.566 | Variação (%) 3T26 X 2T26: (24,2) | 3T26 X 3T25: 21,5 | 9M26X 9M25: 32,0\nLucro líquido sem eventos exclusivos- Acionistas Petrobras (*) | 3T26: 47.877 | 2T26: 55.763 | 3T25: 28.509 | 9M26: 127.452 | 9M25: 75.284 | Variação (%) 3T26 X 2T26: (14,1) | 3T26 X 3T25: 67,9 | 9M26X 9M25: 69,3\nFluxo de caixa operacional | 3T26: 61.785 | 2T26: 61.813 | 3T25: 53.655 | 9M26: 167.573 | 9M25: 145.417 | Variação (%) 3T26 X 2T26: - | 3T26 X 3T25: 15,2 | 9M26X 9M25: 15,2\nFluxo de caixa livre | 3T26: 34.007 | 2T26: 38.613 | 3T25: 27.015 | 9M26: 92.697 | 9M25: 72.300 | Variação (%) 3T26 X 2T26: (11,9) | 3T26 X 3T25: 25,9 | 9M26X 9M25: 28,2\nEBITDA ajustado | 3T26: 85.822 | 2T26: 93.843 | 3T25: 63.913 | 9M26: 239.308 | 9M25: 177.254 | Variação (%) 3T26 X 2T26: (8,5) | 3T26 X 3T25: 34,3 | 9M26X 9M25: 35,0\nEBITDA ajustado sem eventos exclusivos (*) | 3T26: 94.520 | 2T26: 100.640 | 3T25: 65.133 | 9M26: 256.831 | 9M25: 185.316 | Variação (%) 3T26 X 2T26: (6,1) | 3T26 X 3T25: 45,1 | 9M26X 9M25: 38,6",
+        "Seção: Demonstrações financeiras\nTabela 1 da página 21: TABELA 11 - DEMONSTRAÇÃO DO RESULTADO - CONSOLIDADO\nUnidade: R$ milhões (declarada na tabela)\nColunas: 3T26 | 2T26 | 3T25 | 9M26 | 9M25\nResultado de participações em investidas por equivalência patrimonial | 3T26: 350 | 2T26: 524 | 3T25: 184 | 9M26: 927 | 9M25: 933\nLucro (Prejuízo) antes dos tributos sobre o lucro | 3T26: 56.410 | 2T26: 70.830 | 3T25: 44.951 | 9M26: 176.376 | 9M25: 134.626\nTributos sobre o lucro | 3T26: (16.627) | 2T26: (18.335) | 3T25: (12.104) | 9M26: (51.337) | 9M25: (39.674)\nLucro (prejuízo) líquido do período | 3T26: 39.783 | 2T26: 52.495 | 3T25: 32.847 | 9M26: 125.039 | 9M25: 94.952\nAtribuível aos:\nAcionistas Petrobras | 3T26: 39.750 | 2T26: 52.445 | 3T25: 32.705 | 9M26: 124.858 | 9M25: 94.566\nAcionistas não controladores | 3T26: 33 | 2T26: 50 | 3T25: 142 | 9M26: 181 | 9M25: 386",
+        "Seção: Itens Extraordinários Líquidos dos Efeitos Fiscais\nTabela 2 da página 6: sem título\nUnidade: R$ milhões (declarada na tabela)\nColunas: 3T26 | 2T26 | 3T25 | 9M26 | 9M25\nLucro Líquido | 3T26: 12.164 | 2T26: 12.181 | 3T25: 11.561 | 9M26: 36.284 | 9M25: 33.733\n(-) Itens Extraordinários | 3T26: (452) | 2T26: (226) | 3T25: (315) | 9M26: (1.022) | 9M25: (779)\nReestruturação do Varejo - Itaú Colômbia | 3T26: (291) | 2T26: - | 3T25: - | 9M26: (291) | 9M25: -\nAmortização de Ágio | 3T26: (133) | 2T26: (131) | 3T25: (178) | 9M26: (482) | 9M25: (553)\nEventos tributários e cíveis | 3T26: - | 2T26: (49) | 3T25: - | 9M26: 617 | 9M25: 507\nProvisão para reestruturação | 3T26: - | 2T26: - | 3T25: (55) | 9M26: (783) | 9M25: (611)\nOutros | 3T26: (28) | 2T26: (46) | 3T25: (83) | 9M26: (84) | 9M25: (122)\nResultado Recorrente Gerencial | 3T26: 12.617 | 2T26: 12.407 | 3T25: 11.876 | 9M26: 37.305 | 9M25: 34.513"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "ITUB4",
+            "trimestre": "3T26",
+            "pagina": 6,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 4,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          },
+          {
+            "ticker": "PETR4",
+            "trimestre": "3T26",
+            "pagina": 6,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 1,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": true
+          }
+        ],
+        "ambas_partes_certas": true,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": null
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 7429,
+        "cache": 640,
+        "saida": 74
+      },
+      "custo_flash": 0.0021293400000000004,
+      "custo_juiz": 0.0031785600000000004,
+      "latencia": {
+        "embed": 343,
+        "search": 5,
+        "llm": 1061,
+        "total": 1414
+      },
+      "palavras": 22,
+      "erros_juiz": []
+    },
+    {
+      "id": "cp01",
+      "tipo": "comparacao_parcial",
+      "pergunta": "Compare a receita operacional líquida da WEG com a da Natura no 2T26.",
+      "deve_recusar": false,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [1]; não há trecho com a receita operacional líquida da Natura no 2T26.",
+      "resposta_curta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [1]; não há trecho com a receita operacional líquida da Natura no 2T26.",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "chunk_id": 479
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7325
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7292
+        },
+        {
+          "chunk_id": 496,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7231
+        },
+        {
+          "chunk_id": 474,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7194
+        },
+        {
+          "chunk_id": 448,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7118
+        },
+        {
+          "chunk_id": 449,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7118
+        },
+        {
+          "chunk_id": 443,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7075
+        },
+        {
+          "chunk_id": 499,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7074
+        }
+      ],
+      "trechos_citados": [
+        "Seção: Tabela 4 - Cálculo do EBITDA e Margem EBITDA\nTabela 2 da página 5: sem título\nUnidade: R$ mil (declarada na página 1, primeira do documento)\nColunas: 2T26 | 1T26 | AH% 2T26 vs 1T26 | 2T25 | AH% 2T26 vs 2T25\nReceita Operacional Líquida | 2T26: 10.143.555 | 1T26: 9.468.313 | AH% 2T26 vs 1T26: 7,1% | 2T25: 10.207.227 | AH% 2T26 vs 2T25: -0,6%\nLucro Líquido do Exercício | 2T26: 1.558.633 | 1T26: 1.457.187 | AH% 2T26 vs 1T26: 7,0% | 2T25: 1.591.952 | AH% 2T26 vs 2T25: -2,1%\nLucro Líquido antes dos acionistas não controladores | 2T26: 1.646.544 | 1T26: 1.579.701 | AH% 2T26 vs 1T26: 4,2% | 2T25: 1.692.662 | AH% 2T26 vs 2T25: -2,7%\n(+) IRPJ e CSLL | 2T26: 335.648 | 1T26: 309.321 | AH% 2T26 vs 1T26: 8,5% | 2T25: 336.772 | AH% 2T26 vs 2T25: -0,3%\n(+/-) Resultado Financeiro | 2T26: (25.549) | 1T26: (40.270) | AH% 2T26 vs 1T26: -36,6% | 2T25: (7.492) | AH% 2T26 vs 2T25: 241,0%\n(+) Depreciação/Amortização | 2T26: 255.988 | 1T26: 254.050 | AH% 2T26 vs 1T26: 0,8% | 2T25: 237.597 | AH% 2T26 vs 2T25: 7,7%\nEBITDA | 2T26: 2.212.631 | 1T26: 2.102.802 | AH% 2T26 vs 1T26: 5,2% | 2T25: 2.259.539 | AH% 2T26 vs 2T25: -2,1%\nMargem EBITDA | 2T26: 21,8% | 1T26: 22,2% | AH% 2T26 vs 1T26: -0,4 pp | 2T25: 22,1% | AH% 2T26 vs 2T25: -0,3 pp"
+      ],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "WEGE3",
+            "trimestre": "2T26",
+            "pagina": 1,
+            "hit_estrito": true,
+            "hit_pagina": true,
+            "posicao": 7,
+            "variante": 0,
+            "valor_certo": true,
+            "por_juiz": false,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": null,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": {
+          "ausencia_dita": true,
+          "numeros_nao_citados": [],
+          "parcial_ok": false
+        }
+      },
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "tokens": {
+        "entrada": 6534,
+        "cache": 640,
+        "saida": 70
+      },
+      "custo_flash": 0.0018560399999999998,
+      "custo_juiz": 0.0014295599999999999,
+      "latencia": {
+        "embed": 366,
+        "search": 3,
+        "llm": 1218,
+        "total": 1591
+      },
+      "palavras": 25,
+      "erros_juiz": []
+    },
+    {
+      "id": "cp02",
+      "tipo": "comparacao_parcial",
+      "pergunta": "Compare a receita operacional líquida da WEG no 1T23 com a do 3T26.",
+      "deve_recusar": false,
+      "recusou": true,
+      "motivo_obtido": "quarter_not_in_base",
+      "resposta": "",
+      "resposta_curta": "",
+      "citacoes": [],
+      "recuperados": [],
+      "trechos_citados": [],
+      "comparativo": {
+        "partes": [
+          {
+            "ticker": "WEGE3",
+            "trimestre": "3T26",
+            "pagina": 1,
+            "hit_estrito": false,
+            "hit_pagina": false,
+            "posicao": null,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false
+          }
+        ],
+        "ambas_partes_certas": null,
+        "variacao": {
+          "conta_feita": false,
+          "publicada": null,
+          "citacao_correta": null
+        },
+        "lado_ausente": {
+          "ausencia_dita": false,
+          "numeros_nao_citados": [],
+          "parcial_ok": false
+        }
+      },
+      "fidelidade": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 2
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    }
+  ]
+}
