@@ -41,7 +41,7 @@ from ridar.core.db import get_engine
 from ridar.rag.budget import Prices, cost_usd, worst_case_usd
 from ridar.rag.prompt import PROMPT_VERSION
 from ridar.rag.query import Quarter
-from ridar.rag.service import AskOutcome, ask
+from ridar.rag.service import AskOutcome, QueryEmbedder, ask
 
 EVAL_DIR = Path(__file__).resolve().parent
 CONJUNTO = EVAL_DIR / "conjunto.yaml"
@@ -53,7 +53,7 @@ class CacheEmbeddings:
     """Embedding de pergunta com cache em disco. A chave é modelo + pergunta (a dimensão está
     no nome do modelo, como na rota /ask)."""
 
-    def __init__(self, embedder: GeminiClient, arquivo: Path, modelo: str) -> None:
+    def __init__(self, embedder: QueryEmbedder, arquivo: Path, modelo: str) -> None:
         self._embedder = embedder
         self._arquivo = arquivo
         self._modelo = modelo

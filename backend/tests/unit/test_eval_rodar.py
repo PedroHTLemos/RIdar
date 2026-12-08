@@ -24,11 +24,11 @@ class EmbedderFalso:
 def test_cache_de_embedding_evita_nova_chamada(tmp_path: Path) -> None:
     arquivo = tmp_path / ".cache" / "embeddings.json"
     emb = EmbedderFalso()
-    cache = rodar.CacheEmbeddings(emb, arquivo, "gemini@1536")  # type: ignore[arg-type]
+    cache = rodar.CacheEmbeddings(emb, arquivo, "gemini@1536")
     assert cache.embed_query("pergunta") == [0.1, 0.2]
     assert cache.embed_query("pergunta") == [0.1, 0.2]
     assert emb.chamadas == 1
-    novo = rodar.CacheEmbeddings(emb, arquivo, "gemini@1536")  # type: ignore[arg-type]
+    novo = rodar.CacheEmbeddings(emb, arquivo, "gemini@1536")
     novo.embed_query("pergunta")
     assert emb.chamadas == 1
     assert "pergunta" not in arquivo.read_text(encoding="utf-8")  # só o hash fica no disco
