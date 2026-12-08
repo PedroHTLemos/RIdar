@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import Any
 
@@ -164,3 +165,108 @@ def test_registro_de_resposta_entra_no_agregado_e_no_relatorio() -> None:
     texto = markdown(cab, agg, [])
     assert "# Avaliação: teste" in texto and "nenhum erro" in texto
     assert "sk-" not in texto
+
+
+def test_reavaliar_recalcula_numero_sem_flash_e_mantem_o_resto(tmp_path: Path) -> None:
+    import hashlib
+
+    conjunto = tmp_path / "conjunto.yaml"
+    conjunto.write_text(
+        "itens:\n"
+        "- id: nt07\n  resposta_esperada: '(16.728)'\n"
+        "  resposta_esperada_pdf: 'R$ (16.728) milhões'\n"
+        "- id: rt01\n  resposta_esperada: null\n  resposta_esperada_pdf: null\n",
+        encoding="utf-8",
+    )
+    sha = hashlib.sha256(conjunto.read_bytes()).hexdigest()
+    resultado = tmp_path / "2026-12-08-x-teste.json"
+    resultado.write_text(
+        json.dumps(
+            {
+                "cabecalho": {
+                    "tag": "teste",
+                    "data": "2026-12-08",
+                    "commit": "x",
+                    "limiar": 0.68,
+                    "top_k": 8,
+                    "prompt_version": "p",
+                    "juiz_version": "j",
+                    "modelo_flash": "f",
+                    "modelo_juiz": "m",
+                    "modelo_embedding": "e",
+                    "conjunto_sha256": sha,
+                    "itens": 2,
+                },
+                "itens": [
+                    {
+                        "id": "nt07",
+                        "tipo": "numero_tabela",
+                        "pergunta": "qual o total de despesas?",
+                        "deve_recusar": False,
+                        "motivo_esperado": None,
+                        "recusou": False,
+                        "motivo_obtido": None,
+                        "resposta": "R$ 16.728 milhões [1].",
+                        "resposta_curta": "",
+                        "citacoes": [],
+                        "recuperados": [],
+                        "hit_estrito": True,
+                        "hit_pagina": True,
+                        "posicao": 1,
+                        "numero": {
+                            "motivo": "bate",
+                            "valor_certo": True,
+                            "escala_certa": True,
+                            "sinal_certo": False,
+                            "por_juiz": False,
+                        },
+                        "citacao_correta": True,
+                        "fidelidade": {"fiel": True, "sem_suporte": []},
+                        "escala_no_trecho": True,
+                        "tokens": {"entrada": 1, "cache": 0, "saida": 1},
+                        "custo_flash": 0.001,
+                        "custo_juiz": 0.0,
+                        "latencia": {"embed": 1, "search": 1, "llm": 1, "total": 3},
+                        "palavras": 5,
+                        "erros_juiz": [],
+                    },
+                    {
+                        "id": "rt01",
+                        "tipo": "recusa_trimestre",
+                        "pergunta": "x",
+                        "deve_recusar": True,
+                        "motivo_esperado": "quarter_not_in_base",
+                        "recusou": True,
+                        "motivo_obtido": "quarter_not_in_base",
+                        "resposta": "",
+                        "resposta_curta": "",
+                        "citacoes": [],
+                        "recuperados": [],
+                        "hit_estrito": False,
+                        "hit_pagina": False,
+                        "posicao": None,
+                        "numero": None,
+                        "citacao_correta": None,
+                        "fidelidade": None,
+                        "escala_no_trecho": None,
+                        "tokens": {"entrada": 0, "cache": 0, "saida": 0},
+                        "custo_flash": 0.0,
+                        "custo_juiz": 0.0,
+                        "latencia": {"embed": 0, "search": 0, "llm": 0, "total": 1},
+                        "palavras": 0,
+                        "erros_juiz": [],
+                    },
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    cab = rodar.reavaliar(resultado, juiz=None, conjunto=conjunto)
+    assert cab["medidor_version"] == rodar.MEDIDOR_VERSION
+    dados = json.loads(resultado.read_text(encoding="utf-8"))
+    nt07, rt01 = dados["itens"]
+    assert nt07["numero"]["sinal_certo"] is True  # despesa entre parênteses, resposta positiva
+    assert rt01["numero"] is None and rt01["recusou"] is True
+    assert dados["agregado"]["numero"]["sinal_certo"] == 1
+    assert resultado.with_suffix(".md").exists()

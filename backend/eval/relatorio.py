@@ -154,6 +154,8 @@ def markdown(cab: dict[str, Any], agg: dict[str, Any], erros: list[dict[str, Any
         "itens",
     ):
         linhas.append(f"| {chave} | {cab[chave]} |")
+    if "medidor_version" in cab:
+        linhas.append(f"| medidor | {cab['medidor_version']} |")
     hk = agg["hit_estrito"]
     linhas += [
         "",

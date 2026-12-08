@@ -171,7 +171,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
     fidelidade: dict[str, Any] | None = None
     if respondeu:
         ref = item.get("resposta_esperada_pdf") or item["resposta_esperada"]
-        cmp = comparar(ref, resposta)
+        cmp = comparar(ref, resposta, contexto=item["pergunta"])
         numero = {
             "motivo": cmp.motivo,
             "valor_certo": cmp.valor_certo,
@@ -250,6 +250,76 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
     }
 
 
+MEDIDOR_VERSION = "medidor-v2-2026-12"
+
+
+def _numero(
+    item: dict[str, Any], resposta: str, pergunta: str, juiz: Medido | None, erros: list[str]
+) -> dict[str, Any]:
+    """Medição do número: o parser decide quando pode; o juiz só entra quando ele não decide."""
+    ref = item.get("resposta_esperada_pdf") or item["resposta_esperada"]
+    cmp = comparar(ref, resposta, contexto=pergunta)
+    numero: dict[str, Any] = {
+        "motivo": cmp.motivo,
+        "valor_certo": cmp.valor_certo,
+        "escala_certa": cmp.escala_certa,
+        "sinal_certo": cmp.sinal_certo,
+        "por_juiz": False,
+    }
+    if not cmp.decidido and juiz is not None:
+        try:
+            v = julgar_numero(juiz, ref, resposta)
+            numero.update(
+                valor_certo=v.valor_correto,
+                escala_certa=v.escala_correta,
+                sinal_certo=v.sinal_correto,
+                por_juiz=True,
+            )
+        except JuizInvalido as exc:
+            erros.append(f"número: {exc}")
+    return numero
+
+
+def reavaliar(
+    caminho: Path,
+    juiz: Medido | None,
+    conjunto: Path = CONJUNTO,
+) -> dict[str, Any]:
+    """Recalcula o número de cada resposta salva, sem chamar o flash. Mantém o resto do registro
+    (citações, fidelidade, custos e latências) e regrava o .json e o .md no mesmo caminho."""
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    cab = dados["cabecalho"]
+    sha = hashlib.sha256(conjunto.read_bytes()).hexdigest()
+    if sha != cab["conjunto_sha256"]:
+        raise SystemExit("o conjunto mudou desde esta rodada: não dá para reavaliar")
+    por_id = {i["id"]: i for i in yaml.safe_load(conjunto.read_text(encoding="utf-8"))["itens"]}
+    gasto_0 = juiz.custo_total if juiz else 0.0
+    for r in dados["itens"]:
+        if r["deve_recusar"] or r["recusou"]:
+            continue
+        erros: list[str] = []
+        r["numero"] = _numero(por_id[r["id"]], r["resposta"], r["pergunta"], juiz, erros)
+        r["erros_juiz"] = r["erros_juiz"] + erros
+    agg = agregar(dados["itens"])
+    cab.update(
+        medidor_version=MEDIDOR_VERSION,
+        reavaliado_em=dt.date.today().isoformat(),
+        gasto_da_reavaliacao_usd=round((juiz.custo_total if juiz else 0.0) - gasto_0, 6),
+    )
+    caminho.write_text(
+        json.dumps(
+            {"cabecalho": cab, "agregado": agg, "itens": dados["itens"]},
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    caminho.with_suffix(".md").write_text(
+        markdown(cab, agg, lista_de_erros(dados["itens"])), encoding="utf-8"
+    )
+    return dict(cab)
+
+
 def _commit() -> str:
     out = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"],
@@ -263,7 +333,10 @@ def _commit() -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Roda o conjunto de avaliação.")
-    parser.add_argument("--tag", required=True)
+    parser.add_argument("--tag", default=None)
+    parser.add_argument(
+        "--reavaliar", type=Path, default=None, help="results .json a recalcular (sem flash)"
+    )
     parser.add_argument("--itens", default=None, help="ids separados por vírgula")
     parser.add_argument("--sem-juiz", action="store_true")
     parser.add_argument("--limiar", type=float, default=None)
@@ -272,6 +345,34 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     settings = get_settings()
     config: ConfigEval = carregar_config(settings)
+    if args.reavaliar is not None:
+        if settings.deepseek_api_key is None and not args.sem_juiz:
+            print("DEEPSEEK_API_KEY é necessária para o juiz.", file=sys.stderr)
+            return 1
+        orc = Orcamento(config.teto_usd)
+        juiz_r = None
+        if not args.sem_juiz:
+            juiz_r = Medido(
+                cliente=DeepSeekClient(
+                    settings.deepseek_api_key.get_secret_value(),  # type: ignore[union-attr]
+                    settings.deepseek_base_url,
+                    config.modelo,
+                ),
+                orcamento=orc,
+                model=config.modelo,
+                precos=config.precos,
+                margem=margem_usd(config),
+            )
+        try:
+            cab = reavaliar(args.reavaliar, juiz_r)
+        except OrcamentoEsgotado as exc:
+            print(f"parado no teto de orçamento: {exc}", file=sys.stderr)
+            return 2
+        print(f"reavaliado: {args.reavaliar} (medidor {cab['medidor_version']})")
+        print(f"gasto da reavaliação: US$ {cab['gasto_da_reavaliacao_usd']:.4f}")
+        return 0
+    if args.tag is None:
+        parser.error("--tag é obrigatório sem --reavaliar")
     if settings.gemini_api_key is None or settings.deepseek_api_key is None:
         print("GEMINI_API_KEY e DEEPSEEK_API_KEY são necessárias.", file=sys.stderr)
         return 1
