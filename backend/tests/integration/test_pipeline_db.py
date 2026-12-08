@@ -1,9 +1,7 @@
 """Testes do pipeline contra um Postgres real (pgvector). Sem rede: download e Gemini são falsos.
 
-Rodam só com RIDAR_TEST_PG_HOST definido. O banco precisa ter nome terminado em _test,
-porque o schema public é recriado no início de cada teste.
-Variáveis: RIDAR_TEST_PG_HOST, RIDAR_TEST_PG_PORT (5432), RIDAR_TEST_PG_USER (ridar),
-RIDAR_TEST_PG_PASSWORD (opcional), RIDAR_TEST_PG_DB (ridar_test).
+Banco: Postgres descartável via Testcontainers, ou o banco de RIDAR_TEST_PG_HOST (ver conftest.py).
+O banco precisa ter nome terminado em _test.
 """
 
 import hashlib

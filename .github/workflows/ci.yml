@@ -11,26 +11,9 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    services:
-      postgres:
-        image: pgvector/pgvector:0.8.7-pg18-trixie
-        env:
-          POSTGRES_USER: ridar
-          POSTGRES_DB: ridar_test
-          # Só para o CI: o banco de teste é descartável e roda sem senha.
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U ridar -d ridar_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      RIDAR_TEST_PG_HOST: localhost
-      RIDAR_TEST_PG_PORT: "5432"
-      RIDAR_TEST_PG_USER: ridar
-      RIDAR_TEST_PG_DB: ridar_test
+    # Os testes de integração sobem um Postgres descartável com Testcontainers (o runner
+    # ubuntu-latest tem Docker). Sem service container aqui. A variável CI=true, que o
+    # GitHub define sozinho, faz a falta de Docker virar erro em vez de pular testes.
     steps:
       - uses: actions/checkout@v4
 

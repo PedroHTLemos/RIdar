@@ -28,6 +28,7 @@ dev = [
     "ruff==0.17.6",
     "mypy==2.4.1",
     "types-pyyaml==6.0.12.20261122",
+    "testcontainers[postgres]==4.15.0",
 ]
 # Extração de PDF (docling e pdfplumber). Fica fora da imagem Docker da API.
 # Uso: uv run --group ingest python -m ridar.ingest ...

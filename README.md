@@ -143,6 +143,23 @@ Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geraç
 
 Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
 
+### Testes
+
+```bash
+cd backend
+uv run pytest
+```
+
+Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers. Precisa de Docker. Sem Docker, eles são pulados com aviso, e os unitários rodam normalmente.
+
+Para usar o banco do compose em vez do container (mais rápido no dia a dia), defina as variáveis `RIDAR_TEST_PG_*` antes de rodar. O banco precisa terminar em `_test`:
+
+```bash
+export RIDAR_TEST_PG_HOST=localhost RIDAR_TEST_PG_PORT=5433 RIDAR_TEST_PG_DB=ridar_test
+export RIDAR_TEST_PG_USER=ridar RIDAR_TEST_PG_PASSWORD="$POSTGRES_PASSWORD"
+uv run pytest
+```
+
 ### Ingestão
 
 O catálogo fica em `backend/data/sources.yaml`. Cada entrada tem a URL oficial do release, e a ingestão confere se o trimestre da primeira página bate com o catálogo. Os PDFs são baixados para `backend/data/pdfs/`, que não vai para o git.
