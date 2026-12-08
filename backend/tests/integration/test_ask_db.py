@@ -213,7 +213,7 @@ def test_answer_with_citation_is_returned_and_logged(base: Engine) -> None:
     log = _logs(base)[-1]
     assert log.refused is False
     assert log.model == "deepseek-flash"
-    assert log.prompt_version.startswith("v4")
+    assert log.prompt_version.startswith("v5")
     assert log.input_tokens == 900
 
 
@@ -381,3 +381,39 @@ def test_early_refusal_has_no_hits(base: Engine) -> None:
 def test_default_still_writes_ask_log(base: Engine) -> None:
     _run(base, "Qual foi a receita operacional líquida da WEG no 3T26?", llm=FakeLLM(ANSWER))
     assert len(_logs(base)) == 1
+
+
+def test_api_returns_the_unit_of_the_cited_table(engine: Engine) -> None:
+    from ridar.api.main import create_app
+
+    with Session(engine) as session, session.begin():
+        doc = _document(session, 3, "a")
+        session.add(
+            _chunk(
+                doc,
+                0,
+                "Seção: Resultado\n"
+                "Tabela 2 da página 1: Receita\n"
+                "Unidade: R$ milhões (declarada na tabela)\n"
+                "Colunas: Rótulo | 3T26\n"
+                "Receita Líquida | 3T26: 10.860.809",
+                unit(0),
+            )
+        )
+    app = create_app()
+    app.dependency_overrides[get_engine] = lambda: engine
+    app.dependency_overrides[get_embedder] = lambda: FakeEmbedder(unit(0))
+    app.dependency_overrides[get_llm] = lambda: FakeLLM(
+        '{"answer": "A receita líquida foi R$ 10.860.809 milhões [1].", "refused": false, '
+        '"reason": null, "cited": [1]}'
+    )
+
+    response = TestClient(app).post(
+        "/ask", json={"question": "Qual a receita?", "ticker": "WEGE3", "quarter": "3Q26"}
+    )
+
+    assert response.status_code == 200
+    (citation,) = response.json()["citations"]
+    assert citation["unit"] == "R$ milhões"
+    assert "Unidade:" not in citation["excerpt"]
+    assert "10.860.809" in citation["excerpt"]
