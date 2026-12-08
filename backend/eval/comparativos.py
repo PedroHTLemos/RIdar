@@ -15,7 +15,7 @@ from typing import Any
 
 from eval.juiz import ClienteJSON, JuizInvalido, julgar_numero
 from eval.metricas import hit_at_k
-from eval.numeros import comparar, numeros_nao_citados
+from eval.numeros import comparar, contem_valor, numeros_nao_citados
 
 # A resposta diz que o lado pedido não está na base.
 _AUSENCIA = re.compile(
@@ -83,6 +83,7 @@ def _medir_parte(
     pergunta: str,
     recuperados: Sequence[dict[str, Any]],
     citacoes: Sequence[dict[str, Any]],
+    trechos: Sequence[str],
     juiz: ClienteJSON | None,
     erros: list[str],
 ) -> dict[str, Any]:
@@ -112,6 +113,14 @@ def _medir_parte(
         for c in citacoes
         for v in variantes
     )
+    # Citação com o valor: um trecho citado do ticker e trimestre da parte traz o valor, ainda que
+    # não seja o chunk de origem.
+    com_valor = any(
+        c["ticker"] == parte["ticker"]
+        and c["trimestre"] == parte["trimestre"]
+        and any(contem_valor(texto, v["resposta_esperada"]) for v in variantes)
+        for c, texto in zip(citacoes, trechos, strict=True)
+    )
     posicoes = [h.posicao for h in hits if h.posicao is not None]
     return {
         "ticker": parte["ticker"],
@@ -124,6 +133,7 @@ def _medir_parte(
         "valor_certo": numero["valor_certo"],
         "por_juiz": numero["por_juiz"],
         "citacao_correta": casa_citacao,
+        "citacao_com_valor": com_valor,
     }
 
 
@@ -138,7 +148,7 @@ def medir_comparativo(
 ) -> dict[str, Any]:
     """Todas as medidas de um item comparativo: por parte e no item."""
     partes_medidas = [
-        _medir_parte(p, resposta, item["pergunta"], recuperados, citacoes, juiz, erros)
+        _medir_parte(p, resposta, item["pergunta"], recuperados, citacoes, trechos, juiz, erros)
         for p in item["partes"]
     ]
     variacao = item.get("variacao_release")

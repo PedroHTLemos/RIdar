@@ -127,6 +127,8 @@ class AskOutcome:
     cacheable: bool = False
     # Comparação: um item por lado. None em pergunta simples.
     lados: list[LadoResultado] | None = None
+    # Estimativa de tokens de entrada usada na reserva do orçamento (0 se não chamou o modelo).
+    tokens_estimados: int = 0
 
 
 @dataclass(frozen=True)
@@ -333,11 +335,12 @@ def ask(
     ]
     ausentes = [r.rotulo for r in lados_out or [] if not r.presente]
     messages = build_messages(question, excerpts, ausentes=ausentes)
+    estimativa = tokens_estimados(messages)
     prices = guard.prices if guard is not None else None
     margin = (
         worst_case_usd(
             guard.prices,
-            min(guard.max_input_tokens, tokens_estimados(messages)),
+            min(guard.max_input_tokens, estimativa),
             MAX_OUTPUT_TOKENS,
             MAX_LLM_ATTEMPTS,
         )
@@ -397,6 +400,7 @@ def ask(
                 cacheable=True,
             )
             outcome.lados = lados_out
+            outcome.tokens_estimados = estimativa
         except Exception as exc:
             # A chamada já foi feita e pode ter sido cobrada: o gasto entra no registro mesmo assim.
             _finish(

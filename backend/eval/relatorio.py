@@ -28,6 +28,9 @@ def agregar(registros: Sequence[Registro]) -> dict[str, Any]:
     numeros = [r["numero"] for r in respondidos if r["numero"] is not None]
     fidelidades = [r["fidelidade"] for r in respondidos if r["fidelidade"] is not None]
     citacoes = [r["citacao_correta"] for r in respondidos if r["citacao_correta"] is not None]
+    com_valor = [
+        r["citacao_com_valor"] for r in respondidos if r.get("citacao_com_valor") is not None
+    ]
     latencias = [float(r["latencia"]["total"]) for r in registros]
     palavras = [r["palavras"] for r in respondidos]
     custo_flash = sum(r["custo_flash"] for r in registros)
@@ -73,6 +76,7 @@ def agregar(registros: Sequence[Registro]) -> dict[str, Any]:
             "sem_decisao": sum(x["valor_certo"] is None for x in numeros),
         },
         "citacao": {"corretas": sum(bool(c) for c in citacoes), "total": len(citacoes)},
+        "citacao_com_valor": {"corretas": sum(bool(c) for c in com_valor), "total": len(com_valor)},
         "fidelidade": {
             "fiel": sum(bool(f["fiel"]) for f in fidelidades),
             "total": len(fidelidades),
@@ -180,7 +184,10 @@ def markdown(cab: dict[str, Any], agg: dict[str, Any], erros: list[dict[str, Any
         f" por juiz: {agg['numero']['por_juiz']})",
         f"- escala certa: {agg['numero']['escala_certa']}/{agg['numero']['avaliados']}",
         f"- sinal certo: {agg['numero']['sinal_certo']}/{agg['numero']['avaliados']}",
-        f"- citação correta: {_taxa(agg['citacao']['corretas'], agg['citacao']['total'])}",
+        f"- citação correta (estrita, mesma página): "
+        f"{_taxa(agg['citacao']['corretas'], agg['citacao']['total'])}",
+        f"- citação com o valor (ticker, trimestre e valor no trecho): "
+        f"{_taxa(agg['citacao_com_valor']['corretas'], agg['citacao_com_valor']['total'])}",
         f"- fiel aos trechos: {_taxa(agg['fidelidade']['fiel'], agg['fidelidade']['total'])}",
         "",
         "## Custo e latência",
@@ -259,6 +266,7 @@ def agregar_comparativos(registros: Sequence[Registro]) -> dict[str, Any]:
             "hit_pagina": sum(p["hit_pagina"] for p in partes_todas),
             "valor_avaliado": sum(p["valor_certo"] is not None for p in partes_resp),
             "valor_certo": sum(p["valor_certo"] is True for p in partes_resp),
+            "citacao_com_valor": sum(p.get("citacao_com_valor") is True for p in partes_resp),
             "citacao_correta": sum(p["citacao_correta"] for p in partes_resp),
             "total_respondidas": len(partes_resp),
         },
@@ -344,7 +352,10 @@ def markdown_comparativos(
         f"- hit@k estrito por parte: {_taxa(pt['hit_estrito'], pt['total'])}",
         f"- hit@k por página por parte: {_taxa(pt['hit_pagina'], pt['total'])}",
         f"- valor certo por parte: {_taxa(pt['valor_certo'], pt['valor_avaliado'])}",
-        f"- citação correta por parte: {_taxa(pt['citacao_correta'], pt['total_respondidas'])}",
+        f"- citação correta por parte (estrita): "
+        f"{_taxa(pt['citacao_correta'], pt['total_respondidas'])}",
+        f"- citação com o valor por parte: "
+        f"{_taxa(pt['citacao_com_valor'], pt['total_respondidas'])}",
         f"- ambas as partes certas: {_taxa(agg['ambas_partes_certas'], agg['ambas_total'])}",
         f"- conta feita: {va['conta_feita']} de {agg['itens'] - agg['recusou']} respondidos",
         f"- citação da variação (chunk do release): {va['citacao_correta']}"

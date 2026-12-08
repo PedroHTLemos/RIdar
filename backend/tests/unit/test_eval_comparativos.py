@@ -194,7 +194,7 @@ def test_medir_comparativo_uma_parte_com_valor_errado_quebra_ambas() -> None:
 
 def test_medir_comparativo_citacao_de_outra_pagina_nao_conta() -> None:
     citacoes = [{"n": 1, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 9}]
-    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, TRECHOS_CT)
+    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, TRECHOS_CT[:1])
     assert medido["partes"][0]["citacao_correta"] is False
 
 
@@ -476,3 +476,23 @@ def test_conta_feita_ignora_marcador_de_citacao() -> None:
 
 def test_conta_feita_continua_acusando_numero_que_nao_esta_nos_trechos() -> None:
     assert conta_feita("A receita foi de R$ 8.898,7 milhões.", None, ["EBITDA: 675,3"]) is True
+
+
+# --- citação com o valor (por parte, sem exigir o chunk de origem) --------------------------------
+
+
+def test_citacao_com_valor_aceita_outro_chunk_do_mesmo_ticker_trimestre() -> None:
+    # A citação aponta para outro chunk (outra página) do 2T26 que traz o valor esperado.
+    citacoes = [{"n": 1, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 5, "chunk_id": 479}]
+    trechos = ["Receita Operacional Líquida | 2T26: 10.143,6 milhões"]
+    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, trechos)
+    parte_2t = medido["partes"][0]
+    assert parte_2t["citacao_correta"] is False  # estrita: página e chunk de origem diferentes
+    assert parte_2t["citacao_com_valor"] is True  # com o valor: mesmo ticker e trimestre
+
+
+def test_citacao_com_valor_falha_se_o_trecho_nao_traz_o_valor() -> None:
+    citacoes = [{"n": 1, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 5, "chunk_id": 479}]
+    trechos = ["Outra tabela sem a receita."]
+    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, trechos)
+    assert medido["partes"][0]["citacao_com_valor"] is False

@@ -97,3 +97,17 @@ def test_varios_candidatos_sem_acerto_vai_para_o_juiz() -> None:
 def test_candidatos_que_batem_e_discordam_vao_para_o_juiz() -> None:
     cmp = comparar("50 milhões", "50 milhões e prejuízo de 50 milhões")
     assert cmp.decidido is False and cmp.motivo == "candidatos_conflitantes"
+
+
+def test_contem_valor_aceita_o_mesmo_numero_com_outra_unidade() -> None:
+    from eval.numeros import contem_valor
+
+    assert contem_valor("| 3T26: 8.898,7 |", "R$ 8.898,7 milhões") is True
+    assert contem_valor("Receita: R$ 8.898,7 milhões", "8.898,7") is True
+
+
+def test_contem_valor_recusa_outro_numero() -> None:
+    from eval.numeros import contem_valor
+
+    assert contem_valor("| 3T26: 8.943,6 |", "R$ 8.898,7 milhões") is False
+    assert contem_valor("texto sem número", "R$ 8.898,7 milhões") is False

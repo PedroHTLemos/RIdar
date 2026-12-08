@@ -100,6 +100,7 @@ def test_rodar_nao_grava_em_ask_logs(tmp_path: Path, monkeypatch: pytest.MonkeyP
         juiz=None,
         embedding_model="m@1536",
         top_k=8,
+        top_k_lado=8,
         limiar=0.68,
     )
     registro = rodar.executar_item(item, ctx)
@@ -354,6 +355,7 @@ def test_juiz_recebe_o_trecho_completo_com_cabecalho(
         juiz=juiz,
         embedding_model="m@1536",
         top_k=8,
+        top_k_lado=8,
         limiar=0.68,
     )
     registro = rodar.executar_item(item, ctx)

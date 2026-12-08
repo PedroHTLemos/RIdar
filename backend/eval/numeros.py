@@ -170,3 +170,13 @@ def numeros_nao_citados(resposta: str, trechos: str) -> list[str]:
         if not re.fullmatch(r"20\d\d", c.texto)
         and not any(_bate(f, c) or _mesmo_numero_escrito(f, c) for f in fontes)
     ]
+
+
+def contem_valor(texto: str, referencia: str) -> bool:
+    """O texto traz o valor da referência (o primeiro número dela), com o mesmo arredondamento de
+    comparar, ou com o mesmo número escrito, com ou sem a unidade."""
+    refs = extrair(referencia)
+    if not refs:
+        return False
+    ref = refs[0]
+    return any(_bate(ref, c) or _mesmo_numero_escrito(ref, c) for c in extrair(texto))
