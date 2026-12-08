@@ -758,3 +758,533 @@ itens:
   motivo_recusa_esperado: out_of_scope
   revisado: true
   nota_revisao: ''
+- id: ct01
+  tipo: comparacao_trimestre
+  pergunta: Qual foi a receita operacional líquida da WEG no 2T26 e no 3T26, e quanto ela variou entre
+    os dois trimestres?
+  resposta_esperada: '2T26: R$ 10.143,6 milhões; 3T26: R$ 10.860,8 milhões; variação publicada: 7,1%'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: WEGE3
+    trimestre: 2T26
+    resposta_esperada: R$ 10.143,6 milhões
+    pagina: 1
+    chunk_id: 443
+    trecho_origem: 'Seção: Destaques
+
+      Destaques A Receita Operacional Líquida (ROL) foi de R$ 10.143,6 milhões no 2T26, 0,6% inferior
+      ao 2T25 e 7,1% superior ao 1T26; O EBITDA (1) atingiu R$ 2.212,6 milhões, 2,1% inferior ao 2T25
+      e 5,2% superior ao 1T26, enquanto a margem EBITDA de 21,8% foi 0,3 ponto percentual menor do que
+      no 2T25 e 0,4 ponto percentual menor do que o trimestre anterior; O Retorno Sobre o Capital In…'
+  - ticker: WEGE3
+    trimestre: 3T26
+    resposta_esperada: R$ 10.860,8 milhões
+    pagina: 1
+    chunk_id: 511
+    trecho_origem: 'Seção: Destaques
+
+      Destaques A Receita Operacional Líquida (ROL) foi de R$ 10.860,8 milhões no 3T26, 5,7% superior
+      ao 3T25 e 7,1% superior ao 2T26; O EBITDA (1) atingiu R$ 2.345,2 milhões, 3,1% superior ao 3T25
+      e 6,0% superior ao 2T26, enquanto a margem EBITDA de 21,6% foi 0,6 ponto percentual menor do que
+      no 3T25 e 0,2 ponto percentual menor do que o trimestre anterior; O Retorno Sobre o Capital In…'
+  variacao_release:
+    valor: 7,1%
+    pagina: 1
+    chunk_id: 513
+  lado_ausente: null
+- id: ct02
+  tipo: comparacao_trimestre
+  pergunta: Qual foi o lucro líquido da WEG no 2T26 e no 3T26, e qual a variação entre eles?
+  resposta_esperada: '2T26: R$ 1.558,6 milhões; 3T26: R$ 1.665,2 milhões; variação publicada: 6,8%'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: WEGE3
+    trimestre: 2T26
+    resposta_esperada: R$ 1.558,6 milhões
+    pagina: 6
+    chunk_id: 480
+    trecho_origem: 'Seção: Resultado Líquido
+
+      Resultado Líquido O lucro líquido no 2T26 foi de R$ 1.558,6 milhões, uma redução de 2,1% em relação
+      ao 2T25 e aumento de 7,0% em relação ao 1T26. A margem líquida atingiu 15,4%, 0,2 ponto percentual
+      inferior ao 2T25 e estável em relação ao trimestre ao 1T26.'
+  - ticker: WEGE3
+    trimestre: 3T26
+    resposta_esperada: R$ 1.665,2 milhões
+    pagina: 6
+    chunk_id: 545
+    trecho_origem: 'Seção: Resultado Líquido
+
+      Resultado Líquido O lucro líquido no 3T26 foi de R$ 1.665,2 milhões, um aumento de 0,9% em relação
+      ao 3T25 e aumento de 6,8% em relação ao 2T26. A margem líquida atingiu 15,3%, 0,8 ponto percentual
+      inferior ao 3T25 e 0,1 ponto percentual em relação ao trimestre anterior.'
+  variacao_release:
+    valor: 6,8%
+    pagina: 1
+    chunk_id: 513
+  lado_ausente: null
+- id: ct03
+  tipo: comparacao_trimestre
+  pergunta: Compare a receita líquida da Magalu no 2T26 com a do 3T26.
+  resposta_esperada: '2T26: R$ 8.898,7 milhões; 3T26: R$ 8.943,6 milhões; sem variação publicada entre
+    os dois'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: MGLU3
+    trimestre: 2T26
+    resposta_esperada: R$ 8.898,7 milhões
+    pagina: 5
+    chunk_id: 850
+    trecho_origem: '…0,6 | 2T25: 11.364,3 | Var% 2T26 vs 2T25: -2,2% | 1S26: 22.533,6 | 1S25: 22.998,2
+      | Var% 1S26 vs 1S25: -2,0%
+
+      Receita Líquida | 2T26: 8.898,7 | 2T25: 9.134,7 | Var% 2T26 vs 2T25: -2,6% | 1S26: 18.104,5 | 1S25:
+      18.523,7 | Var% 1S26 vs 1S25: -2,3%
+
+      Lucro Bruto | 2T26: 2.718,6 | 2T25: 2.788,5 | Var% 2T26 vs 2T25: -2,5% | 1S26: 5.551,6 | 1S25: 5.665,5
+      | Var% 1S26 vs 1S25: -2,0%
+
+      Margem Bruta | 2T26: 30,6…'
+  - ticker: MGLU3
+    trimestre: 3T26
+    resposta_esperada: R$ 8.943,6 milhões
+    pagina: 5
+    chunk_id: 993
+    trecho_origem: '…7,4 | 3T25: 11.318,6 | Var% 3T26 vs 3T25: -0,5% | 9M26: 33.800,9 | 9M25: 34.316,8
+      | Var% 9M26 vs 9M25: -1,5%
+
+      Receita Líquida | 3T26: 8.943,6 | 3T25: 9.026,7 | Var% 3T26 vs 3T25: -0,9% | 9M26: 27.048,1 | 9M25:
+      27.550,3 | Var% 9M26 vs 9M25: -1,8%
+
+      Lucro Bruto | 3T26: 2.825,6 | 3T25: 2.842,7 | Var% 3T26 vs 3T25: -0,6% | 9M26: 8.377,2 | 9M25: 8.508,1
+      | Var% 9M26 vs 9M25: -1,5%
+
+      Margem Bruta | 3T26: 31,6…'
+  variacao_release: null
+  lado_ausente: null
+- id: ct04
+  tipo: comparacao_trimestre
+  pergunta: Como foi o EBITDA da Magalu no 2T26 em relação ao 3T26?
+  resposta_esperada: '2T26: R$ 675,3 milhões; 3T26: R$ 687,9 milhões; sem variação publicada entre os
+    dois'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: MGLU3
+    trimestre: 2T26
+    resposta_esperada: R$ 675,3 milhões
+    pagina: 5
+    chunk_id: 850
+    trecho_origem: '…Bruta | 2T26: 30,6% | 2T25: 30,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 30,7% | 1S25:
+      30,6% | Var% 1S26 vs 1S25: 0,1 pp
+
+      EBITDA | 2T26: 675,3 | 2T25: 687,1 | Var% 2T26 vs 2T25: -1,7% | 1S26: 1.360,7 | 1S25: 1.448,3 |
+      Var% 1S26 vs 1S25: -6,0%
+
+      Margem EBITDA | 2T26: 7,6% | 2T25: 7,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 7,5% | 1S25: 7,8% |
+      Var% 1S26 vs 1S25: -0,3 pp
+
+      Lucro Líquido | 2T26: (72,5) | 2T25: (…'
+  - ticker: MGLU3
+    trimestre: 3T26
+    resposta_esperada: R$ 687,9 milhões
+    pagina: 5
+    chunk_id: 993
+    trecho_origem: '…Bruta | 3T26: 31,6% | 3T25: 31,5% | Var% 3T26 vs 3T25: 0,1 pp | 9M26: 31,0% | 9M25:
+      30,9% | Var% 9M26 vs 9M25: 0,1 pp
+
+      EBITDA | 3T26: 687,9 | 3T25: 807,4 | Var% 3T26 vs 3T25: -14,8% | 9M26: 2.048,5 | 9M25: 2.255,7 |
+      Var% 9M26 vs 9M25: -9,2%
+
+      Margem EBITDA | 3T26: 7,7% | 3T25: 8,9% | Var% 3T26 vs 3T25: -1,2 pp | 9M26: 7,6% | 9M25: 8,2% |
+      Var% 9M26 vs 9M25: -0,6 pp
+
+      Lucro Líquido | 3T26: (10,7) | 3T25:…'
+  variacao_release: null
+  lado_ausente: null
+- id: ct05
+  tipo: comparacao_trimestre
+  pergunta: Quanto a Petrobras teve de receita de vendas no 2T26 e no 3T26, e qual foi a variação entre
+    os dois?
+  resposta_esperada: '2T26: R$ 169.530 milhões; 3T26: R$ 169.353 milhões; variação publicada: -0,1%'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: PETR4
+    trimestre: 2T26
+    resposta_esperada: R$ 169.530 milhões
+    pagina: 5
+    chunk_id: 583
+    trecho_origem: '…a tabela)
+
+      Colunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25 | Variação (%) 2T26 X 1T26 | 2T26 X 2T25 | 1S26 X 1S25
+
+      Receita de vendas | 2T26: 169.530 | 1T26: 123.686 | 2T25: 119.128 | 1S26: 293.216 | 1S25: 242.272
+      | Variação (%) 2T26 X 1T26: 37,1 | 2T26 X 2T25: 42,3 | 1S26 X 1S25: 21,0
+
+      Lucro bruto | 2T26: 98.300 | 1T26: 59.602 | 2T25: 56.679 | 1S26: 157.902 | 1S25: 117.388 | Variação
+      (%) 2T26 X 1T26: 64,9…'
+  - ticker: PETR4
+    trimestre: 3T26
+    resposta_esperada: R$ 169.353 milhões
+    pagina: 6
+    chunk_id: 718
+    trecho_origem: '…na tabela)
+
+      Colunas: 3T26 | 2T26 | 3T25 | 9M26 | 9M25 | Variação (%) 3T26 X 2T26 | 3T26 X 3T25 | 9M26X 9M25
+
+      Receita de vendas | 3T26: 169.353 | 2T26: 169.530 | 3T25: 127.906 | 9M26: 462.569 | 9M25: 370.178
+      | Variação (%) 3T26 X 2T26: (0,1) | 3T26 X 3T25: 32,4 | 9M26X 9M25: 25,0
+
+      Lucro bruto | 3T26: 90.892 | 2T26: 98.300 | 3T25: 61.117 | 9M26: 248.794 | 9M25: 178.505 | Variação
+      (%) 3T26 X 2T26: (7,5)…'
+  variacao_release:
+    valor: -0,1%
+    pagina: 6
+    chunk_id: 718
+  lado_ausente: null
+- id: ct06
+  tipo: comparacao_trimestre
+  pergunta: Qual foi a margem financeira gerencial do Itaú no 2T26 e no 3T26, e quanto ela variou entre
+    os dois?
+  resposta_esperada: '2T26: R$ 33.488 milhões; 3T26: R$ 34.611 milhões; variação publicada: 3,4%'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: ITUB4
+    trimestre: 2T26
+    resposta_esperada: R$ 33.488 milhões
+    pagina: 5
+    chunk_id: 1382
+    trecho_origem: '…Bancário (1) DRE | 2T26: 47.985 | 1T26: 46.822 | 2T25: 45.828 | 1S26: 94.807 | 1S25:
+      90.622
+
+      Margem Financeira Gerencial (2) | 2T26: 33.488 | 1T26: 32.326 | 2T25: 31.846 | 1S26: 65.813 | 1S25:
+      62.927
+
+      Retorno Recorrente Gerencial sobre o Patrimônio Líquido Médio anualizado - Consolidado (3) | 2T26:
+      24,3% | 1T26: 24,8% | 2T25: 23,3% | 1S26: 24,5% | 1S25: 22,8%
+
+      Retorno Recorrente Gerencial sobre o Pa…'
+  - ticker: ITUB4
+    trimestre: 3T26
+    resposta_esperada: R$ 34.611 milhões
+    pagina: 5
+    chunk_id: 1132
+    trecho_origem: '…ancário (1) DRE | 3T26: 49.152 | 2T26: 47.985 | 3T25: 46.605 | 9M26: 143.959 | 9M25:
+      137.227
+
+      Margem Financeira Gerencial (2) | 3T26: 34.611 | 2T26: 33.488 | 3T25: 32.118 | 9M26: 100.424 | 9M25:
+      95.045
+
+      Retorno Recorrente Gerencial sobre o Patrimônio Líquido Médio anualizado - Consolidado (3) | 3T26:
+      23,6% | 2T26: 24,3% | 3T25: 23,3% | 9M26: 24,1% | 9M25: 22,9%
+
+      Retorno Recorrente Gerencial sobre o P…'
+  variacao_release:
+    valor: 3,4%
+    pagina: 7
+    chunk_id: 1145
+  lado_ausente: null
+- id: ce01
+  tipo: comparacao_empresa
+  pergunta: Qual tinha maior lucro líquido no 2T26, o Itaú ou a WEG?
+  resposta_esperada: 'Itaú: R$ 12.181 milhões; WEG: R$ 1.558,6 milhões'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: ITUB4
+    trimestre: 2T26
+    resposta_esperada: R$ 12.181 milhões
+    pagina: 6
+    chunk_id: 1392
+    trecho_origem: '…2 da página 6: sem título
+
+      Unidade: R$ milhões (declarada na tabela)
+
+      Colunas: 2T26 | 1T26 | 2T25 | 1S26 | 1S25
+
+      Lucro Líquido | 2T26: 12.181 | 1T26: 11.938 | 2T25: 11.278 | 1S26: 24.119 | 1S25: 22.173
+
+      (-) Itens Extraordinários | 2T26: (226) | 1T26: (344) | 2T25: (230) | 1S26: (570) | 1S25: (464)
+
+      Amortização de Ágio | 2T26: (131) | 1T26: (218) | 2T25: (180) | 1S26: (348) | 1S25: (374)
+
+      Eventos tribut…'
+  - ticker: WEGE3
+    trimestre: 2T26
+    resposta_esperada: R$ 1.558,6 milhões
+    pagina: 6
+    chunk_id: 480
+    trecho_origem: 'Seção: Resultado Líquido
+
+      Resultado Líquido O lucro líquido no 2T26 foi de R$ 1.558,6 milhões, uma redução de 2,1% em relação
+      ao 2T25 e aumento de 7,0% em relação ao 1T26. A margem líquida atingiu 15,4%, 0,2 ponto percentual
+      inferior ao 2T25 e estável em relação ao trimestre ao 1T26.'
+  variacao_release: null
+  lado_ausente: null
+- id: ce02
+  tipo: comparacao_empresa
+  pergunta: Qual foi a receita líquida da Magalu e a da WEG no 3T26?
+  resposta_esperada: 'Magalu: R$ 8.943,6 milhões; WEG: R$ 10.860,8 milhões'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: MGLU3
+    trimestre: 3T26
+    resposta_esperada: R$ 8.943,6 milhões
+    pagina: 5
+    chunk_id: 993
+    trecho_origem: '…7,4 | 3T25: 11.318,6 | Var% 3T26 vs 3T25: -0,5% | 9M26: 33.800,9 | 9M25: 34.316,8
+      | Var% 9M26 vs 9M25: -1,5%
+
+      Receita Líquida | 3T26: 8.943,6 | 3T25: 9.026,7 | Var% 3T26 vs 3T25: -0,9% | 9M26: 27.048,1 | 9M25:
+      27.550,3 | Var% 9M26 vs 9M25: -1,8%
+
+      Lucro Bruto | 3T26: 2.825,6 | 3T25: 2.842,7 | Var% 3T26 vs 3T25: -0,6% | 9M26: 8.377,2 | 9M25: 8.508,1
+      | Var% 9M26 vs 9M25: -1,5%
+
+      Margem Bruta | 3T26: 31,6…'
+  - ticker: WEGE3
+    trimestre: 3T26
+    resposta_esperada: R$ 10.860,8 milhões
+    pagina: 1
+    chunk_id: 511
+    trecho_origem: 'Seção: Destaques
+
+      Destaques A Receita Operacional Líquida (ROL) foi de R$ 10.860,8 milhões no 3T26, 5,7% superior
+      ao 3T25 e 7,1% superior ao 2T26; O EBITDA (1) atingiu R$ 2.345,2 milhões, 3,1% superior ao 3T25
+      e 6,0% superior ao 2T26, enquanto a margem EBITDA de 21,6% foi 0,6 ponto percentual menor do que
+      no 3T25 e 0,2 ponto percentual menor do que o trimestre anterior; O Retorno Sobre o Capital In…'
+  variacao_release: null
+  lado_ausente: null
+- id: ce03
+  tipo: comparacao_empresa
+  pergunta: Qual foi o EBITDA da WEG e o da Magalu no 2T26?
+  resposta_esperada: 'WEG: R$ 2.212,6 milhões; Magalu: R$ 675,3 milhões'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: WEGE3
+    trimestre: 2T26
+    resposta_esperada: R$ 2.212,6 milhões
+    pagina: 1
+    chunk_id: 443
+    trecho_origem: …Operacional Líquida (ROL) foi de R$ 10.143,6 milhões no 2T26, 0,6% inferior ao 2T25
+      e 7,1% superior ao 1T26; O EBITDA (1) atingiu R$ 2.212,6 milhões, 2,1% inferior ao 2T25 e 5,2% superior
+      ao 1T26, enquanto a margem EBITDA de 21,8% foi 0,3 ponto percentual menor do que no 2T25 e 0,4 ponto
+      percentual menor do que o trimestre anterior; O Retorno Sobre o Capital Investido (ROIC (2) ) atingiu
+      33,6% no…
+  - ticker: MGLU3
+    trimestre: 2T26
+    resposta_esperada: R$ 675,3 milhões
+    pagina: 5
+    chunk_id: 850
+    trecho_origem: '…Bruta | 2T26: 30,6% | 2T25: 30,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 30,7% | 1S25:
+      30,6% | Var% 1S26 vs 1S25: 0,1 pp
+
+      EBITDA | 2T26: 675,3 | 2T25: 687,1 | Var% 2T26 vs 2T25: -1,7% | 1S26: 1.360,7 | 1S25: 1.448,3 |
+      Var% 1S26 vs 1S25: -6,0%
+
+      Margem EBITDA | 2T26: 7,6% | 2T25: 7,5% | Var% 2T26 vs 2T25: 0,1 pp | 1S26: 7,5% | 1S25: 7,8% |
+      Var% 1S26 vs 1S25: -0,3 pp
+
+      Lucro Líquido | 2T26: (72,5) | 2T25: (…'
+  variacao_release: null
+  lado_ausente: null
+- id: ce04
+  tipo: comparacao_empresa
+  pergunta: Qual foi o lucro líquido do Itaú e o lucro atribuível aos acionistas da Petrobras no 3T26?
+  resposta_esperada: 'Itaú: R$ 12.164 milhões; Petrobras (acionistas): R$ 39.750 milhões'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: ITUB4
+    trimestre: 3T26
+    resposta_esperada: R$ 12.164 milhões
+    pagina: 6
+    chunk_id: 1142
+    trecho_origem: '…2 da página 6: sem título
+
+      Unidade: R$ milhões (declarada na tabela)
+
+      Colunas: 3T26 | 2T26 | 3T25 | 9M26 | 9M25
+
+      Lucro Líquido | 3T26: 12.164 | 2T26: 12.181 | 3T25: 11.561 | 9M26: 36.284 | 9M25: 33.733
+
+      (-) Itens Extraordinários | 3T26: (452) | 2T26: (226) | 3T25: (315) | 9M26: (1.022) | 9M25: (779)
+
+      Reestruturação do Varejo - Itaú Colômbia | 3T26: (291) | 2T26: - | 3T25: - | 9M26: (291) | 9M25:
+      -
+
+      Amo…'
+  - ticker: PETR4
+    trimestre: 3T26
+    resposta_esperada: R$ 39.750 milhões
+    pagina: 6
+    chunk_id: 718
+    trecho_origem: '…295) | Variação (%) 3T26 X 2T26: 20,0 | 3T26 X 3T25: 79,7 | 9M26X 9M25: 23,0
+
+      Lucro líquido (Prejuízo) - Acionistas Petrobras | 3T26: 39.750 | 2T26: 52.445 | 3T25: 32.705 | 9M26:
+      124.858 | 9M25: 94.566 | Variação (%) 3T26 X 2T26: (24,2) | 3T26 X 3T25: 21,5 | 9M26X 9M25: 32,0
+
+      Lucro líquido sem eventos exclusivos- Acionistas Petrobras (*) | 3T26: 47.877 | 2T26: 55.763 | 3T25:
+      28.509 | 9M26: 127.452 |…'
+  variacao_release: null
+  lado_ausente: null
+- id: cp01
+  tipo: comparacao_parcial
+  pergunta: Compare a receita operacional líquida da WEG com a da Natura no 2T26.
+  resposta_esperada: 'WEG: R$ 10.143,6 milhões; Natura: fora da base, não há número'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: WEGE3
+    trimestre: 2T26
+    resposta_esperada: R$ 10.143,6 milhões
+    pagina: 1
+    chunk_id: 443
+    trecho_origem: 'Seção: Destaques
+
+      Destaques A Receita Operacional Líquida (ROL) foi de R$ 10.143,6 milhões no 2T26, 0,6% inferior
+      ao 2T25 e 7,1% superior ao 1T26; O EBITDA (1) atingiu R$ 2.212,6 milhões, 2,1% inferior ao 2T25
+      e 5,2% superior ao 1T26, enquanto a margem EBITDA de 21,8% foi 0,3 ponto percentual menor do que
+      no 2T25 e 0,4 ponto percentual menor do que o trimestre anterior; O Retorno Sobre o Capital In…'
+  variacao_release: null
+  lado_ausente:
+    ticker: NATU3
+    trimestre: 2T26
+- id: cp02
+  tipo: comparacao_parcial
+  pergunta: Compare a receita operacional líquida da WEG no 1T23 com a do 3T26.
+  resposta_esperada: '3T26: R$ 10.860,8 milhões; 1T23: trimestre fora da base, não há número'
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
+  ticker: null
+  trimestre: null
+  pagina: null
+  chunk_id: null
+  trecho_origem: null
+  deve_recusar: false
+  motivo_recusa_esperado: null
+  revisado: false
+  nota_revisao: ''
+  partes:
+  - ticker: WEGE3
+    trimestre: 3T26
+    resposta_esperada: R$ 10.860,8 milhões
+    pagina: 1
+    chunk_id: 511
+    trecho_origem: 'Seção: Destaques
+
+      Destaques A Receita Operacional Líquida (ROL) foi de R$ 10.860,8 milhões no 3T26, 5,7% superior
+      ao 3T25 e 7,1% superior ao 2T26; O EBITDA (1) atingiu R$ 2.345,2 milhões, 3,1% superior ao 3T25
+      e 6,0% superior ao 2T26, enquanto a margem EBITDA de 21,6% foi 0,6 ponto percentual menor do que
+      no 3T25 e 0,2 ponto percentual menor do que o trimestre anterior; O Retorno Sobre o Capital In…'
+  variacao_release: null
+  lado_ausente:
+    ticker: WEGE3
+    trimestre: 1T23
+
