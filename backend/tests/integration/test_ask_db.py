@@ -320,3 +320,64 @@ def test_similarity_gate_uses_the_first_excerpt_and_sends_all_hits(base: Engine)
     user = llm.messages[1]["content"]
     assert "[1] WEGE3 · 3T26 · página 1" in user
     assert "[2] WEGE3 · 3T26 · página 2" in user
+
+
+ANSWER = (
+    '{"answer": "A receita foi R$ 10.860.809 mil [1].", '
+    '"refused": false, "reason": null, "cited": [1]}'
+)
+
+
+class FailingLLM:
+    model = "deepseek-flash"
+
+    def complete_json(self, messages: list[dict[str, str]]) -> LLMReply:
+        raise RuntimeError("falha simulada do provedor")
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    ["early_refusal", "threshold_refusal", "answer", "model_error"],
+)
+def test_log_to_db_false_never_writes_ask_logs(base: Engine, scenario: str) -> None:
+    kwargs: dict[str, Any] = {"log_to_db": False}
+    question = "Qual foi a receita operacional líquida da WEG no 3T26?"
+    if scenario == "early_refusal":
+        question = "Qual o EBITDA do Itaú no 3T26?"
+    elif scenario == "threshold_refusal":
+        kwargs["embedder"] = FakeEmbedder(mixed(0.5, 0, 2))
+    elif scenario == "answer":
+        kwargs["llm"] = FakeLLM(ANSWER)
+    else:
+        kwargs["llm"] = FailingLLM()
+
+    if scenario == "model_error":
+        with pytest.raises(RuntimeError):
+            _run(base, question, **kwargs)
+    else:
+        outcome = _run(base, question, **kwargs)
+        assert outcome is not None
+    assert _logs(base) == []
+
+
+def test_threshold_refusal_keeps_hits_with_similarity(base: Engine) -> None:
+    outcome = _run(
+        base,
+        "Qual foi a receita operacional líquida da WEG no 3T26?",
+        embedder=FakeEmbedder(mixed(0.5, 0, 2)),
+        log_to_db=False,
+    )
+    assert outcome.refused and outcome.refusal_reason == "no_relevant_context"
+    assert outcome.hits, "a recusa por limiar precisa devolver os trechos com similaridade"
+    assert all(hit.similarity < 0.68 for hit in outcome.hits)
+
+
+def test_early_refusal_has_no_hits(base: Engine) -> None:
+    outcome = _run(base, "Qual o EBITDA do Itaú no 3T26?", log_to_db=False)
+    assert outcome.refusal_reason == "company_not_in_base"
+    assert outcome.hits == []
+
+
+def test_default_still_writes_ask_log(base: Engine) -> None:
+    _run(base, "Qual foi a receita operacional líquida da WEG no 3T26?", llm=FakeLLM(ANSWER))
+    assert len(_logs(base)) == 1
