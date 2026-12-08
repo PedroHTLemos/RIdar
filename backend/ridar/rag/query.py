@@ -123,12 +123,10 @@ def _inicio_de_frase(question: str, pos: int) -> bool:
     return before.strip() == "" or re.search(r"[.!?¿¡]\s*$", before) is not None
 
 
-def find_company_names(question: str, nomes: Sequence[NomeEmpresa]) -> tuple[str, ...]:
-    """Tickers das empresas citadas pelo nome usual, sem sobreposição (o nome mais longo ganha).
-
-    O nome casa com a grafia da lista, com maiúscula. Em 'nome_no_meio' (palavra comum, como
-    'Vale' ou 'Rumo'), o nome não pode abrir a pergunta. Ações 'excluido' não casam por nome.
-    """
+def _spans_empresas(
+    question: str, nomes: Sequence[NomeEmpresa]
+) -> dict[tuple[int, int], list[str]]:
+    """Trechos da pergunta que casam com um nome de empresa, e os tickers de cada trecho."""
     candidatos: list[tuple[int, int, str]] = []
     for nome in nomes:
         for alias in nome.aliases:
@@ -145,8 +143,31 @@ def find_company_names(question: str, nomes: Sequence[NomeEmpresa]) -> tuple[str
             spans[(start, end)] = [ticker]
         elif sobrepoe == [(start, end)]:
             spans[(start, end)].append(ticker)
+    return spans
+
+
+def find_company_names(question: str, nomes: Sequence[NomeEmpresa]) -> tuple[str, ...]:
+    """Tickers das empresas citadas pelo nome usual, sem sobreposição (o nome mais longo ganha).
+
+    O nome casa com a grafia da lista, com maiúscula. Em 'nome_no_meio' (palavra comum, como
+    'Vale' ou 'Rumo'), o nome não pode abrir a pergunta. Ações 'excluido' não casam por nome.
+    """
+    spans = _spans_empresas(question, nomes)
     ordenados = sorted(spans.items())
     return tuple(dict.fromkeys(t for _, tickers in ordenados for t in tickers))
+
+
+def spans_de_filtros(question: str, nomes: Sequence[NomeEmpresa]) -> list[tuple[int, int]]:
+    """Trechos da pergunta que já viram filtro: trimestre, código de ação e nome de empresa.
+
+    A busca full-text tira esses trechos antes de montar a consulta: o trimestre e a empresa
+    já restringem os candidatos, e repeti-los só adiciona ruído ao ranking.
+    """
+    spans = [m.span() for m in _TOKEN_QUARTER_RE.finditer(question)]
+    spans += [m.span() for m in _ORDINAL_QUARTER_RE.finditer(question)]
+    spans += [m.span() for m in _TICKER_CODE_RE.finditer(question)]
+    spans += list(_spans_empresas(question, nomes))
+    return sorted(spans)
 
 
 def is_out_of_scope(question: str) -> bool:
