@@ -1,0 +1,191 @@
+{
+  "cabecalho": {
+    "tag": "diag-nd16-repeticao",
+    "data": "2026-12-08",
+    "commit": "2586d51",
+    "limiar": 0.68,
+    "top_k": 8,
+    "prompt_version": "v5-2026-12",
+    "juiz_version": "juiz-v2-2026-12",
+    "modelo_flash": "deepseek-flash",
+    "modelo_juiz": "deepseek-v4-pro",
+    "modelo_embedding": "gemini-embedding-001@1536",
+    "conjunto_sha256": "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e",
+    "itens": 1,
+    "gasto_da_rodada_usd": 0.000411,
+    "gasto_acumulado_usd": 0.376507
+  },
+  "agregado": {
+    "itens": 1,
+    "hit_estrito": {
+      "acertos": 1,
+      "total": 1,
+      "por_pagina": 1,
+      "posicao_media": 1.0
+    },
+    "recusa": {
+      "recusou_correto": 0,
+      "recusou_indevido": 0,
+      "respondeu_indevido": 0,
+      "respondeu_correto": 1,
+      "motivo_certo": 0,
+      "esperadas": 0
+    },
+    "numero": {
+      "avaliados": 1,
+      "valor_certo": 1,
+      "escala_certa": 1,
+      "sinal_certo": 1,
+      "por_juiz": 0,
+      "sem_decisao": 0
+    },
+    "citacao": {
+      "corretas": 1,
+      "total": 1
+    },
+    "fidelidade": {
+      "fiel": 1,
+      "total": 1
+    },
+    "custo": {
+      "flash_total_usd": 0.00016212,
+      "flash_por_item_usd": 0.00016212,
+      "juiz_total_usd": 0.000248424,
+      "juiz_por_item_usd": 0.000248424
+    },
+    "latencia_ms": {
+      "p50": 2113.0,
+      "p95": 2113.0
+    },
+    "palavras": {
+      "media": 25.0,
+      "maximo": 25
+    },
+    "por_tipo": {
+      "numero_direto": {
+        "itens": 1,
+        "recusou_certo": 0,
+        "hit_estrito": 1,
+        "numero_certo": 1
+      }
+    },
+    "escala_false": [],
+    "erros_por_motivo": {}
+  },
+  "itens": [
+    {
+      "id": "nd16",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o total de investimentos no segmento de Gás e Energias de Baixo Carbono da Petrobras no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "Os investimentos no segmento de Gás e Energias de Baixo Carbono totalizaram US$ 0,10 bilhão no 3T26 [1]; a tabela traz US$ 105 milhões [2].",
+      "resposta_curta": "Os investimentos no segmento de Gás e Energias de Baixo Carbono totalizaram US$ 0,10 bilhão no 3T26 [1]; a tabela traz US$ 105 milhões [2].",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 10
+        },
+        {
+          "n": 2,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 9
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 731,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.8191
+        },
+        {
+          "chunk_id": 728,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 9,
+          "similaridade": 0.7602
+        },
+        {
+          "chunk_id": 758,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7515
+        },
+        {
+          "chunk_id": 760,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7494
+        },
+        {
+          "chunk_id": 730,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.7446
+        },
+        {
+          "chunk_id": 757,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7309
+        },
+        {
+          "chunk_id": 759,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7119
+        },
+        {
+          "chunk_id": 729,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 9,
+          "similaridade": 0.7083
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5262,
+        "cache": 5120,
+        "saida": 74
+      },
+      "custo_flash": 0.00016212,
+      "custo_juiz": 0.000248424,
+      "latencia": {
+        "embed": 0,
+        "search": 195,
+        "llm": 1763,
+        "total": 2113
+      },
+      "palavras": 25,
+      "erros_juiz": []
+    }
+  ]
+}
