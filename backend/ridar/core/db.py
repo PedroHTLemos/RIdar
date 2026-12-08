@@ -13,8 +13,19 @@ log = structlog.get_logger(__name__)
 
 @lru_cache
 def get_engine() -> Engine:
-    """Engine síncrona única do processo, criada na primeira chamada."""
-    return create_engine(get_settings().database_url, pool_pre_ping=True)
+    """Engine síncrona única do processo, criada na primeira chamada.
+
+    Serverless (Vercel): há várias cópias da função, cada uma com poucas conexões. O pooler
+    do Neon é PgBouncer em modo transação, que não aceita prepared statements do lado do
+    servidor: por isso prepare_threshold=None.
+    """
+    return create_engine(
+        get_settings().database_url,
+        pool_size=1,
+        max_overflow=2,
+        pool_pre_ping=True,
+        connect_args={"prepare_threshold": None},
+    )
 
 
 def get_engine_if_configured() -> Engine | None:

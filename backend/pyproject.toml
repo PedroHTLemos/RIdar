@@ -36,6 +36,10 @@ ingest = [
     "pdfplumber==0.11.11",
 ]
 
+[tool.vercel]
+# Vercel: o app é ridar/api/main.py (variável app).
+entrypoint = "ridar.api.main:app"
+
 [tool.uv]
 # Projeto de aplicação, não pacote instalável.
 package = false
