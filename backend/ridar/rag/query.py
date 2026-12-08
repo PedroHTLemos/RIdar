@@ -20,6 +20,10 @@ _ORDINAL_QUARTER_RE = re.compile(
     r"\b(primeiro|segundo|terceiro|quarto)\s+trimestre\s+(?:de|do)\s+(\d{4})\b", re.IGNORECASE
 )
 _ORDINALS = {"primeiro": 1, "segundo": 2, "terceiro": 3, "quarto": 4}
+# Código de ação no formato da B3 (quatro letras e um ou dois dígitos), escrito em maiúsculas.
+_TICKER_CODE_RE = re.compile(r"\b([A-Z]{4}\d{1,2})\b")
+# Siglas com o mesmo formato que não são empresas.
+_NAO_SAO_EMPRESA = frozenset({"IPCA15", "IFRS16", "IFRS17"})
 # Perguntas de opinião ou recomendação: recusadas antes de qualquer chamada.
 _OPINION_RE = re.compile(
     r"\b(devo|deveria|comprar|vender|recomend\w*|aconselh\w*|investir|indicaria|sugere|"
@@ -48,6 +52,8 @@ class QueryFilters:
     ticker: str | None
     quarter: Quarter | None
     out_of_scope: bool
+    # Pergunta cita um código de ação que não está em companies (ex.: NATU3 para Natura).
+    empresa_desconhecida: bool = False
 
 
 def _fold(text: str) -> str:
@@ -95,6 +101,15 @@ def find_ticker(question: str, companies: list[CompanyRef]) -> str | None:
     return best[1] if best else None
 
 
+def find_unknown_ticker(question: str, known: set[str]) -> str | None:
+    """Código de ação citado que não está no cadastro de empresas (ex.: NATU3)."""
+    for match in _TICKER_CODE_RE.finditer(question):
+        code = match[1]
+        if code not in known and code not in _NAO_SAO_EMPRESA:
+            return code
+    return None
+
+
 def is_out_of_scope(question: str) -> bool:
     return _OPINION_RE.search(_fold(question)) is not None
 
@@ -109,10 +124,16 @@ def resolve_filters(
     """Os campos do request têm prioridade; sem eles, o filtro sai da própria pergunta."""
     resolved_ticker = ticker.upper() if ticker else find_ticker(question, companies)
     resolved_quarter = parse_quarter(quarter) if quarter else find_quarter(question)
+    desconhecida = (
+        resolved_ticker is None
+        and not ticker
+        and (find_unknown_ticker(question, {c.ticker for c in companies}) is not None)
+    )
     return QueryFilters(
         ticker=resolved_ticker,
         quarter=resolved_quarter,
         out_of_scope=is_out_of_scope(question),
+        empresa_desconhecida=desconhecida,
     )
 
 
@@ -125,6 +146,8 @@ class KnowledgeBase:
     def check(self, filters: QueryFilters) -> RefusalReason | None:
         if filters.out_of_scope:
             return "out_of_scope"
+        if filters.ticker is None and filters.empresa_desconhecida:
+            return "company_not_in_base"
         if filters.ticker is not None:
             if filters.ticker not in self.quarters:
                 return "company_not_in_base"

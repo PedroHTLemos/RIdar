@@ -130,3 +130,41 @@ def test_check_accepts_known_company_and_quarter_or_missing_quarter() -> None:
 
     assert BASE.check(known) is None
     assert BASE.check(no_quarter) is None
+
+
+def test_ticker_code_outside_the_companies_list_is_refused_before_search() -> None:
+    filtros = resolve_filters(
+        "Qual o lucro líquido da NATU3 no 3T26?", ticker=None, quarter=None, companies=COMPANIES
+    )
+    assert filtros.empresa_desconhecida is True
+    assert BASE.check(filtros) == "company_not_in_base"
+
+
+def test_known_ticker_code_is_not_refused_as_unknown() -> None:
+    filtros = resolve_filters(
+        "Qual a receita da WEGE3 no 3T26?", ticker=None, quarter=None, companies=COMPANIES
+    )
+    assert filtros.ticker == "WEGE3"
+    assert filtros.empresa_desconhecida is False
+    assert BASE.check(filtros) is None
+
+
+def test_index_and_accounting_codes_are_not_companies() -> None:
+    filtros = resolve_filters(
+        "Qual o IPCA15 usado pela WEG no 3T26?", ticker=None, quarter=None, companies=COMPANIES
+    )
+    assert filtros.empresa_desconhecida is False
+
+
+def test_opinion_is_checked_before_unknown_company() -> None:
+    filtros = resolve_filters(
+        "Vale a pena comprar NATU3?", ticker=None, quarter=None, companies=COMPANIES
+    )
+    assert BASE.check(filtros) == "out_of_scope"
+
+
+def test_lowercase_or_word_without_code_shape_is_not_a_ticker() -> None:
+    filtros = resolve_filters(
+        "a WEG segue no rumo certo?", ticker=None, quarter=None, companies=COMPANIES
+    )
+    assert filtros.empresa_desconhecida is False
