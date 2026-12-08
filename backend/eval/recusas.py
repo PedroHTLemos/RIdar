@@ -6,6 +6,7 @@ ou o termo existir de fato, a verificação aponta e o item não deve ser usado.
 
 from dataclasses import dataclass
 
+from ridar.rag.empresas import nomes_b3
 from ridar.rag.query import (
     CompanyRef,
     KnowledgeBase,
@@ -157,7 +158,7 @@ def verificar(
     for r in recusas:
         if r.tipo == "recusa_trimestre":
             filtros = resolve_filters(
-                r.pergunta, ticker=r.ticker, quarter=None, companies=companies
+                r.pergunta, ticker=r.ticker, quarter=None, companies=companies, nomes=nomes_b3()
             )
             if kb.check(filtros) != r.motivo:
                 problemas.append(f"{r.id}: o /ask não recusaria por {r.motivo}")
