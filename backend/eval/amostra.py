@@ -105,6 +105,15 @@ def numero_no_trecho(resposta: str, texto: str) -> bool:
     )
 
 
+_ESCALA = re.compile(r"\b(mil|milh(?:ão|ões)|bilh(?:ão|ões))\b", re.IGNORECASE)
+
+
+def escala_no_trecho(resposta: str, unidade: str | None) -> bool:
+    """True se o /ask vê a escala do número: a linha 'Unidade:' do chunk, a escala escrita na
+    própria resposta, ou um percentual (que não tem escala)."""
+    return "%" in resposta or unidade is not None or _ESCALA.search(resposta) is not None
+
+
 def janela(texto: str, resposta: str, limite: int = JANELA_CARACTERES) -> str:
     """Até `limite` caracteres do trecho, centrados no primeiro número da resposta."""
     if len(texto) <= limite:

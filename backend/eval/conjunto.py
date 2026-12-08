@@ -5,7 +5,7 @@ from typing import Any
 
 import yaml
 
-from eval.amostra import Sorteado, janela
+from eval.amostra import Sorteado, escala_no_trecho, janela
 from eval.recusas import Recusa
 
 CAMPOS = (
@@ -13,6 +13,8 @@ CAMPOS = (
     "tipo",
     "pergunta",
     "resposta_esperada",
+    "resposta_esperada_pdf",
+    "escala_no_trecho",
     "ticker",
     "trimestre",
     "pagina",
@@ -42,6 +44,8 @@ def item_de_sorteado(sorteado: Sorteado, numero: int) -> dict[str, Any]:
         "tipo": sorteado.tipo,
         "pergunta": sorteado.gerado.pergunta,
         "resposta_esperada": sorteado.gerado.resposta_esperada,
+        "resposta_esperada_pdf": None,
+        "escala_no_trecho": escala_no_trecho(sorteado.gerado.resposta_esperada, trecho.unidade),
         "ticker": trecho.ticker,
         "trimestre": trecho.rotulo,
         "pagina": trecho.pagina,
@@ -60,6 +64,8 @@ def item_de_recusa(recusa: Recusa) -> dict[str, Any]:
         "tipo": recusa.tipo,
         "pergunta": recusa.pergunta,
         "resposta_esperada": None,
+        "resposta_esperada_pdf": None,
+        "escala_no_trecho": None,
         "ticker": recusa.ticker,
         "trimestre": recusa.trimestre,
         "pagina": None,
@@ -89,8 +95,15 @@ def validar(itens: list[dict[str, Any]]) -> list[str]:
         if item.get("deve_recusar"):
             if item.get("resposta_esperada") is not None or not item.get("motivo_recusa_esperado"):
                 erros.append(f"{ident}: recusa com resposta ou sem motivo")
+            if item.get("escala_no_trecho") is not None or item.get("resposta_esperada_pdf"):
+                erros.append(f"{ident}: recusa com escala ou resposta do PDF")
         elif not item.get("resposta_esperada") or item.get("chunk_id") is None:
             erros.append(f"{ident}: pergunta sem resposta esperada ou sem trecho de origem")
+        elif not isinstance(item.get("escala_no_trecho"), bool):
+            erros.append(f"{ident}: escala_no_trecho deve ser true ou false")
+        pdf = item.get("resposta_esperada_pdf")
+        if pdf is not None and not (isinstance(pdf, str) and pdf.strip()):
+            erros.append(f"{ident}: resposta_esperada_pdf vazia")
     return erros
 
 

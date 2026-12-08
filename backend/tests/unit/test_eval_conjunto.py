@@ -6,7 +6,7 @@ import yaml
 from sqlalchemy.engine import make_url
 
 from eval import gerar_conjunto
-from eval.amostra import Gerado, Sorteado, Trecho
+from eval.amostra import Gerado, Sorteado, Trecho, escala_no_trecho
 from eval.conjunto import CAMPOS, escrever, item_de_recusa, item_de_sorteado, validar
 from eval.gerar_conjunto import garantir_banco_local, main, numerar
 from eval.orcamento import Orcamento
@@ -230,3 +230,27 @@ def test_main_para_no_teto_sem_gravar_saida(
 
     assert main(["--saida", str(saida)]) == 2
     assert not saida.exists()
+
+
+def test_escala_no_trecho_olha_unidade_do_chunk_ou_a_propria_resposta() -> None:
+    assert escala_no_trecho("(16.728)", "R$ milhões") is True
+    assert escala_no_trecho("8.943,6", None) is False
+    assert escala_no_trecho("R$ 10,4 bilhões", None) is True
+    assert escala_no_trecho("5,4%", None) is True
+
+
+def test_validar_exige_escala_booleana_e_pdf_nao_vazio() -> None:
+    item = item_de_sorteado(_sorteado(), 1)
+    item["escala_no_trecho"] = None
+    assert any("escala_no_trecho" in e for e in validar([item]))
+    item = item_de_sorteado(_sorteado(), 1)
+    item["resposta_esperada_pdf"] = "  "
+    assert any("resposta_esperada_pdf" in e for e in validar([item]))
+
+
+def test_recusa_nao_tem_escala_nem_pdf() -> None:
+    recusa = item_de_recusa(RECUSAS[0])
+    assert recusa["escala_no_trecho"] is None and recusa["resposta_esperada_pdf"] is None
+    assert validar([recusa]) == []
+    recusa["escala_no_trecho"] = True
+    assert any("recusa com escala" in e for e in validar([recusa]))

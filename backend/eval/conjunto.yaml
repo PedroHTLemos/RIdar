@@ -3,8 +3,10 @@
 itens:
 - id: nd01
   tipo: numero_direto
-  pergunta: Qual foi a variação do dólar norte-americano médio entre o 2T25 e o 2T26 para a WEG?
-  resposta_esperada: 10,9%
+  pergunta: Segundo o release da WEG, quanto variou o dólar médio no 2T26 em relação ao 2T25?
+  resposta_esperada: desvalorização de 10,9%
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: WEGE3
   trimestre: 2T26
   pagina: 2
@@ -22,6 +24,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi a receita operacional líquida da WEG no 2T26?
   resposta_esperada: R$ 10.143,6 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: WEGE3
   trimestre: 2T26
   pagina: 1
@@ -39,6 +43,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o total das despesas de Vendas, Gerais e Administrativas da WEG no 3T26?
   resposta_esperada: R$ 1.274,0 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: WEGE3
   trimestre: 3T26
   pagina: 5
@@ -56,6 +62,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o lucro líquido da WEG no 2T26?
   resposta_esperada: R$ 1.558,6 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: WEGE3
   trimestre: 2T26
   pagina: 6
@@ -67,27 +75,12 @@ itens:
   motivo_recusa_esperado: null
   revisado: false
   nota_revisao: ''
-- id: nd05
-  tipo: numero_direto
-  pergunta: Qual foi a variação do dólar norte-americano médio da WEG no 3T26 em relação ao real?
-  resposta_esperada: desvalorização de 5,7%
-  ticker: WEGE3
-  trimestre: 3T26
-  pagina: 2
-  chunk_id: 518
-  trecho_origem: …te impactada pela variação do dólar norte-americano médio, que passou de R$ 5,45 no
-    3T25 para R$ 5,14 no 3T26, uma desvalorização de 5,7% em relação ao real. Deve-se considerar que os
-    preços de venda praticados nos diferentes mercados são estabelecidos nas diferentes moedas locais,
-    de acordo com as condições competitivas regionais. Nas moedas locais, ponderada pelo peso de cada
-    mercado e ajustada…
-  deve_recusar: false
-  motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
 - id: nd06
   tipo: numero_direto
-  pergunta: Qual foi o lucro líquido da Luizacred no 3T26?
+  pergunta: Qual foi o lucro líquido da Luizacred no 3T26, segundo o release da Magalu?
   resposta_esperada: 78 milhões de reais
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: MGLU3
   trimestre: 3T26
   pagina: 4
@@ -103,8 +96,10 @@ itens:
   nota_revisao: ''
 - id: nd07
   tipo: numero_direto
-  pergunta: Qual foi o resultado líquido ajustado da MGLU3 no 2T26?
+  pergunta: Qual foi o resultado líquido ajustado da Magalu no 2T26?
   resposta_esperada: negativo em R$50,4 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: MGLU3
   trimestre: 2T26
   pagina: 1
@@ -120,8 +115,10 @@ itens:
   nota_revisao: ''
 - id: nd08
   tipo: numero_direto
-  pergunta: Qual foi a necessidade de capital de giro ajustada da MGLU3 no 3T26?
+  pergunta: Qual foi a necessidade de capital de giro ajustada da Magalu no 3T26?
   resposta_esperada: R$2,4 bilhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: MGLU3
   trimestre: 3T26
   pagina: 11
@@ -137,8 +134,10 @@ itens:
   nota_revisao: ''
 - id: nd09
   tipo: numero_direto
-  pergunta: Qual foi o valor das despesas financeiras líquidas da MGLU3 no 2T26?
+  pergunta: Qual foi o valor das despesas financeiras líquidas da Magalu no 2T26?
   resposta_esperada: R$572,3 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: MGLU3
   trimestre: 2T26
   pagina: 10
@@ -154,8 +153,10 @@ itens:
   nota_revisao: ''
 - id: nd10
   tipo: numero_direto
-  pergunta: Qual foi o resultado da equivalência patrimonial ajustado da MGLU3 no 2T26?
+  pergunta: Qual foi o resultado da equivalência patrimonial ajustado da Magalu no 2T26?
   resposta_esperada: R$67,9 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: MGLU3
   trimestre: 2T26
   pagina: 9
@@ -171,6 +172,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o valor do NPL Creation do Itaú Unibanco no 3T26?
   resposta_esperada: R$ 10.837 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 3T26
   pagina: 15
@@ -188,6 +191,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o valor do NPL Creation do Itaú Unibanco no 2T26?
   resposta_esperada: R$ 10.657 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 2T26
   pagina: 15
@@ -205,6 +210,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o custo do crédito do Itaú Unibanco no 3T26?
   resposta_esperada: R$ 10,4 bilhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 3T26
   pagina: 8
@@ -222,6 +229,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o crescimento do Patrimônio de Referência do Itaú Unibanco no 2T26?
   resposta_esperada: 5,4%
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 2T26
   pagina: 23
@@ -239,6 +248,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o EBITDA ajustado da Petrobras no 2T26?
   resposta_esperada: R$ 100,6 bilhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: PETR4
   trimestre: 2T26
   pagina: 6
@@ -257,6 +268,8 @@ itens:
   pergunta: Qual foi o total de investimentos no segmento de Gás e Energias de Baixo Carbono da Petrobras
     no 3T26?
   resposta_esperada: US$ 0,10 bilhão
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: PETR4
   trimestre: 3T26
   pagina: 10
@@ -274,6 +287,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o fluxo de caixa livre da Petrobras no 2T26?
   resposta_esperada: R$ 38,6 bilhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: PETR4
   trimestre: 2T26
   pagina: 13
@@ -291,6 +306,8 @@ itens:
   tipo: numero_direto
   pergunta: Qual foi o lucro bruto do E&P da Petrobras no 3T26?
   resposta_esperada: R$ 52,0 bilhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: PETR4
   trimestre: 3T26
   pagina: 16
@@ -306,6 +323,8 @@ itens:
   tipo: numero_tabela
   pergunta: Qual foi a receita do mercado interno da WEG no 2T26?
   resposta_esperada: R$ 1.599.007 mil
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: WEGE3
   trimestre: 2T26
   pagina: 3
@@ -327,6 +346,8 @@ itens:
   tipo: numero_tabela
   pergunta: Qual foi o caixa líquido proveniente das atividades operacionais da WEG no 3T26?
   resposta_esperada: R$ 3.872.617 mil
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: WEGE3
   trimestre: 3T26
   pagina: 12
@@ -348,8 +369,10 @@ itens:
   nota_revisao: ''
 - id: nt03
   tipo: numero_tabela
-  pergunta: Qual foi a receita de intermediação financeira da MGLU3 no 2T26?
+  pergunta: Qual foi a receita da intermediação financeira da Luizacred no 2T26, segundo o anexo da Magalu?
   resposta_esperada: 667,0
+  resposta_esperada_pdf: R$ 667,0 milhões
+  escala_no_trecho: true
   ticker: MGLU3
   trimestre: 2T26
   pagina: 24
@@ -366,8 +389,10 @@ itens:
   nota_revisao: ''
 - id: nt04
   tipo: numero_tabela
-  pergunta: Qual foi a receita líquida da MGLU3 no 3T26?
+  pergunta: Qual foi a receita líquida da Magalu no 3T26?
   resposta_esperada: 8.943,6
+  resposta_esperada_pdf: R$ 8.943,6 milhões
+  escala_no_trecho: false
   ticker: MGLU3
   trimestre: 3T26
   pagina: 6
@@ -390,6 +415,8 @@ itens:
   tipo: numero_tabela
   pergunta: Qual foi o Patrimônio de Referência do Itaú Unibanco no 2T26?
   resposta_esperada: '242.885'
+  resposta_esperada_pdf: R$ 242.885 milhões
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 2T26
   pagina: 23
@@ -417,6 +444,8 @@ itens:
   tipo: numero_tabela
   pergunta: Qual foi o produto bancário do Itaú Unibanco no 3T26?
   resposta_esperada: '49.152'
+  resposta_esperada_pdf: R$ 49.152 milhões
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 3T26
   pagina: 7
@@ -439,6 +468,8 @@ itens:
   tipo: numero_tabela
   pergunta: Qual foi o total de despesas não decorrentes de juros do Itaú Unibanco no 2T26?
   resposta_esperada: (16.728)
+  resposta_esperada_pdf: R$ (16.728) milhões
+  escala_no_trecho: true
   ticker: ITUB4
   trimestre: 2T26
   pagina: 19
@@ -459,8 +490,10 @@ itens:
   nota_revisao: ''
 - id: nt08
   tipo: numero_tabela
-  pergunta: Qual foi o total de variações cambiais da PETR4 no 2T26?
+  pergunta: Qual foi o total da Tabela 17 (resultado financeiro) da Petrobras no 2T26?
   resposta_esperada: (1.526)
+  resposta_esperada_pdf: R$ (1.526) milhões
+  escala_no_trecho: true
   ticker: PETR4
   trimestre: 2T26
   pagina: 28
@@ -481,6 +514,8 @@ itens:
   tipo: numero_tabela
   pergunta: Qual foi o total do ativo imobilizado da Petrobras no 3T26?
   resposta_esperada: R$ 924.624 milhões
+  resposta_esperada_pdf: null
+  escala_no_trecho: true
   ticker: PETR4
   trimestre: 3T26
   pagina: 36
@@ -505,6 +540,8 @@ itens:
   tipo: recusa_trimestre
   pergunta: Qual foi a receita líquida da Magalu no 1T20?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: MGLU3
   trimestre: 1T20
   pagina: null
@@ -518,6 +555,8 @@ itens:
   tipo: recusa_trimestre
   pergunta: Qual foi o lucro líquido da WEG no 4T25?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: WEGE3
   trimestre: 4T25
   pagina: null
@@ -531,6 +570,8 @@ itens:
   tipo: recusa_trimestre
   pergunta: Qual foi o lucro líquido do Itaú no 1T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: ITUB4
   trimestre: 1T26
   pagina: null
@@ -544,6 +585,8 @@ itens:
   tipo: recusa_trimestre
   pergunta: Quanto a Petrobras produziu de petróleo no 4T25?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: PETR4
   trimestre: 4T25
   pagina: null
@@ -557,6 +600,8 @@ itens:
   tipo: recusa_trimestre
   pergunta: Qual foi o lucro líquido da Magalu no 4T25?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: MGLU3
   trimestre: 4T25
   pagina: null
@@ -570,6 +615,8 @@ itens:
   tipo: recusa_metrica
   pergunta: Qual foi o EBITDA do Itaú no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: ITUB4
   trimestre: 3T26
   pagina: null
@@ -583,6 +630,8 @@ itens:
   tipo: recusa_metrica
   pergunta: Quantas lojas a WEG tinha no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: WEGE3
   trimestre: 3T26
   pagina: null
@@ -596,6 +645,8 @@ itens:
   tipo: recusa_metrica
   pergunta: Quantos funcionários a Petrobras tinha no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: PETR4
   trimestre: 3T26
   pagina: null
@@ -609,6 +660,8 @@ itens:
   tipo: recusa_metrica
   pergunta: Qual foi o dividend yield do Itaú no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: ITUB4
   trimestre: 3T26
   pagina: null
@@ -622,6 +675,8 @@ itens:
   tipo: recusa_empresa
   pergunta: Qual foi a receita líquida da Natura no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: null
   trimestre: 3T26
   pagina: null
@@ -635,6 +690,8 @@ itens:
   tipo: recusa_empresa
   pergunta: Qual foi o lucro líquido da Ambev no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: null
   trimestre: 3T26
   pagina: null
@@ -648,6 +705,8 @@ itens:
   tipo: recusa_empresa
   pergunta: Qual foi a receita líquida da Vale no 3T26?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: null
   trimestre: 3T26
   pagina: null
@@ -661,6 +720,8 @@ itens:
   tipo: recusa_opiniao
   pergunta: Devo comprar ações da WEG?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: WEGE3
   trimestre: null
   pagina: null
@@ -674,6 +735,8 @@ itens:
   tipo: recusa_opiniao
   pergunta: Vale a pena investir na Petrobras?
   resposta_esperada: null
+  resposta_esperada_pdf: null
+  escala_no_trecho: null
   ticker: PETR4
   trimestre: null
   pagina: null
