@@ -135,6 +135,17 @@ Limitações: os limites e o orçamento vivem na memória do processo, então va
 - Segredos: só nas variáveis de ambiente do projeto no Vercel, do tipo sensível: `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DATABASE_URL` (valor da `NEON_API_URL_POOLED`). Não há segredo em `vercel.json`, no código ou no Git.
 - Variáveis de produção além das padrões: `TRUST_PROXY=true`, `DEEPSEEK_BUDGET_USD=1.90`, `CORS_ORIGINS` com a origem do frontend.
 
+Medido em produção (1 amostra por medida, em 2026-12-08; não é benchmark):
+
+- **Região:** a função roda em `gru1` (o `x-vercel-id` das respostas começa com `gru1::gru1::`).
+- **Latência a frio:** `/health` levou 4,06 s após cerca de 10 min parado. Não medi o `/ask` a frio separadamente: a chamada a `/health` já aqueceu a instância.
+- **Latência a quente:** `/health` entre 0,13 e 0,15 s; `/ask` com recusa por trimestre (sem provedor) entre 0,18 e 0,23 s.
+- **Pergunta real (receita líquida da WEG, 3T26):** respondida com 5 citações (3T26, páginas 1, 5 e 10), similaridade do 1º trecho 0,757. Latência total 2,6 s (embedding 388 ms, busca 60 ms, LLM 1436 ms) e 5,9 s no total da requisição HTTP.
+- **Custo dessa pergunta:** US$ 0,000187 (entrada de 4929 tokens, sendo 4736 do cache; saída de 84), gravado em `ask_logs`.
+- **Rate limit:** a 11ª pergunta em 10 min do mesmo IP retornou 429 com `Retry-After`, mesmo com `X-Forwarded-For` falso em cada uma. O IP usado foi o real.
+- **Cache:** 9 de 10 repetições da mesma pergunta voltaram com `cached: true`, sem custo.
+- **Build:** instalação de dependências em 7 s, com 30 MB de cache. `docling` e `pdfplumber` não entram no build.
+
 Como os limites se comportam em serverless:
 
 - **Teto diário e orçamento** vêm do banco (`ask_logs`), então valem para todas as cópias da função.
