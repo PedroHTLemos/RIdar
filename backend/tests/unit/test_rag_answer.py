@@ -17,7 +17,7 @@ def test_prompt_numbers_excerpts_and_names_the_version() -> None:
     assert "[2] WEGE3 · 3T26 · página 3 · texto" in user
     assert "Pergunta: Qual a receita?" in user
     assert "json" in messages[0]["content"].lower()
-    assert PROMPT_VERSION.startswith("v5")
+    assert PROMPT_VERSION.startswith("v6")
     assert "moeda e escala" in messages[0]["content"]
 
 

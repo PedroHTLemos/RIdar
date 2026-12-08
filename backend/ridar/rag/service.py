@@ -26,6 +26,7 @@ from ridar.rag.prompt import PROMPT_VERSION, Excerpt, build_messages
 from ridar.rag.query import (
     CompanyRef,
     KnowledgeBase,
+    Lado,
     Quarter,
     QueryFilters,
     RefusalReason,
@@ -70,6 +71,19 @@ class Citation:
     unit: str | None = None
 
 
+@dataclass(frozen=True)
+class LadoResultado:
+    """Um lado da comparação: presente quando tem trecho acima do limiar e entrou no contexto."""
+
+    ticker: str
+    trimestre: str | None
+    presente: bool
+
+    @property
+    def rotulo(self) -> str:
+        return f"{self.ticker} · {self.trimestre}" if self.trimestre else self.ticker
+
+
 @dataclass
 class Usage:
     input_tokens: int = 0
@@ -111,6 +125,8 @@ class AskOutcome:
     hits: list[Hit] = field(default_factory=list)
     # True quando o modelo respondeu (ou recusou) de fato. Recusas antecipadas não entram no cache.
     cacheable: bool = False
+    # Comparação: um item por lado. None em pergunta simples.
+    lados: list[LadoResultado] | None = None
 
 
 @dataclass(frozen=True)
@@ -174,10 +190,13 @@ def ask(
     embedding_model: str,
     top_k: int,
     min_similarity: float,
+    top_k_lado: int | None = None,
     guard: DemoGuard | None = None,
     clock: Callable[[], float] = time.perf_counter,
     log_to_db: bool = True,
 ) -> AskOutcome:
+    """Pergunta simples: uma busca com top_k. Comparação (dois ou mais lados): uma busca por lado,
+    com top_k_lado trechos cada uma. Um embedding da pergunta serve a todos os lados."""
     started = clock()
     latency = Latency()
     usage = Usage()
@@ -192,9 +211,16 @@ def ask(
         companies=companies,
         nomes=nomes_b3(),
     )
+    k_lado = top_k_lado if top_k_lado is not None else top_k
 
     refusal = knowledge.check(filters)
     if refusal is not None:
+        refused = refused_outcome(refusal)
+        if filters.lados:
+            refused.lados = [
+                LadoResultado(lado.ticker, _trimestre(lado.quarter), False)
+                for lado in filters.lados
+            ]
         return _finish(
             engine,
             question,
@@ -202,7 +228,7 @@ def ask(
             llm.model,
             [],
             None,
-            refused_outcome(refusal),
+            refused,
             latency,
             usage,
             started,
@@ -235,35 +261,54 @@ def ask(
     latency.embed = _ms(t0, clock)
 
     t0 = clock()
-    with Session(engine) as session, session.begin():
-        hits = search_chunks(
-            session,
-            query_vector=vector,
-            embedding_model=embedding_model,
-            filters=filters,
-            k=top_k,
+    lados_out: list[LadoResultado] | None = None
+    if filters.lados:
+        lados_out, grupos, retrieved, top = _buscar_por_lado(
+            engine,
+            vector,
+            embedding_model,
+            knowledge,
+            filters,
+            k=k_lado,
+            minimo=min_similarity,
         )
-    latency.search = _ms(t0, clock)
-    top = hits[0].similarity if hits else None
-
-    # O limite vale para o 1º trecho: se a pergunta não tem trecho parecido, nem chama o LLM.
-    # Passando o limite, todos os k trechos recuperados vão para o modelo.
-    usable = hits if top is not None and top >= min_similarity else []
-    if not usable:
+        pares: list[tuple[str | None, Hit]] = [
+            (lado.rotulo, hit) for lado, hits in grupos for hit in hits
+        ]
         retrieval = Retrieval(
-            top_k=top_k,
-            retrieved=len(hits),
-            top_similarity=top,
-            min_similarity=min_similarity,
+            top_k=k_lado, retrieved=retrieved, top_similarity=top, min_similarity=min_similarity
         )
+        hits_log = [hit for _, hit in pares]
+    else:
+        with Session(engine) as session, session.begin():
+            hits = search_chunks(
+                session,
+                query_vector=vector,
+                embedding_model=embedding_model,
+                filters=filters,
+                k=top_k,
+            )
+        top = hits[0].similarity if hits else None
+        # O limite vale para o 1º trecho: se a pergunta não tem trecho parecido, nem chama o LLM.
+        # Passando o limite, todos os k trechos recuperados vão para o modelo.
+        usable_simples = hits if top is not None and top >= min_similarity else []
+        pares = [(None, hit) for hit in usable_simples]
+        retrieval = Retrieval(
+            top_k=top_k, retrieved=len(hits), top_similarity=top, min_similarity=min_similarity
+        )
+        hits_log = hits
+    latency.search = _ms(t0, clock)
+    usable = [hit for _, hit in pares]
+
+    if not usable:
         return _finish(
             engine,
             question,
             filters,
             llm.model,
-            hits,
+            hits_log,
             top,
-            refused_outcome("no_relevant_context"),
+            _com_lados(refused_outcome("no_relevant_context"), lados_out),
             latency,
             usage,
             started,
@@ -274,15 +319,28 @@ def ask(
             prices=guard.prices if guard else None,
         )
 
-    retrieval = Retrieval(
-        top_k=top_k,
-        retrieved=len(hits),
-        top_similarity=top,
-        min_similarity=min_similarity,
-    )
+    excerpts = [
+        Excerpt(
+            n=i + 1,
+            ticker=hit.ticker,
+            quarter=Quarter(hit.fiscal_year, hit.fiscal_quarter).label,
+            page=hit.page,
+            kind=hit.kind,
+            content=hit.content,
+            grupo=grupo,
+        )
+        for i, (grupo, hit) in enumerate(pares)
+    ]
+    ausentes = [r.rotulo for r in lados_out or [] if not r.presente]
+    messages = build_messages(question, excerpts, ausentes=ausentes)
     prices = guard.prices if guard is not None else None
     margin = (
-        worst_case_usd(guard.prices, guard.max_input_tokens, MAX_OUTPUT_TOKENS, MAX_LLM_ATTEMPTS)
+        worst_case_usd(
+            guard.prices,
+            min(guard.max_input_tokens, tokens_estimados(messages)),
+            MAX_OUTPUT_TOKENS,
+            MAX_LLM_ATTEMPTS,
+        )
         if guard is not None
         else 0.0
     )
@@ -298,9 +356,9 @@ def ask(
                 question,
                 filters,
                 llm.model,
-                hits,
+                hits_log,
                 top,
-                refused_outcome("budget_exhausted"),
+                _com_lados(refused_outcome("budget_exhausted"), lados_out),
                 latency,
                 usage,
                 started,
@@ -310,19 +368,6 @@ def ask(
                 log_to_db=log_to_db,
             )
         try:
-            excerpts = [
-                Excerpt(
-                    n=i + 1,
-                    ticker=hit.ticker,
-                    quarter=Quarter(hit.fiscal_year, hit.fiscal_quarter).label,
-                    page=hit.page,
-                    kind=hit.kind,
-                    content=hit.content,
-                )
-                for i, hit in enumerate(usable)
-            ]
-            messages = build_messages(question, excerpts)
-
             t0 = clock()
             verdict = _ask_model(llm, messages, set(range(1, len(usable) + 1)), usage)
             latency.llm = _ms(t0, clock)
@@ -351,6 +396,7 @@ def ask(
                 citations=citations,
                 cacheable=True,
             )
+            outcome.lados = lados_out
         except Exception as exc:
             # A chamada já foi feita e pode ter sido cobrada: o gasto entra no registro mesmo assim.
             _finish(
@@ -358,7 +404,7 @@ def ask(
                 question,
                 filters,
                 llm.model,
-                hits,
+                hits_log,
                 top,
                 AskOutcome(answer=None, refused=False, refusal_reason=None, citations=[]),
                 latency,
@@ -378,7 +424,7 @@ def ask(
             question,
             filters,
             llm.model,
-            hits,
+            usable,
             top,
             outcome,
             latency,
@@ -390,6 +436,60 @@ def ask(
             log_to_db=log_to_db,
             prices=prices,
         )
+
+
+def _trimestre(quarter: Quarter | None) -> str | None:
+    return quarter.label if quarter else None
+
+
+def _com_lados(outcome: AskOutcome, lados: list[LadoResultado] | None) -> AskOutcome:
+    outcome.lados = lados
+    return outcome
+
+
+def tokens_estimados(messages: list[dict[str, str]]) -> int:
+    """Estimativa conservadora da entrada: um token a cada três caracteres, mais um. Medida nas
+    rodadas: ver o relatório de eval (estimado x real)."""
+    return sum(len(m["content"]) for m in messages) // 3 + 1
+
+
+def _buscar_por_lado(
+    engine: Engine,
+    vector: list[float],
+    embedding_model: str,
+    knowledge: KnowledgeBase,
+    filters: QueryFilters,
+    *,
+    k: int,
+    minimo: float,
+) -> tuple[list[LadoResultado], list[tuple[Lado, list[Hit]]], int, float | None]:
+    """Busca por lado. Lado ausente da base não busca. Lado com top-1 abaixo do limiar fica
+    como ausente na resposta (presente False) e não entra no contexto."""
+    lados_out: list[LadoResultado] = []
+    grupos: list[tuple[Lado, list[Hit]]] = []
+    retrieved = 0
+    top_geral: float | None = None
+    with Session(engine) as session, session.begin():
+        for lado in filters.lados:
+            if not knowledge.lado_presente(lado):
+                lados_out.append(LadoResultado(lado.ticker, _trimestre(lado.quarter), False))
+                continue
+            hits = search_chunks(
+                session,
+                query_vector=vector,
+                embedding_model=embedding_model,
+                filters=QueryFilters(ticker=lado.ticker, quarter=lado.quarter, out_of_scope=False),
+                k=k,
+            )
+            retrieved += len(hits)
+            top = hits[0].similarity if hits else None
+            if top is not None and (top_geral is None or top > top_geral):
+                top_geral = top
+            usavel = top is not None and top >= minimo
+            lados_out.append(LadoResultado(lado.ticker, _trimestre(lado.quarter), usavel))
+            if usavel:
+                grupos.append((lado, hits))
+    return lados_out, grupos, retrieved, top_geral
 
 
 def refused_outcome(reason: RefusalReason) -> AskOutcome:
@@ -446,12 +546,13 @@ def _finish(
     )
     if not log_to_db:
         return outcome
+    ticker_do_registro, trimestre_do_registro = _filtros_do_registro(filters)
     with Session(engine) as session, session.begin():
         session.add(
             AskLog(
                 question=question,
-                ticker=filters.ticker,
-                quarter=filters.quarter.label if filters.quarter else None,
+                ticker=ticker_do_registro,
+                quarter=trimestre_do_registro,
                 refused=outcome.refused,
                 refusal_reason=outcome.refusal_reason,
                 top_similarity=top,
@@ -476,6 +577,18 @@ def _finish(
         error=error,
     )
     return outcome
+
+
+def _filtros_do_registro(filters: QueryFilters) -> tuple[str | None, str | None]:
+    """Em comparação, empresas e trimestres distintos, separados por vírgula, na ordem da
+    pergunta (cabem nas colunas de texto de ask_logs)."""
+    if not filters.lados:
+        return filters.ticker, filters.quarter.label if filters.quarter else None
+    tickers = ",".join(dict.fromkeys(lado.ticker for lado in filters.lados))
+    trimestres = ",".join(
+        dict.fromkeys(lado.quarter.label for lado in filters.lados if lado.quarter)
+    )
+    return tickers, trimestres or None
 
 
 def _ms(since: float, clock: Callable[[], float]) -> int:
