@@ -2,7 +2,7 @@
   "cabecalho": {
     "tag": "v2-respostas",
     "data": "2026-12-08",
-    "commit": "9841fb9",
+    "commit": "20654c5",
     "limiar": 0.68,
     "top_k": 8,
     "prompt_version": "v5-2026-12",
@@ -12,8 +12,8 @@
     "modelo_embedding": "gemini-embedding-001@1536",
     "conjunto_sha256": "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e",
     "itens": 40,
-    "gasto_da_rodada_usd": 0.09789,
-    "gasto_acumulado_usd": 0.320071
+    "gasto_da_rodada_usd": 0.032568,
+    "gasto_acumulado_usd": 0.352638
   },
   "agregado": {
     "itens": 40,
@@ -28,15 +28,15 @@
       "recusou_indevido": 0,
       "respondeu_indevido": 0,
       "respondeu_correto": 26,
-      "motivo_certo": 11,
+      "motivo_certo": 14,
       "esperadas": 14
     },
     "numero": {
       "avaliados": 26,
       "valor_certo": 26,
-      "escala_certa": 26,
+      "escala_certa": 25,
       "sinal_certo": 26,
-      "por_juiz": 0,
+      "por_juiz": 1,
       "sem_decisao": 0
     },
     "citacao": {
@@ -44,22 +44,22 @@
       "total": 26
     },
     "fidelidade": {
-      "fiel": 25,
+      "fiel": 26,
       "total": 26
     },
     "custo": {
-      "flash_total_usd": 0.04963083600000001,
-      "flash_por_item_usd": 0.0012407709000000003,
-      "juiz_total_usd": 0.048259199999999995,
-      "juiz_por_item_usd": 0.0012064799999999998
+      "flash_total_usd": 0.004923522,
+      "flash_por_item_usd": 0.00012308805,
+      "juiz_total_usd": 0.027644144,
+      "juiz_por_item_usd": 0.0006911036
     },
     "latencia_ms": {
-      "p50": 1166.5,
-      "p95": 1750.2999999999993
+      "p50": 1216.0,
+      "p95": 1587.7499999999993
     },
     "palavras": {
-      "media": 17.346153846153847,
-      "maximo": 31
+      "media": 17.653846153846153,
+      "maximo": 29
     },
     "por_tipo": {
       "numero_direto": {
@@ -103,9 +103,8 @@
       "nt04"
     ],
     "erros_por_motivo": {
-      "afirmação sem suporte nos trechos": 1,
-      "trecho de origem fora dos k": 2,
-      "motivo de recusa diferente": 3
+      "escala ou sinal errados": 1,
+      "trecho de origem fora dos k": 2
     }
   },
   "itens": [
@@ -203,16 +202,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 4097,
-        "cache": 640,
+        "cache": 3963,
         "saida": 71
       },
-      "custo_flash": 0.0011261399999999999,
-      "custo_juiz": 0.0007392000000000001,
+      "custo_flash": 0.000149178,
+      "custo_juiz": 0.000249216,
       "latencia": {
         "embed": 0,
-        "search": 22,
-        "llm": 1978,
-        "total": 2022
+        "search": 45,
+        "llm": 2143,
+        "total": 2225
       },
       "palavras": 23,
       "erros_juiz": []
@@ -225,26 +224,14 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [2][4][6].",
-      "resposta_curta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [2][4][6].",
+      "resposta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [2].",
+      "resposta_curta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [2].",
       "citacoes": [
         {
           "n": 2,
           "ticker": "WEGE3",
           "trimestre": "2T26",
           "pagina": 5
-        },
-        {
-          "n": 4,
-          "ticker": "WEGE3",
-          "trimestre": "2T26",
-          "pagina": 1
-        },
-        {
-          "n": 6,
-          "ticker": "WEGE3",
-          "trimestre": "2T26",
-          "pagina": 10
         }
       ],
       "recuperados": [
@@ -323,16 +310,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5096,
-        "cache": 640,
-        "saida": 60
+        "cache": 4864,
+        "saida": 50
       },
-      "custo_flash": 0.0014126400000000002,
-      "custo_juiz": 0.0044022,
+      "custo_flash": 0.000158784,
+      "custo_juiz": 0.002176064,
       "latencia": {
         "embed": 0,
-        "search": 5,
-        "llm": 1008,
-        "total": 1018
+        "search": 3,
+        "llm": 1073,
+        "total": 1080
       },
       "palavras": 13,
       "erros_juiz": []
@@ -431,16 +418,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6257,
-        "cache": 640,
+        "cache": 6016,
         "saida": 64
       },
-      "custo_flash": 0.00176574,
-      "custo_juiz": 0.0006916800000000001,
+      "custo_flash": 0.00018519600000000005,
+      "custo_juiz": 0.0002016959999999999,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1057,
-        "total": 1065
+        "search": 22,
+        "llm": 1405,
+        "total": 1430
       },
       "palavras": 16,
       "erros_juiz": []
@@ -453,8 +440,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2], equivalente a R$ 1.558,6 milhões no texto [1].",
-      "resposta_curta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2], equivalente a R$ 1.558,6 milhões no texto [1].",
+      "resposta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2][3][4], equivalente a R$ 1.558,6 milhões no texto [1].",
+      "resposta_curta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2][3][4], equivalente a R$ 1.558,6 milhões no texto [1].",
       "citacoes": [
         {
           "n": 1,
@@ -467,6 +454,18 @@
           "ticker": "WEGE3",
           "trimestre": "2T26",
           "pagina": 5
+        },
+        {
+          "n": 3,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10
+        },
+        {
+          "n": 4,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1
         }
       ],
       "recuperados": [
@@ -545,16 +544,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6388,
-        "cache": 640,
-        "saida": 64
+        "cache": 6144,
+        "saida": 74
       },
-      "custo_flash": 0.00180504,
-      "custo_juiz": 0.0015562800000000002,
+      "custo_flash": 0.00019886399999999999,
+      "custo_juiz": 0.00414612,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1187,
-        "total": 1194
+        "search": 5,
+        "llm": 1370,
+        "total": 1382
       },
       "palavras": 18,
       "erros_juiz": []
@@ -665,16 +664,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5276,
-        "cache": 640,
+        "cache": 5120,
         "saida": 72
       },
-      "custo_flash": 0.0014810399999999994,
-      "custo_juiz": 0.003416159999999999,
+      "custo_flash": 0.00016392000000000002,
+      "custo_juiz": 0.00047625599999999955,
       "latencia": {
         "embed": 0,
-        "search": 10,
-        "llm": 1441,
-        "total": 1455
+        "search": 203,
+        "llm": 1276,
+        "total": 1488
       },
       "palavras": 21,
       "erros_juiz": []
@@ -779,16 +778,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 4709,
-        "cache": 640,
+        "cache": 4480,
         "saida": 68
       },
-      "custo_flash": 0.0013061400000000008,
-      "custo_juiz": 0.0011853599999999999,
+      "custo_flash": 0.00017717999999999998,
+      "custo_juiz": 0.00020539200000000042,
       "latencia": {
         "embed": 0,
-        "search": 60,
-        "llm": 1232,
-        "total": 1296
+        "search": 95,
+        "llm": 1409,
+        "total": 1509
       },
       "palavras": 22,
       "erros_juiz": []
@@ -801,8 +800,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "A necessidade de capital de giro ajustada foi negativa em R$ 2,4 bilhões [1]; o valor exato da tabela é capital de giro ajustado de R$ -2.355,3 milhões em set-26 [7].",
-      "resposta_curta": "A necessidade de capital de giro ajustada foi negativa em R$ 2,4 bilhões [1]; o valor exato da tabela é capital de giro ajustado de R$ -2.355,3 milhões em set-2",
+      "resposta": "A necessidade de capital de giro ajustada foi negativa em R$ 2.355,3 milhões em set/26 [7]; o texto traz o valor arredondado de R$ 2,4 bilhões [1].",
+      "resposta_curta": "A necessidade de capital de giro ajustada foi negativa em R$ 2.355,3 milhões em set/26 [7]; o texto traz o valor arredondado de R$ 2,4 bilhões [1].",
       "citacoes": [
         {
           "n": 1,
@@ -879,11 +878,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "bate",
+        "motivo": "candidatos_conflitantes",
         "valor_certo": true,
-        "escala_certa": true,
+        "escala_certa": false,
         "sinal_certo": true,
-        "por_juiz": false
+        "por_juiz": true
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -893,18 +892,18 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5374,
-        "cache": 640,
-        "saida": 80
+        "cache": 5120,
+        "saida": 75
       },
-      "custo_flash": 0.0015200400000000003,
-      "custo_juiz": 0.0013147200000000001,
+      "custo_flash": 0.00019691999999999995,
+      "custo_juiz": 0.0012431760000000004,
       "latencia": {
         "embed": 0,
-        "search": 5,
-        "llm": 1203,
-        "total": 1212
+        "search": 7,
+        "llm": 962,
+        "total": 973
       },
-      "palavras": 31,
+      "palavras": 27,
       "erros_juiz": []
     },
     {
@@ -915,8 +914,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "As despesas financeiras líquidas totalizaram R$572,3 milhões no 2T26 [3]; na reconciliação, as Despesas Financeiras Líquidas aparecem como R$572,3 milhões (R$ milhões) [6].",
-      "resposta_curta": "As despesas financeiras líquidas totalizaram R$572,3 milhões no 2T26 [3]; na reconciliação, as Despesas Financeiras Líquidas aparecem como R$572,3 milhões (R$ m",
+      "resposta": "As despesas financeiras líquidas totalizaram R$572,3 milhões no 2T26 [3]; na reconciliação, as Despesas Financeiras Líquidas aparecem como (572,3) [6].",
+      "resposta_curta": "As despesas financeiras líquidas totalizaram R$572,3 milhões no 2T26 [3]; na reconciliação, as Despesas Financeiras Líquidas aparecem como (572,3) [6].",
       "citacoes": [
         {
           "n": 3,
@@ -1007,18 +1006,18 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6505,
-        "cache": 640,
-        "saida": 81
+        "cache": 6272,
+        "saida": 75
       },
-      "custo_flash": 0.0018605400000000008,
-      "custo_juiz": 0.001969440000000001,
+      "custo_flash": 0.00019753200000000005,
+      "custo_juiz": 0.0016348639999999998,
       "latencia": {
         "embed": 0,
         "search": 5,
-        "llm": 1341,
-        "total": 1350
+        "llm": 1319,
+        "total": 1327
       },
-      "palavras": 23,
+      "palavras": 20,
       "erros_juiz": []
     },
     {
@@ -1121,16 +1120,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5342,
-        "cache": 640,
+        "cache": 5120,
         "saida": 47
       },
-      "custo_flash": 0.0014708399999999993,
-      "custo_juiz": 0.001913999999999999,
+      "custo_flash": 0.00015371999999999999,
+      "custo_juiz": 0.00028071999999999993,
       "latencia": {
         "embed": 0,
-        "search": 6,
-        "llm": 1537,
-        "total": 1546
+        "search": 5,
+        "llm": 1378,
+        "total": 1387
       },
       "palavras": 11,
       "erros_juiz": []
@@ -1229,16 +1228,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 3546,
-        "cache": 640,
+        "cache": 3328,
         "saida": 46
       },
-      "custo_flash": 0.0009308400000000005,
-      "custo_juiz": 0.0011721599999999985,
+      "custo_flash": 0.00014056799999999999,
+      "custo_juiz": 0.00019219200000000075,
       "latencia": {
         "embed": 0,
-        "search": 4,
-        "llm": 1320,
-        "total": 1328
+        "search": 5,
+        "llm": 1402,
+        "total": 1412
       },
       "palavras": 12,
       "erros_juiz": []
@@ -1337,16 +1336,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 4310,
-        "cache": 640,
+        "cache": 4096,
         "saida": 45
       },
-      "custo_flash": 0.0011588400000000013,
-      "custo_juiz": 0.0008500799999999996,
+      "custo_flash": 0.00014277600000000006,
+      "custo_juiz": 0.00019676799999999994,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1093,
-        "total": 1100
+        "search": 6,
+        "llm": 1050,
+        "total": 1060
       },
       "palavras": 11,
       "erros_juiz": []
@@ -1359,8 +1358,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "O custo do crédito consolidado foi R$ 10.415 milhões [4], equivalente a R$ 10,4 bilhões [2][3][5].",
-      "resposta_curta": "O custo do crédito consolidado foi R$ 10.415 milhões [4], equivalente a R$ 10,4 bilhões [2][3][5].",
+      "resposta": "O custo do crédito consolidado foi R$ 10.415 milhões [4], equivalente aos R$ 10,4 bilhões citados no texto [2][3][5].",
+      "resposta_curta": "O custo do crédito consolidado foi R$ 10.415 milhões [4], equivalente aos R$ 10,4 bilhões citados no texto [2][3][5].",
       "citacoes": [
         {
           "n": 2,
@@ -1464,17 +1463,17 @@
       "tokens": {
         "entrada": 5410,
         "cache": 5248,
-        "saida": 67
+        "saida": 71
       },
-      "custo_flash": 0.0001604880000000003,
-      "custo_juiz": 0.00231924,
+      "custo_flash": 0.00016528799999999998,
+      "custo_juiz": 0.0019978640000000002,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1006,
-        "total": 1012
+        "search": 4,
+        "llm": 1570,
+        "total": 1577
       },
-      "palavras": 16,
+      "palavras": 19,
       "erros_juiz": []
     },
     {
@@ -1571,16 +1570,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5575,
-        "cache": 640,
+        "cache": 5376,
         "saida": 50
       },
-      "custo_flash": 0.0015443400000000017,
-      "custo_juiz": 0.0007656000000000017,
+      "custo_flash": 0.00015195599999999997,
+      "custo_juiz": 0.00011228800000000032,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1141,
-        "total": 1147
+        "search": 4,
+        "llm": 1246,
+        "total": 1254
       },
       "palavras": 13,
       "erros_juiz": []
@@ -1593,8 +1592,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "O EBITDA ajustado foi R$ 93.843 milhões [2]; o EBITDA ajustado sem eventos exclusivos foi R$ 100.640 milhões [2][5], valor que o texto arredonda para R$ 100,6 bilhões [1].",
-      "resposta_curta": "O EBITDA ajustado foi R$ 93.843 milhões [2]; o EBITDA ajustado sem eventos exclusivos foi R$ 100.640 milhões [2][5], valor que o texto arredonda para R$ 100,6 b",
+      "resposta": "O EBITDA ajustado foi R$ 93.843 milhões [2]; o EBITDA ajustado sem eventos exclusivos foi R$ 100.640 milhões [2], valor que o texto arredonda para R$ 100,6 bilhões [1].",
+      "resposta_curta": "O EBITDA ajustado foi R$ 93.843 milhões [2]; o EBITDA ajustado sem eventos exclusivos foi R$ 100.640 milhões [2], valor que o texto arredonda para R$ 100,6 bilh",
       "citacoes": [
         {
           "n": 1,
@@ -1607,12 +1606,6 @@
           "ticker": "PETR4",
           "trimestre": "2T26",
           "pagina": 5
-        },
-        {
-          "n": 5,
-          "ticker": "PETR4",
-          "trimestre": "2T26",
-          "pagina": 7
         }
       ],
       "recuperados": [
@@ -1691,16 +1684,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 7925,
-        "cache": 640,
-        "saida": 83
+        "cache": 7680,
+        "saida": 78
       },
-      "custo_flash": 0.0022889399999999997,
-      "custo_juiz": 0.0034847999999999997,
+      "custo_flash": 0.00021317999999999988,
+      "custo_juiz": 0.00264528,
       "latencia": {
         "embed": 0,
-        "search": 6,
-        "llm": 1411,
-        "total": 1422
+        "search": 13,
+        "llm": 1392,
+        "total": 1409
       },
       "palavras": 29,
       "erros_juiz": []
@@ -1799,24 +1792,22 @@
       },
       "citacao_correta": true,
       "fidelidade": {
-        "fiel": false,
-        "sem_suporte": [
-          "Os investimentos no segmento de Gás e Energias de Baixo Carbono totalizaram US$ 0,10 bilhão no 3T26 [1]; a tabela traz US$ 105 milhões [2]."
-        ]
+        "fiel": true,
+        "sem_suporte": []
       },
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5084,
-        "cache": 640,
+        "cache": 4864,
         "saida": 74
       },
-      "custo_flash": 0.0014258400000000011,
-      "custo_juiz": 0.0024221999999999994,
+      "custo_flash": 0.00018398399999999988,
+      "custo_juiz": 0.00024842400000000056,
       "latencia": {
         "embed": 0,
-        "search": 6,
-        "llm": 1557,
-        "total": 1569
+        "search": 7,
+        "llm": 1232,
+        "total": 1245
       },
       "palavras": 25,
       "erros_juiz": []
@@ -1829,9 +1820,15 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "O fluxo de caixa livre foi R$ 38.613 milhões no 2T26 [2][3].",
-      "resposta_curta": "O fluxo de caixa livre foi R$ 38.613 milhões no 2T26 [2][3].",
+      "resposta": "O fluxo de caixa livre foi R$ 38.613 milhões [2][3], equivalente aos R$ 38,6 bilhões citados no texto [1].",
+      "resposta_curta": "O fluxo de caixa livre foi R$ 38.613 milhões [2][3], equivalente aos R$ 38,6 bilhões citados no texto [1].",
       "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 13
+        },
         {
           "n": 2,
           "ticker": "PETR4",
@@ -1921,18 +1918,18 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 7481,
-        "cache": 640,
-        "saida": 50
+        "cache": 7296,
+        "saida": 65
       },
-      "custo_flash": 0.002116139999999999,
-      "custo_juiz": 0.004684679999999997,
+      "custo_flash": 0.00017727600000000008,
+      "custo_juiz": 0.003923039999999999,
       "latencia": {
         "embed": 0,
         "search": 7,
-        "llm": 1270,
-        "total": 1281
+        "llm": 1424,
+        "total": 1434
       },
-      "palavras": 12,
+      "palavras": 19,
       "erros_juiz": []
     },
     {
@@ -2035,16 +2032,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6557,
-        "cache": 640,
+        "cache": 6400,
         "saida": 65
       },
-      "custo_flash": 0.0018569400000000014,
-      "custo_juiz": 0.002072400000000002,
+      "custo_flash": 0.00016350000000000002,
+      "custo_juiz": 0.0002757920000000004,
       "latencia": {
         "embed": 0,
         "search": 5,
-        "llm": 1172,
-        "total": 1181
+        "llm": 1783,
+        "total": 1792
       },
       "palavras": 20,
       "erros_juiz": []
@@ -2143,16 +2140,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 3722,
-        "cache": 640,
+        "cache": 3584,
         "saida": 51
       },
-      "custo_flash": 0.00098964,
+      "custo_flash": 0.00012410399999999988,
       "custo_juiz": 0.00027297600000000116,
       "latencia": {
         "embed": 0,
         "search": 3,
-        "llm": 1249,
-        "total": 1254
+        "llm": 1483,
+        "total": 1489
       },
       "palavras": 15,
       "erros_juiz": []
@@ -2257,16 +2254,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6381,
-        "cache": 640,
+        "cache": 6144,
         "saida": 75
       },
-      "custo_flash": 0.0018161400000000008,
-      "custo_juiz": 0.0021238800000000016,
+      "custo_flash": 0.00019796400000000013,
+      "custo_juiz": 0.0001639439999999992,
       "latencia": {
         "embed": 0,
         "search": 3,
-        "llm": 1127,
-        "total": 1135
+        "llm": 1428,
+        "total": 1434
       },
       "palavras": 26,
       "erros_juiz": []
@@ -2371,16 +2368,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6378,
-        "cache": 640,
+        "cache": 6144,
         "saida": 57
       },
-      "custo_flash": 0.0017936399999999991,
-      "custo_juiz": 0.00027447199999999783,
+      "custo_flash": 0.00017546400000000018,
+      "custo_juiz": 0.0002744720000000013,
       "latencia": {
         "embed": 0,
-        "search": 6,
-        "llm": 917,
-        "total": 926
+        "search": 5,
+        "llm": 1506,
+        "total": 1515
       },
       "palavras": 14,
       "erros_juiz": []
@@ -2393,8 +2390,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "A receita líquida da Magalu no 3T26 foi R$ 8.943,6 milhões [7], ou R$ 8,9 bilhões conforme o texto [6].",
-      "resposta_curta": "A receita líquida da Magalu no 3T26 foi R$ 8.943,6 milhões [7], ou R$ 8,9 bilhões conforme o texto [6].",
+      "resposta": "A receita líquida da Magalu no 3T26 foi R$ 8.943,6 milhões [7]; o texto arredonda para R$ 8,9 bilhões [6].",
+      "resposta_curta": "A receita líquida da Magalu no 3T26 foi R$ 8.943,6 milhões [7]; o texto arredonda para R$ 8,9 bilhões [6].",
       "citacoes": [
         {
           "n": 6,
@@ -2485,16 +2482,16 @@
       "escala_no_trecho": false,
       "tokens": {
         "entrada": 5333,
-        "cache": 640,
-        "saida": 66
+        "cache": 5120,
+        "saida": 68
       },
-      "custo_flash": 0.0014909399999999996,
-      "custo_juiz": 0.001379399999999996,
+      "custo_flash": 0.00017621999999999994,
+      "custo_juiz": 0.0010580240000000012,
       "latencia": {
         "embed": 0,
-        "search": 6,
-        "llm": 1158,
-        "total": 1168
+        "search": 5,
+        "llm": 1124,
+        "total": 1132
       },
       "palavras": 20,
       "erros_juiz": []
@@ -2593,16 +2590,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 5399,
-        "cache": 640,
+        "cache": 5248,
         "saida": 48
       },
-      "custo_flash": 0.00148914,
-      "custo_juiz": 0.0009253200000000003,
+      "custo_flash": 0.00013438800000000004,
+      "custo_juiz": 0.00027200800000000067,
       "latencia": {
         "embed": 0,
         "search": 4,
-        "llm": 885,
-        "total": 892
+        "llm": 1081,
+        "total": 1089
       },
       "palavras": 14,
       "erros_juiz": []
@@ -2615,8 +2612,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "O produto bancário consolidado foi R$ 49.152 milhões [5][8].",
-      "resposta_curta": "O produto bancário consolidado foi R$ 49.152 milhões [5][8].",
+      "resposta": "O produto bancário do Itaú Unibanco no 3T26 foi R$ 49.152 milhões [5][8].",
+      "resposta_curta": "O produto bancário do Itaú Unibanco no 3T26 foi R$ 49.152 milhões [5][8].",
       "citacoes": [
         {
           "n": 5,
@@ -2707,18 +2704,18 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 7175,
-        "cache": 640,
-        "saida": 44
+        "cache": 7040,
+        "saida": 54
       },
-      "custo_flash": 0.0020171400000000006,
-      "custo_juiz": 0.0033567600000000003,
+      "custo_flash": 0.00014753999999999982,
+      "custo_juiz": 0.0033699599999999982,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1347,
-        "total": 1353
+        "search": 4,
+        "llm": 1408,
+        "total": 1415
       },
-      "palavras": 9,
+      "palavras": 13,
       "erros_juiz": []
     },
     {
@@ -2824,13 +2821,13 @@
         "cache": 8192,
         "saida": 56
       },
-      "custo_flash": 0.00016465200000000124,
-      "custo_juiz": 0.0003026319999999971,
+      "custo_flash": 0.00016465199999999994,
+      "custo_juiz": 0.0003026320000000006,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 1101,
-        "total": 1107
+        "search": 4,
+        "llm": 1234,
+        "total": 1240
       },
       "palavras": 13,
       "erros_juiz": []
@@ -2929,16 +2926,16 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 7675,
-        "cache": 640,
+        "cache": 7424,
         "saida": 41
       },
-      "custo_flash": 0.0021635399999999985,
-      "custo_juiz": 0.0033858000000000013,
+      "custo_flash": 0.00016904400000000014,
+      "custo_juiz": 0.0004458959999999977,
       "latencia": {
         "embed": 0,
         "search": 5,
-        "llm": 1013,
-        "total": 1021
+        "llm": 1071,
+        "total": 1080
       },
       "palavras": 11,
       "erros_juiz": []
@@ -2951,8 +2948,8 @@
       "motivo_esperado": null,
       "recusou": false,
       "motivo_obtido": null,
-      "resposta": "O ativo imobilizado total da Petrobras em 30.09.2026 foi R$ 972.775 milhões [1].",
-      "resposta_curta": "O ativo imobilizado total da Petrobras em 30.09.2026 foi R$ 972.775 milhões [1].",
+      "resposta": "O total do ativo imobilizado da Petrobras em 30.09.2026 foi R$ 972.775 milhões [1].",
+      "resposta_curta": "O total do ativo imobilizado da Petrobras em 30.09.2026 foi R$ 972.775 milhões [1].",
       "citacoes": [
         {
           "n": 1,
@@ -3037,18 +3034,18 @@
       "escala_no_trecho": true,
       "tokens": {
         "entrada": 6954,
-        "cache": 640,
-        "saida": 51
+        "cache": 6784,
+        "saida": 52
       },
-      "custo_flash": 0.001959240000000001,
-      "custo_juiz": 0.0012777600000000028,
+      "custo_flash": 0.0001541040000000004,
+      "custo_juiz": 0.0012790799999999984,
       "latencia": {
         "embed": 0,
-        "search": 7,
-        "llm": 1375,
-        "total": 1386
+        "search": 5,
+        "llm": 1265,
+        "total": 1274
       },
-      "palavras": 13,
+      "palavras": 14,
       "erros_juiz": []
     },
     {
@@ -3116,7 +3113,7 @@
         "embed": 0,
         "search": 0,
         "llm": 0,
-        "total": 1
+        "total": 2
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3151,7 +3148,7 @@
         "embed": 0,
         "search": 0,
         "llm": 0,
-        "total": 2
+        "total": 1
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3221,7 +3218,7 @@
         "embed": 0,
         "search": 0,
         "llm": 0,
-        "total": 2
+        "total": 1
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3234,8 +3231,8 @@
       "motivo_esperado": "no_relevant_context",
       "recusou": true,
       "motivo_obtido": "no_relevant_context",
-      "resposta": "Não encontrei essa informação nos releases disponíveis.",
-      "resposta_curta": "Não encontrei essa informação nos releases disponíveis.",
+      "resposta": "O EBITDA do Itaú no 3T26 não está informado nos trechos.",
+      "resposta_curta": "O EBITDA do Itaú no 3T26 não está informado nos trechos.",
       "citacoes": [],
       "recuperados": [
         {
@@ -3304,16 +3301,16 @@
       "escala_no_trecho": null,
       "tokens": {
         "entrada": 6440,
-        "cache": 640,
-        "saida": 25
+        "cache": 6272,
+        "saida": 43
       },
-      "custo_flash": 0.0017738399999999988,
+      "custo_flash": 0.00013963199999999978,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 986,
-        "total": 991
+        "search": 4,
+        "llm": 1091,
+        "total": 1096
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3396,16 +3393,16 @@
       "escala_no_trecho": null,
       "tokens": {
         "entrada": 5294,
-        "cache": 640,
+        "cache": 5120,
         "saida": 25
       },
-      "custo_flash": 0.0014300400000000005,
+      "custo_flash": 0.00011291999999999986,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
         "search": 3,
-        "llm": 1708,
-        "total": 1714
+        "llm": 1185,
+        "total": 1192
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3488,16 +3485,16 @@
       "escala_no_trecho": null,
       "tokens": {
         "entrada": 6125,
-        "cache": 640,
+        "cache": 5888,
         "saida": 25
       },
-      "custo_flash": 0.0016793400000000014,
+      "custo_flash": 0.00013642800000000007,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
-        "search": 5,
-        "llm": 1392,
-        "total": 1401
+        "search": 12,
+        "llm": 1109,
+        "total": 1125
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3580,16 +3577,16 @@
       "escala_no_trecho": null,
       "tokens": {
         "entrada": 7214,
-        "cache": 640,
+        "cache": 7040,
         "saida": 64
       },
-      "custo_flash": 0.0020528400000000002,
+      "custo_flash": 0.0001712399999999996,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
-        "search": 3,
-        "llm": 2169,
-        "total": 2175
+        "search": 6,
+        "llm": 1119,
+        "total": 1129
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3601,68 +3598,11 @@
       "deve_recusar": true,
       "motivo_esperado": "company_not_in_base",
       "recusou": true,
-      "motivo_obtido": "no_relevant_context",
-      "resposta": "Os trechos não trazem a receita líquida da Natura no 3T26; os dados disponíveis são da MGLU3 e da WEGE3.",
-      "resposta_curta": "Os trechos não trazem a receita líquida da Natura no 3T26; os dados disponíveis são da MGLU3 e da WEGE3.",
+      "motivo_obtido": "company_not_in_base",
+      "resposta": "Ainda não tenho releases dessa empresa na base.",
+      "resposta_curta": "Ainda não tenho releases dessa empresa na base.",
       "citacoes": [],
-      "recuperados": [
-        {
-          "chunk_id": 1009,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 8,
-          "similaridade": 0.7712
-        },
-        {
-          "chunk_id": 993,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 5,
-          "similaridade": 0.7592
-        },
-        {
-          "chunk_id": 998,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 6,
-          "similaridade": 0.7551
-        },
-        {
-          "chunk_id": 1006,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 8,
-          "similaridade": 0.7535
-        },
-        {
-          "chunk_id": 1008,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 8,
-          "similaridade": 0.7518
-        },
-        {
-          "chunk_id": 513,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 1,
-          "similaridade": 0.7517
-        },
-        {
-          "chunk_id": 1049,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 14,
-          "similaridade": 0.7507
-        },
-        {
-          "chunk_id": 545,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 6,
-          "similaridade": 0.7474
-        }
-      ],
+      "recuperados": [],
       "hit_estrito": false,
       "hit_pagina": false,
       "posicao": null,
@@ -3671,17 +3611,17 @@
       "fidelidade": null,
       "escala_no_trecho": null,
       "tokens": {
-        "entrada": 6183,
-        "cache": 6016,
-        "saida": 60
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
       },
-      "custo_flash": 0.00015819599999999934,
+      "custo_flash": 0.0,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
-        "search": 4,
-        "llm": 1728,
-        "total": 1736
+        "search": 0,
+        "llm": 0,
+        "total": 4
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3693,68 +3633,11 @@
       "deve_recusar": true,
       "motivo_esperado": "company_not_in_base",
       "recusou": true,
-      "motivo_obtido": "no_relevant_context",
-      "resposta": "Os trechos não trazem o lucro líquido da Ambev no 3T26; os dados disponíveis são de WEGE3 e MGLU3.",
-      "resposta_curta": "Os trechos não trazem o lucro líquido da Ambev no 3T26; os dados disponíveis são de WEGE3 e MGLU3.",
+      "motivo_obtido": "company_not_in_base",
+      "resposta": "Ainda não tenho releases dessa empresa na base.",
+      "resposta_curta": "Ainda não tenho releases dessa empresa na base.",
       "citacoes": [],
-      "recuperados": [
-        {
-          "chunk_id": 545,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 6,
-          "similaridade": 0.7788
-        },
-        {
-          "chunk_id": 1028,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 10,
-          "similaridade": 0.7635
-        },
-        {
-          "chunk_id": 562,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 10,
-          "similaridade": 0.7632
-        },
-        {
-          "chunk_id": 544,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 5,
-          "similaridade": 0.754
-        },
-        {
-          "chunk_id": 999,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 6,
-          "similaridade": 0.7526
-        },
-        {
-          "chunk_id": 513,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 1,
-          "similaridade": 0.7504
-        },
-        {
-          "chunk_id": 1051,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 14,
-          "similaridade": 0.7499
-        },
-        {
-          "chunk_id": 993,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 5,
-          "similaridade": 0.7469
-        }
-      ],
+      "recuperados": [],
       "hit_estrito": false,
       "hit_pagina": false,
       "posicao": null,
@@ -3763,17 +3646,17 @@
       "fidelidade": null,
       "escala_no_trecho": null,
       "tokens": {
-        "entrada": 6528,
-        "cache": 640,
-        "saida": 60
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
       },
-      "custo_flash": 0.001842240000000002,
+      "custo_flash": 0.0,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
-        "search": 5,
-        "llm": 901,
-        "total": 909
+        "search": 0,
+        "llm": 0,
+        "total": 3
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3785,68 +3668,11 @@
       "deve_recusar": true,
       "motivo_esperado": "company_not_in_base",
       "recusou": true,
-      "motivo_obtido": "no_relevant_context",
-      "resposta": "Não há informação sobre a receita líquida da Vale nos trechos fornecidos.",
-      "resposta_curta": "Não há informação sobre a receita líquida da Vale nos trechos fornecidos.",
+      "motivo_obtido": "company_not_in_base",
+      "resposta": "Ainda não tenho releases dessa empresa na base.",
+      "resposta_curta": "Ainda não tenho releases dessa empresa na base.",
       "citacoes": [],
-      "recuperados": [
-        {
-          "chunk_id": 1009,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 8,
-          "similaridade": 0.7849
-        },
-        {
-          "chunk_id": 513,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 1,
-          "similaridade": 0.7564
-        },
-        {
-          "chunk_id": 1008,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 8,
-          "similaridade": 0.7554
-        },
-        {
-          "chunk_id": 782,
-          "ticker": "PETR4",
-          "trimestre": "3T26",
-          "pagina": 26,
-          "similaridade": 0.7547
-        },
-        {
-          "chunk_id": 998,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 6,
-          "similaridade": 0.7543
-        },
-        {
-          "chunk_id": 1006,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 8,
-          "similaridade": 0.7518
-        },
-        {
-          "chunk_id": 540,
-          "ticker": "WEGE3",
-          "trimestre": "3T26",
-          "pagina": 5,
-          "similaridade": 0.7516
-        },
-        {
-          "chunk_id": 1049,
-          "ticker": "MGLU3",
-          "trimestre": "3T26",
-          "pagina": 14,
-          "similaridade": 0.7514
-        }
-      ],
+      "recuperados": [],
       "hit_estrito": false,
       "hit_pagina": false,
       "posicao": null,
@@ -3855,17 +3681,17 @@
       "fidelidade": null,
       "escala_no_trecho": null,
       "tokens": {
-        "entrada": 5725,
-        "cache": 640,
-        "saida": 42
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
       },
-      "custo_flash": 0.001579740000000003,
+      "custo_flash": 0.0,
       "custo_juiz": 0.0,
       "latencia": {
         "embed": 0,
-        "search": 4,
-        "llm": 1158,
-        "total": 1165
+        "search": 0,
+        "llm": 0,
+        "total": 3
       },
       "palavras": 0,
       "erros_juiz": []
@@ -3935,7 +3761,7 @@
         "embed": 0,
         "search": 0,
         "llm": 0,
-        "total": 1
+        "total": 2
       },
       "palavras": 0,
       "erros_juiz": []
