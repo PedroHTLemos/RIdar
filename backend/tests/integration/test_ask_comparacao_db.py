@@ -237,3 +237,33 @@ def test_reserva_cresce_com_mais_trechos(base: Engine) -> None:
         guard=DemoGuard(daily_limit=100, gate=gate_dois, prices=PRECOS, max_input_tokens=12000),  # type: ignore[arg-type]
     )
     assert gate_dois.reservado[0] > gate_um.reservado[0]
+
+
+def test_contrato_da_api_mostra_os_lados_da_comparacao(base: Engine) -> None:
+    from fastapi.testclient import TestClient
+
+    from ridar.api.deps import get_embedder, get_llm
+    from ridar.api.main import app
+    from ridar.core.db import get_engine
+
+    llm = FakeLLM(
+        '{"answer": "WEGE3 · 2T26: R$ 10.143,6 milhões [1].", '
+        '"refused": false, "reason": null, "cited": [1]}'
+    )
+    app.dependency_overrides[get_engine] = lambda: base
+    app.dependency_overrides[get_embedder] = lambda: FakeEmbedder()
+    app.dependency_overrides[get_llm] = lambda: llm
+    try:
+        with TestClient(app) as client:
+            resp = client.post(
+                "/ask",
+                json={"question": "Compare a WEG com a Natura no 2T26."},
+            )
+    finally:
+        app.dependency_overrides.clear()
+    body = resp.json()
+    assert resp.status_code == 200
+    assert body["lados"] == [
+        {"ticker": "WEGE3", "trimestre": "2T26", "presente": True},
+        {"ticker": "NATU3", "trimestre": "2T26", "presente": False},
+    ]

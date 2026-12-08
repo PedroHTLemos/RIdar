@@ -17,6 +17,7 @@ from ridar.api.schemas import (
     AskRequest,
     AskResponse,
     CitationOut,
+    LadoOut,
     LatencyOut,
     RetrievalOut,
     UsageOut,
@@ -71,6 +72,7 @@ def ask_route(
             llm=llm,
             embedding_model=embedding_model,
             top_k=settings.rag_top_k,
+            top_k_lado=settings.rag_top_k_lado,
             min_similarity=settings.rag_min_similarity,
             guard=guard,
         )
@@ -116,6 +118,14 @@ def _to_response(outcome: AskOutcome, *, cached: bool) -> AskResponse:
             for c in outcome.citations
         ],
         usage=usage,
+        lados=(
+            [
+                LadoOut(ticker=x.ticker, trimestre=x.trimestre, presente=x.presente)
+                for x in outcome.lados
+            ]
+            if outcome.lados is not None
+            else None
+        ),
         retrieval=(
             None
             if outcome.retrieval is None

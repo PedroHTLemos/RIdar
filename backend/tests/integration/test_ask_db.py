@@ -284,7 +284,9 @@ def test_api_contract_and_validation(base: Engine, monkeypatch: pytest.MonkeyPat
         "usage",
         "retrieval",
         "cached",
+        "lados",  # novo na etapa 9e: null em pergunta simples
     }
+    assert body["lados"] is None
     assert body["cached"] is False
     assert set(body["retrieval"]) == {"top_k", "retrieved", "top_similarity", "min_similarity"}
     assert body["refused"] is False

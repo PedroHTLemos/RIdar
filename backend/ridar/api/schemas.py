@@ -61,6 +61,14 @@ class RetrievalOut(BaseModel):
     min_similarity: float
 
 
+class LadoOut(BaseModel):
+    """Um lado da comparação (empresa x trimestre). presente False: sem trecho na base."""
+
+    ticker: str
+    trimestre: str | None
+    presente: bool
+
+
 class AskResponse(BaseModel):
     answer: str | None
     refused: bool
@@ -79,6 +87,8 @@ class AskResponse(BaseModel):
     usage: UsageOut
     retrieval: RetrievalOut | None = None
     cached: bool = False
+    # Só em comparação (dois ou mais lados). Null em pergunta simples.
+    lados: list[LadoOut] | None = None
 
 
 class CompanyOut(BaseModel):
