@@ -550,3 +550,31 @@ def test_citacao_com_valor_falha_se_o_trecho_nao_traz_o_valor() -> None:
     trechos = ["Outra tabela sem a receita."]
     medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, trechos)
     assert medido["partes"][0]["citacao_com_valor"] is False
+
+
+# Linhas de release com coluna de variação "D:" (ITUB4, chunk 1145/1165 do 3T26).
+LINHA_D_ITUB = (
+    "Margem Financeira Gerencial | 3T26: 34.611 | 2T26: 33.488 | D: 3,4% | 3T25: 32.118 | "
+    "D: 7,8% | 9M26: 100.424 | 9M25: 95.045 | D: 5,7%"
+)
+LINHA_D_DEPOIS_DE_3T25 = (
+    "Margem Financeira Gerencial | 3T26: 34.611 | 2T26: 33.488 | 3T25: 32.118 | D: 7,8%"
+)
+
+
+def test_cita_variacao_aceita_d_logo_depois_das_colunas_recente_e_anterior() -> None:
+    from eval.comparativos import cita_variacao
+
+    variacao = {"valor": "3,4%", "ticker": "ITUB4", "trimestre": "3T26", "anterior": "2T26"}
+    cit = {"ticker": "ITUB4", "trimestre": "3T26"}
+    assert cita_variacao(variacao, [cit], [LINHA_D_ITUB]) is True
+
+
+def test_cita_variacao_recusa_d_depois_de_outra_coluna() -> None:
+    from eval.comparativos import cita_variacao
+
+    cit = {"ticker": "ITUB4", "trimestre": "3T26"}
+    # O 7,8% está na coluna "D:" depois do 3T25, não depois do 2T26: não conta.
+    variacao = {"valor": "7,8%", "ticker": "ITUB4", "trimestre": "3T26", "anterior": "2T26"}
+    assert cita_variacao(variacao, [cit], [LINHA_D_DEPOIS_DE_3T25]) is False
+    assert cita_variacao(variacao, [cit], [LINHA_D_ITUB]) is False

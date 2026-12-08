@@ -145,21 +145,26 @@ def cita_variacao(
 ) -> bool:
     """Conta se algum trecho citado é do release do trimestre recente (ticker e trimestre) e tem,
     numa mesma linha, o rótulo "<recente> vs <anterior>" (ou "X", como em "AH% 3T26 vs 2T26" ou
-    "Variação (%) 3T26 X 2T26") com o valor publicado. Vale a linha em que o rótulo e o valor
-    aparecem juntos, seja numa tabela com colunas nomeadas ou com o rótulo ao lado do valor."""
-    rotulo = re.compile(
-        rf"(?<![0-9T]){re.escape(variacao['trimestre'])}\s+(?:vs|x)\s+"
-        rf"{re.escape(variacao['anterior'])}(?![0-9T])",
+    "Variação (%) 3T26 X 2T26") com o valor publicado, ou uma coluna "D:" (ou "Δ%") logo depois
+    das colunas do trimestre recente e do anterior, nessa ordem, com o valor publicado."""
+    rec = re.escape(variacao["trimestre"])
+    ant = re.escape(variacao["anterior"])
+    rotulo = re.compile(rf"(?<![0-9T]){rec}\s+(?:vs|x)\s+{ant}(?![0-9T])", re.IGNORECASE)
+    # Coluna de variação logo depois das colunas do trimestre recente e do anterior, nessa ordem,
+    # na mesma linha: "3T26: 34.611 | 2T26: 33.488 | D: 3,4%". "D:" depois de outra coluna não vale.
+    coluna_d = re.compile(
+        rf"(?<![0-9T]){rec}:[^|\n]*\|\s*{ant}:[^|\n]*\|\s*(?:D|Δ%?)\s*:?([^|\n]*)",
         re.IGNORECASE,
     )
     for c, texto in zip(citacoes, trechos, strict=True):
         if c["ticker"] != variacao["ticker"] or c["trimestre"] != variacao["trimestre"]:
             continue
-        if any(
-            rotulo.search(linha) and contem_valor(linha, variacao["valor"])
-            for linha in texto.splitlines()
-        ):
-            return True
+        for linha in texto.splitlines():
+            if rotulo.search(linha) and contem_valor(linha, variacao["valor"]):
+                return True
+            for achado in coluna_d.finditer(linha):
+                if contem_valor(achado.group(1), variacao["valor"]):
+                    return True
     return False
 
 
