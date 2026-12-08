@@ -2,6 +2,7 @@
 
 import re
 import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -48,12 +49,22 @@ class CompanyRef:
 
 
 @dataclass(frozen=True)
+class NomeEmpresa:
+    """Uma ação da lista da B3: ticker, nomes que a pergunta pode usar e como casar cada um."""
+
+    ticker: str
+    aliases: tuple[str, ...]
+    modo: str  # "nome" | "nome_no_meio" (ver backend/data/empresas_b3.yaml)
+
+
+@dataclass(frozen=True)
 class QueryFilters:
     ticker: str | None
     quarter: Quarter | None
     out_of_scope: bool
-    # Pergunta cita um código de ação que não está em companies (ex.: NATU3 para Natura).
-    empresa_desconhecida: bool = False
+    # Empresas citadas que o cadastro não resolveu (códigos e nomes da lista da B3).
+    # A checagem da base decide: se nenhuma está na base, a pergunta é recusada.
+    empresas_citadas: tuple[str, ...] = ()
 
 
 def _fold(text: str) -> str:
@@ -101,13 +112,41 @@ def find_ticker(question: str, companies: list[CompanyRef]) -> str | None:
     return best[1] if best else None
 
 
-def find_unknown_ticker(question: str, known: set[str]) -> str | None:
-    """Código de ação citado que não está no cadastro de empresas (ex.: NATU3)."""
-    for match in _TICKER_CODE_RE.finditer(question):
-        code = match[1]
-        if code not in known and code not in _NAO_SAO_EMPRESA:
-            return code
-    return None
+def find_ticker_codes(question: str) -> tuple[str, ...]:
+    """Códigos de ação no formato da B3 citados na pergunta (ex.: NATU3)."""
+    codes = (m[1] for m in _TICKER_CODE_RE.finditer(question))
+    return tuple(dict.fromkeys(c for c in codes if c not in _NAO_SAO_EMPRESA))
+
+
+def _inicio_de_frase(question: str, pos: int) -> bool:
+    before = question[:pos]
+    return before.strip() == "" or re.search(r"[.!?¿¡]\s*$", before) is not None
+
+
+def find_company_names(question: str, nomes: Sequence[NomeEmpresa]) -> tuple[str, ...]:
+    """Tickers das empresas citadas pelo nome usual, sem sobreposição (o nome mais longo ganha).
+
+    O nome casa com a grafia da lista, com maiúscula. Em 'nome_no_meio' (palavra comum, como
+    'Vale' ou 'Rumo'), o nome não pode abrir a pergunta. Ações 'excluido' não casam por nome.
+    """
+    candidatos: list[tuple[int, int, str]] = []
+    for nome in nomes:
+        for alias in nome.aliases:
+            pattern = rf"(?<![\w&]){re.escape(alias)}(?![\w])"
+            for m in re.finditer(pattern, question):
+                if nome.modo == "nome_no_meio" and _inicio_de_frase(question, m.start()):
+                    continue
+                candidatos.append((m.start(), m.end(), nome.ticker))
+    # Mesmo trecho pode casar com várias ações da mesma empresa (PETR3 e PETR4): todas entram.
+    spans: dict[tuple[int, int], list[str]] = {}
+    for start, end, ticker in sorted(candidatos, key=lambda c: (-(c[1] - c[0]), c[0])):
+        sobrepoe = [sp for sp in spans if not (end <= sp[0] or start >= sp[1])]
+        if not sobrepoe:
+            spans[(start, end)] = [ticker]
+        elif sobrepoe == [(start, end)]:
+            spans[(start, end)].append(ticker)
+    ordenados = sorted(spans.items())
+    return tuple(dict.fromkeys(t for _, tickers in ordenados for t in tickers))
 
 
 def is_out_of_scope(question: str) -> bool:
@@ -120,20 +159,21 @@ def resolve_filters(
     ticker: str | None,
     quarter: str | None,
     companies: list[CompanyRef],
+    nomes: Sequence[NomeEmpresa] = (),
 ) -> QueryFilters:
     """Os campos do request têm prioridade; sem eles, o filtro sai da própria pergunta."""
     resolved_ticker = ticker.upper() if ticker else find_ticker(question, companies)
     resolved_quarter = parse_quarter(quarter) if quarter else find_quarter(question)
-    desconhecida = (
-        resolved_ticker is None
-        and not ticker
-        and (find_unknown_ticker(question, {c.ticker for c in companies}) is not None)
-    )
+    citadas: tuple[str, ...] = ()
+    if resolved_ticker is None and not ticker:
+        citadas = tuple(
+            dict.fromkeys(find_ticker_codes(question) + find_company_names(question, nomes))
+        )
     return QueryFilters(
         ticker=resolved_ticker,
         quarter=resolved_quarter,
         out_of_scope=is_out_of_scope(question),
-        empresa_desconhecida=desconhecida,
+        empresas_citadas=citadas,
     )
 
 
@@ -146,7 +186,12 @@ class KnowledgeBase:
     def check(self, filters: QueryFilters) -> RefusalReason | None:
         if filters.out_of_scope:
             return "out_of_scope"
-        if filters.ticker is None and filters.empresa_desconhecida:
+        # Só recusa se nenhuma empresa citada estiver na base.
+        if (
+            filters.ticker is None
+            and filters.empresas_citadas
+            and not any(t in self.quarters for t in filters.empresas_citadas)
+        ):
             return "company_not_in_base"
         if filters.ticker is not None:
             if filters.ticker not in self.quarters:

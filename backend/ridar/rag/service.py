@@ -20,6 +20,7 @@ from ridar.clients.deepseek import MAX_OUTPUT_TOKENS, LLMReply
 from ridar.db.models import AskLog, Company, Document
 from ridar.rag.answer import ModelOutputError, Verdict, parse_model_reply, validate
 from ridar.rag.budget import BudgetGate, Prices, cost_usd, worst_case_usd
+from ridar.rag.empresas import nomes_b3
 from ridar.rag.excerpt import build_excerpt, chunk_unit
 from ridar.rag.prompt import PROMPT_VERSION, Excerpt, build_messages
 from ridar.rag.query import (
@@ -184,7 +185,13 @@ def ask(
     with Session(engine) as session:
         knowledge = load_knowledge_base(session)
         companies = load_companies(session)
-    filters = resolve_filters(question, ticker=ticker, quarter=quarter, companies=companies)
+    filters = resolve_filters(
+        question,
+        ticker=ticker,
+        quarter=quarter,
+        companies=companies,
+        nomes=nomes_b3(),
+    )
 
     refusal = knowledge.check(filters)
     if refusal is not None:
