@@ -13,12 +13,14 @@ from typing import Protocol
 
 from ridar.clients.deepseek import LLMReply
 
-JUIZ_VERSION = "juiz-v1-2026-12"
+JUIZ_VERSION = "juiz-v2-2026-12"
 
 SYSTEM_FIDELIDADE = """Você verifica se uma resposta sobre releases de resultados trimestrais é \
 fiel aos trechos citados. Responda somente em JSON.
 
-Veja apenas os trechos fornecidos. Uma afirmação é fiel se os trechos a sustentam, com o mesmo \
+Veja apenas os trechos fornecidos, inteiros, com o cabeçalho de cada um (Seção, Unidade, \
+Colunas): é o texto que o assistente viu. A unidade declarada no cabeçalho vale para os números \
+da tabela. Uma afirmação é fiel se os trechos a sustentam, com o mesmo \
 número, unidade e sinal. Liste em "afirmacoes_sem_suporte" cada afirmação da resposta que os \
 trechos não sustentam (lista vazia se todas forem sustentadas).
 

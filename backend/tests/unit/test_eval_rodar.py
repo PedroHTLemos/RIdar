@@ -270,3 +270,89 @@ def test_reavaliar_recalcula_numero_sem_flash_e_mantem_o_resto(tmp_path: Path) -
     assert rt01["numero"] is None and rt01["recusou"] is True
     assert dados["agregado"]["numero"]["sinal_certo"] == 1
     assert resultado.with_suffix(".md").exists()
+
+
+def test_juiz_recebe_o_trecho_completo_com_cabecalho(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from ridar.rag.query import Quarter
+    from ridar.rag.search import Hit
+    from ridar.rag.service import Citation
+
+    conteudo = "Seção: Investimentos | Unidade: US$ milhões (declarada na tabela) | Gás: 105"
+    hit = Hit(
+        chunk_id=728,
+        ticker="PETR4",
+        fiscal_year=2026,
+        fiscal_quarter=3,
+        page=9,
+        kind="table",
+        content=conteudo,
+        source_url=None,
+        similarity=0.8,
+    )
+    cit = Citation(
+        n=1,
+        ticker="PETR4",
+        quarter=Quarter(2026, 3).label,
+        page=9,
+        excerpt="recorte",
+        source_url="https://exemplo.invalid/release.pdf",
+    )
+
+    def ask_falso(question: str, **kwargs: Any) -> AskOutcome:
+        return AskOutcome(
+            answer="A tabela traz US$ 105 milhões [1].",
+            refused=False,
+            refusal_reason=None,
+            citations=[cit],
+            hits=[hit],
+        )
+
+    monkeypatch.setattr(rodar, "ask", ask_falso)
+    enviados: list[str] = []
+
+    class Juiz(ClienteFalso):
+        def complete_json(self, messages: list[dict[str, str]]) -> LLMReply:
+            enviados.append(" ".join(m["content"] for m in messages))
+            return LLMReply(
+                content='{"fiel": true, "afirmacoes_sem_suporte": []}',
+                input_tokens=1,
+                output_tokens=1,
+                cache_hit_tokens=0,
+            )
+
+    item = {
+        "id": "nd16",
+        "tipo": "numero_direto",
+        "pergunta": "Qual o investimento?",
+        "deve_recusar": False,
+        "motivo_recusa_esperado": None,
+        "ticker": "PETR4",
+        "trimestre": "3T26",
+        "pagina": 9,
+        "chunk_id": 728,
+        "resposta_esperada": "US$ 105 milhões",
+        "resposta_esperada_pdf": None,
+        "escala_no_trecho": True,
+    }
+    juiz = rodar.Medido(
+        cliente=Juiz(LLMReply("", 0, 0, 0)),  # type: ignore[arg-type]
+        orcamento=Orcamento(1.0, tmp_path / ".gastos.json"),
+        model="deepseek-v4-pro",
+        precos=Prices(input_per_m=1.32, cached_per_m=0.044, output_per_m=3.96),
+        margem=0.0,
+    )
+    ctx = rodar.Contexto(
+        engine=object(),
+        embedder=object(),  # type: ignore[arg-type]
+        flash=_medido(tmp_path, 1.0, 0.0),
+        juiz=juiz,
+        embedding_model="m@1536",
+        top_k=8,
+        limiar=0.68,
+    )
+    registro = rodar.executar_item(item, ctx)
+    assert registro["fidelidade"] == {"fiel": True, "sem_suporte": []}
+    assert any("Unidade: US$ milhões (declarada na tabela)" in e for e in enviados)
+    assert all("recorte" not in e for e in enviados), "o juiz não deve receber o excerto cortado"

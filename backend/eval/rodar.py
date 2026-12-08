@@ -191,6 +191,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
             except JuizInvalido as exc:
                 erros_juiz.append(f"número: {exc}")
 
+        conteudos = {c.n: outcome.hits[c.n - 1].content for c in outcome.citations}
         casou = any(
             c.ticker == item["ticker"]
             and c.quarter == item["trimestre"]
@@ -202,7 +203,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
             citacao_correta = False
             for c in outcome.citations:
                 try:
-                    if julgar_citacao(ctx.juiz, resposta, c.excerpt):
+                    if julgar_citacao(ctx.juiz, resposta, conteudos[c.n]):
                         citacao_correta = True
                         break
                 except JuizInvalido as exc:
@@ -211,7 +212,10 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
         if ctx.juiz is not None:
             try:
                 f = julgar_fidelidade(
-                    ctx.juiz, item["pergunta"], resposta, [c.excerpt for c in outcome.citations]
+                    ctx.juiz,
+                    item["pergunta"],
+                    resposta,
+                    [conteudos[c.n] for c in outcome.citations],
                 )
                 fidelidade = {"fiel": f.fiel, "sem_suporte": f.sem_suporte}
             except JuizInvalido as exc:
