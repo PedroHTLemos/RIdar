@@ -31,7 +31,8 @@
 - valor certo: — (sem decisão do parser: 0, por juiz: 0)
 - escala certa: 0/0
 - sinal certo: 0/0
-- citação correta: —
+- citação correta (estrita, mesma página): —
+- citação com o valor (ticker, trimestre e valor no trecho): —
 - fiel aos trechos: —
 
 ## Custo e latência
@@ -57,7 +58,8 @@ nenhum
 - hit@k estrito por parte: 13/22 (59%)
 - hit@k por página por parte: 14/22 (64%)
 - valor certo por parte: 15/21 (71%)
-- citação correta por parte: 10/21 (48%)
+- citação correta por parte (estrita): 10/21 (48%)
+- citação com o valor por parte: 9/21 (43%)
 - ambas as partes certas: 2/10 (20%)
 - conta feita: 0 de 11 respondidos
 - citação da variação (chunk do release): 0/4 avaliados
