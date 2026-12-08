@@ -6,6 +6,8 @@ const TITLES: Record<RefusalReason, string> = {
   quarter_not_in_base: "Trimestre fora da base.",
   out_of_scope: "Pergunta fora do escopo.",
   no_relevant_context: "O release não traz esse dado.",
+  daily_limit: "Limite diário da demo.",
+  budget_exhausted: "Orçamento da demo esgotado.",
 };
 
 const MESSAGES: Record<RefusalReason, string> = {
@@ -17,6 +19,8 @@ const MESSAGES: Record<RefusalReason, string> = {
     "Não dou opinião nem recomendação de investimento. Posso responder perguntas sobre os números divulgados nos releases.",
   no_relevant_context:
     "Nenhum trecho do release responde com segurança. O RIdar não completa com estimativa.",
+  daily_limit: "A demo atingiu o limite de hoje. Volta amanhã.",
+  budget_exhausted: "A demo atingiu o orçamento. Veja o código no GitHub.",
 };
 
 export function refusalTitle(reason: RefusalReason | null): string {
@@ -44,6 +48,10 @@ export function refusalLog(
   const lines: LogLine[] = [];
   if (reason === "company_not_in_base") lines.push({ ok: false, text: "empresa fora da base" });
   if (reason === "quarter_not_in_base") lines.push({ ok: false, text: "trimestre fora da base" });
+  if (reason === "daily_limit") lines.push({ ok: false, text: "limite diário da demo atingido" });
+  if (reason === "budget_exhausted") {
+    lines.push({ ok: false, text: "orçamento da demo atingido: nenhuma chamada ao modelo" });
+  }
   if (reason === "out_of_scope") {
     lines.push({ ok: false, text: "pede opinião ou recomendação, não um número divulgado" });
   }

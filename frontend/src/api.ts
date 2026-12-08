@@ -4,11 +4,21 @@ export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost
 
 export class ApiError extends Error {
   readonly status: number | null;
+  // Motivo vindo da API (ex.: "rate_limited") e segundos até liberar, quando houver.
+  readonly reason: string | null;
+  readonly retryAfter: number | null;
 
-  constructor(message: string, status: number | null) {
+  constructor(
+    message: string,
+    status: number | null,
+    reason: string | null = null,
+    retryAfter: number | null = null,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.reason = reason;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -21,6 +31,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError("A API não respondeu. Verifique se o servidor está no ar.", null);
   }
   if (!response.ok) {
+    if (response.status === 429) {
+      const body = (await response.json().catch(() => ({}))) as { retry_after_s?: number };
+      const seconds = typeof body.retry_after_s === "number" ? body.retry_after_s : 60;
+      throw new ApiError(
+        `Muitas perguntas seguidas. Tente de novo em ${seconds} s.`,
+        429,
+        "rate_limited",
+        seconds,
+      );
+    }
     if (response.status === 502) {
       throw new ApiError(
         "O serviço de resposta está instável agora. Tente de novo em instantes.",

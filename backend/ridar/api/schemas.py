@@ -65,12 +65,20 @@ class AskResponse(BaseModel):
     answer: str | None
     refused: bool
     refusal_reason: (
-        Literal["no_relevant_context", "quarter_not_in_base", "company_not_in_base", "out_of_scope"]
+        Literal[
+            "no_relevant_context",
+            "quarter_not_in_base",
+            "company_not_in_base",
+            "out_of_scope",
+            "daily_limit",
+            "budget_exhausted",
+        ]
         | None
     )
     citations: list[CitationOut]
     usage: UsageOut
     retrieval: RetrievalOut | None = None
+    cached: bool = False
 
 
 class CompanyOut(BaseModel):

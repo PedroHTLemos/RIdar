@@ -73,6 +73,24 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    # Demo pública: limites e orçamento. Ver README ("Limites da demo").
+    rate_limit_per_ip: int = 10
+    rate_limit_window_s: int = 600
+    # Atrás do Cloud Run: o IP do cliente vem do X-Forwarded-For. Sem isto, é o IP da conexão.
+    trust_proxy: bool = False
+    daily_ask_limit: int = 300
+    # Gasto total acumulado no DeepSeek (não por dia), em USD.
+    deepseek_budget_usd: float = 2.0
+    # Preços do deepseek-flash em USD por milhão de tokens, no horário de pico (o mais caro).
+    # Fonte: https://api-docs.deepseek.com/quick_start/pricing, consultada em 2026-12-08.
+    deepseek_price_input_per_m: float = 0.3
+    deepseek_price_input_cached_per_m: float = 0.006
+    deepseek_price_output_per_m: float = 1.2
+    # Teto de tokens de entrada por chamada, usado só para reservar orçamento antes da chamada.
+    deepseek_max_context_tokens: int = 12000
+    cache_max: int = 200
+    cache_ttl_s: int = 86400
+
     @model_validator(mode="after")
     def _check_database_config(self) -> Self:
         if self.database_url_env is not None:

@@ -276,7 +276,16 @@ def test_api_contract_and_validation(base: Engine, monkeypatch: pytest.MonkeyPat
 
     assert ok.status_code == 200
     body = ok.json()
-    assert set(body) == {"answer", "refused", "refusal_reason", "citations", "usage", "retrieval"}
+    assert set(body) == {
+        "answer",
+        "refused",
+        "refusal_reason",
+        "citations",
+        "usage",
+        "retrieval",
+        "cached",
+    }
+    assert body["cached"] is False
     assert set(body["retrieval"]) == {"top_k", "retrieved", "top_similarity", "min_similarity"}
     assert body["refused"] is False
     assert body["citations"][0]["quarter"] == "3T26"

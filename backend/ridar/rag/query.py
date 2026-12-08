@@ -10,6 +10,8 @@ RefusalReason = Literal[
     "quarter_not_in_base",
     "company_not_in_base",
     "out_of_scope",
+    "daily_limit",
+    "budget_exhausted",
 ]
 
 _TOKEN_QUARTER_RE = re.compile(r"\b([1-4])\s*[TQ]\s*(\d{4}|\d{2})\b", re.IGNORECASE)

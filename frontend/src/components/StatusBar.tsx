@@ -4,9 +4,10 @@ interface Props {
   online: boolean | null;
   companies: number;
   releases: number;
+  cached?: boolean;
 }
 
-export function StatusBar({ online, companies, releases }: Props) {
+export function StatusBar({ online, companies, releases, cached = false }: Props) {
   const label = online === null ? "API …" : online ? "API ONLINE" : "API OFFLINE";
   return (
     <footer
@@ -20,6 +21,7 @@ export function StatusBar({ online, companies, releases }: Props) {
         />
         {label}
       </span>
+      {cached ? <span className="whitespace-nowrap text-fg-2">cache</span> : null}
       <span className="whitespace-nowrap">
         {companies} empresas · {releases} releases
       </span>
