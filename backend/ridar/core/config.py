@@ -88,6 +88,14 @@ class Settings(BaseSettings):
     deepseek_price_output_per_m: float = 1.2
     # Teto de tokens de entrada por chamada, usado só para reservar orçamento antes da chamada.
     deepseek_max_context_tokens: int = 12000
+    # Avaliação offline (backend/eval): modelo do gerador e orçamento próprio, separado da demo.
+    # Preços: pico de deepseek-v4-pro, página oficial de preços do DeepSeek (2026-12-08).
+    eval_model: str = "deepseek-v4-pro"
+    eval_price_input_per_m: float = 1.32
+    eval_price_input_cached_per_m: float = 0.044
+    eval_price_output_per_m: float = 3.96
+    eval_budget_usd: float = 1.0
+    eval_max_input_tokens: int = 4000
     cache_max: int = 200
     cache_ttl_s: int = 86400
 

@@ -54,7 +54,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["ridar", "tests"]
+files = ["ridar", "tests", "eval"]
 
 # docling e pdfplumber só estão instalados no grupo "ingest"; o CI não os instala.
 [[tool.mypy.overrides]]
