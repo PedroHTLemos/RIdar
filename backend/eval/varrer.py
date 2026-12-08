@@ -30,6 +30,7 @@ from eval.rodar import (
 )
 from ridar.core.config import get_settings
 from ridar.core.db import get_engine
+from ridar.rag.empresas import nomes_b3
 from ridar.rag.query import (
     CompanyRef,
     KnowledgeBase,
@@ -212,7 +213,9 @@ def coletar(
         id_ = str(item["id"])
         tipo = str(item["tipo"])
         deve_recusar = bool(item["deve_recusar"])
-        filtros = resolve_filters(item["pergunta"], ticker=None, quarter=None, companies=companies)
+        filtros = resolve_filters(
+            item["pergunta"], ticker=None, quarter=None, companies=companies, nomes=nomes_b3()
+        )
         recusa = conhecimento.check(filtros)
         if recusa is not None:
             casos.append(Caso(id_, tipo, deve_recusar, recusa, origem))

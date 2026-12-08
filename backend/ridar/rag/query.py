@@ -161,18 +161,42 @@ def resolve_filters(
     companies: list[CompanyRef],
     nomes: Sequence[NomeEmpresa] = (),
 ) -> QueryFilters:
-    """Os campos do request têm prioridade; sem eles, o filtro sai da própria pergunta."""
-    resolved_ticker = ticker.upper() if ticker else find_ticker(question, companies)
+    """Os campos do request têm prioridade; sem eles, o filtro sai da própria pergunta.
+
+    "Empresa da base" = empresa do cadastro `companies`. Se a pergunta cita exatamente uma delas
+    (pelo código, pelo nome ou pelo primeiro nome), o ticker do filtro é a dela. Se cita duas ou
+    mais, não filtra: comparações entre empresas ficam para a etapa 9e. Empresas fora da base não
+    entram nesse conjunto: a checagem da base continua recusando como antes.
+    """
     resolved_quarter = parse_quarter(quarter) if quarter else find_quarter(question)
-    citadas: tuple[str, ...] = ()
-    if resolved_ticker is None and not ticker:
-        citadas = tuple(
-            dict.fromkeys(find_ticker_codes(question) + find_company_names(question, nomes))
+    fora_de_escopo = is_out_of_scope(question)
+    if ticker:
+        # O ticker do request prevalece, mesmo se a pergunta citar outra empresa.
+        return QueryFilters(
+            ticker=ticker.upper(),
+            quarter=resolved_quarter,
+            out_of_scope=fora_de_escopo,
+            empresas_citadas=(),
+        )
+    texto = find_ticker(question, companies)
+    citadas = tuple(
+        dict.fromkeys(find_ticker_codes(question) + find_company_names(question, nomes))
+    )
+    cadastro = {c.ticker for c in companies}
+    na_base = tuple(
+        dict.fromkeys(t for t in ([texto] if texto else []) + list(citadas) if t in cadastro)
+    )
+    if len(na_base) == 1:
+        return QueryFilters(
+            ticker=na_base[0],
+            quarter=resolved_quarter,
+            out_of_scope=fora_de_escopo,
+            empresas_citadas=(),
         )
     return QueryFilters(
-        ticker=resolved_ticker,
+        ticker=None,
         quarter=resolved_quarter,
-        out_of_scope=is_out_of_scope(question),
+        out_of_scope=fora_de_escopo,
         empresas_citadas=citadas,
     )
 

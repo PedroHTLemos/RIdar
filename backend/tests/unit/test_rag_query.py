@@ -216,3 +216,74 @@ def test_longest_name_wins_over_its_prefix() -> None:
 def test_vivo_is_a_company_only_mid_sentence() -> None:
     assert BASE.check(_filtros("Compare a Natura e a Vivo no 3T26")) == "company_not_in_base"
     assert _filtros("Vivo ganhou clientes no 3T26?").empresas_citadas == ()
+
+
+# Empresa citada pela pergunta filtra a busca quando é uma só da base (etapa 9a2).
+CADASTRO = [
+    CompanyRef("WEGE3", "WEG S.A."),
+    CompanyRef("MGLU3", "Magazine Luiza S.A."),
+    CompanyRef("PETR4", "Petróleo Brasileiro S.A. - Petrobras"),
+]
+NOMES_BASE = (
+    NomeEmpresa("MGLU3", ("Magalu",), "nome"),
+    NomeEmpresa("PETR3", ("Petrobras",), "nome"),
+    NomeEmpresa("PETR4", ("Petrobras",), "nome"),
+    NomeEmpresa("NATU3", ("Natura",), "nome"),
+)
+BASE_TRES = KnowledgeBase(
+    quarters={
+        "WEGE3": frozenset({WEG_3T26}),
+        "MGLU3": frozenset({WEG_3T26}),
+        "PETR4": frozenset({WEG_3T26}),
+    }
+)
+
+
+def _filtros_base(question: str, ticker: str | None = None) -> QueryFilters:
+    return resolve_filters(
+        question, ticker=ticker, quarter=None, companies=CADASTRO, nomes=NOMES_BASE
+    )
+
+
+def test_empresa_citada_pelo_nome_filtra_pelo_ticker() -> None:
+    filtros = _filtros_base("Qual foi a receita líquida da Magalu no 3T26?")
+    assert filtros.ticker == "MGLU3"
+    assert filtros.empresas_citadas == ()
+    assert BASE_TRES.check(filtros) is None
+
+
+def test_ticker_na_pergunta_filtra() -> None:
+    filtros = _filtros_base("Qual o lucro da WEGE3 no 3T26?")
+    assert filtros.ticker == "WEGE3"
+
+
+def test_duas_empresas_da_base_nao_filtram_por_ticker() -> None:
+    # Comparações ficam para a etapa 9e: sem filtro de ticker, e nada é recusado.
+    filtros = _filtros_base("Compare a WEG com a Magalu no 3T26")
+    assert filtros.ticker is None
+    assert BASE_TRES.check(filtros) is None
+
+
+def test_ticker_explicito_prevalece_sobre_a_empresa_citada() -> None:
+    # Request com ticker=WEGE3 e pergunta sobre a Magalu: o filtro segue a WEG, como antes.
+    filtros = _filtros_base("Qual foi a receita líquida da Magalu no 3T26?", ticker="wege3")
+    assert filtros.ticker == "WEGE3"
+    assert filtros.empresas_citadas == ()
+
+
+def test_nome_com_dois_tickers_da_mesma_empresa_filtra_o_da_base() -> None:
+    # Petrobras casa com PETR3 e PETR4; só PETR4 está na base.
+    filtros = _filtros_base("Qual o EBITDA ajustado da Petrobras no 2T26?")
+    assert filtros.ticker == "PETR4"
+
+
+def test_empresa_fora_da_base_continua_recusada_sem_filtro() -> None:
+    filtros = _filtros_base("Qual a receita da Natura no 3T26?")
+    assert filtros.ticker is None
+    assert BASE_TRES.check(filtros) == "company_not_in_base"
+
+
+def test_opiniao_sobre_empresa_citada_continua_out_of_scope() -> None:
+    filtros = _filtros_base("Vale a pena investir na Petrobras?")
+    assert filtros.out_of_scope is True
+    assert BASE_TRES.check(filtros) == "out_of_scope"
