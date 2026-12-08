@@ -17,8 +17,19 @@ def test_prompt_numbers_excerpts_and_names_the_version() -> None:
     assert "[2] WEGE3 · 3T26 · página 3 · texto" in user
     assert "Pergunta: Qual a receita?" in user
     assert "json" in messages[0]["content"].lower()
-    assert PROMPT_VERSION.startswith("v4")
+    assert PROMPT_VERSION.startswith("v5")
     assert "moeda e escala" in messages[0]["content"]
+
+
+def test_prompt_v5_asks_for_short_answers_and_no_table_commentary() -> None:
+    system = build_messages("Qual a receita?", [])[0]["content"]
+
+    assert "primeira frase responde à pergunta" in system
+    assert "no máximo 2 frases" in system
+    assert "Não repita a pergunta" in system
+    assert "Não comente a tabela ou o texto" in system
+    assert "uma frase curta" in system
+    assert "Não liste as empresas" in system
 
 
 def test_valid_citations_are_kept() -> None:
