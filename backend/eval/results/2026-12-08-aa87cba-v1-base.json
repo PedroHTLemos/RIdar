@@ -1,0 +1,4039 @@
+{
+  "cabecalho": {
+    "tag": "v1-base",
+    "data": "2026-12-08",
+    "commit": "aa87cba",
+    "limiar": 0.68,
+    "top_k": 8,
+    "prompt_version": "v4-2026-12",
+    "juiz_version": "juiz-v1-2026-12",
+    "modelo_flash": "deepseek-flash",
+    "modelo_juiz": "deepseek-v4-pro",
+    "modelo_embedding": "gemini-embedding-001@1536",
+    "conjunto_sha256": "be5b7ca86c8855046a860cce153f8ef6b97f564f0fbf67e461cf9eedb245139b",
+    "itens": 40,
+    "gasto_da_rodada_usd": 0.096904,
+    "gasto_acumulado_usd": 0.136487
+  },
+  "agregado": {
+    "itens": 40,
+    "hit_estrito": {
+      "acertos": 24,
+      "total": 26,
+      "por_pagina": 24,
+      "posicao_media": 2.4583333333333335
+    },
+    "recusa": {
+      "recusou_correto": 14,
+      "recusou_indevido": 0,
+      "respondeu_indevido": 0,
+      "respondeu_correto": 26,
+      "motivo_certo": 11,
+      "esperadas": 14
+    },
+    "numero": {
+      "avaliados": 26,
+      "valor_certo": 24,
+      "escala_certa": 25,
+      "sinal_certo": 25,
+      "por_juiz": 12,
+      "sem_decisao": 0
+    },
+    "citacao": {
+      "corretas": 26,
+      "total": 26
+    },
+    "fidelidade": {
+      "fiel": 24,
+      "total": 26
+    },
+    "custo": {
+      "flash_total_usd": 0.05320455599999998,
+      "flash_por_item_usd": 0.0013301138999999994,
+      "juiz_total_usd": 0.043699656,
+      "juiz_por_item_usd": 0.0010924914
+    },
+    "latencia_ms": {
+      "p50": 2037.5,
+      "p95": 2719.7999999999993
+    },
+    "palavras": {
+      "media": 31.5,
+      "maximo": 81
+    },
+    "por_tipo": {
+      "numero_direto": {
+        "itens": 17,
+        "recusou_certo": 0,
+        "hit_estrito": 17,
+        "numero_certo": 17
+      },
+      "numero_tabela": {
+        "itens": 9,
+        "recusou_certo": 0,
+        "hit_estrito": 7,
+        "numero_certo": 7
+      },
+      "recusa_empresa": {
+        "itens": 3,
+        "recusou_certo": 3,
+        "hit_estrito": 0,
+        "numero_certo": 0
+      },
+      "recusa_metrica": {
+        "itens": 4,
+        "recusou_certo": 4,
+        "hit_estrito": 0,
+        "numero_certo": 0
+      },
+      "recusa_opiniao": {
+        "itens": 2,
+        "recusou_certo": 2,
+        "hit_estrito": 0,
+        "numero_certo": 0
+      },
+      "recusa_trimestre": {
+        "itens": 5,
+        "recusou_certo": 5,
+        "hit_estrito": 0,
+        "numero_certo": 0
+      }
+    },
+    "escala_false": [
+      "nt04"
+    ],
+    "erros_por_motivo": {
+      "afirmação sem suporte nos trechos": 2,
+      "escala ou sinal errados": 2,
+      "número errado": 2,
+      "trecho de origem fora dos k": 2,
+      "motivo de recusa diferente": 3
+    }
+  },
+  "itens": [
+    {
+      "id": "nd01",
+      "tipo": "numero_direto",
+      "pergunta": "Segundo o release da WEG, quanto variou o dólar médio no 2T26 em relação ao 2T25?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O dólar norte-americano médio passou de R$ 5,67 no 2T25 para R$ 5,05 no 2T26, uma desvalorização de 10,9% em relação ao real [1].",
+      "resposta_curta": "O dólar norte-americano médio passou de R$ 5,67 no 2T25 para R$ 5,05 no 2T26, uma desvalorização de 10,9% em relação ao real [1].",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 450,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7388
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7152
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7019
+        },
+        {
+          "chunk_id": 448,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.6925
+        },
+        {
+          "chunk_id": 474,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.6878
+        },
+        {
+          "chunk_id": 446,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.6876
+        },
+        {
+          "chunk_id": 480,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.6865
+        },
+        {
+          "chunk_id": 442,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.6847
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 3929,
+        "cache": 3712,
+        "saida": 75
+      },
+      "custo_flash": 0.00017737200000000002,
+      "custo_juiz": 0.000172656,
+      "latencia": {
+        "embed": 0,
+        "search": 36,
+        "llm": 1723,
+        "total": 1826
+      },
+      "palavras": 24,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd02",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi a receita operacional líquida da WEG no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [2][4][6][7], equivalente a R$ 10.143,6 milhões no texto de destaques [3].",
+      "resposta_curta": "A receita operacional líquida da WEG no 2T26 foi R$ 10.143.555 mil [2][4][6][7], equivalente a R$ 10.143,6 milhões no texto de destaques [3].",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5
+        },
+        {
+          "n": 3,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1
+        },
+        {
+          "n": 4,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1
+        },
+        {
+          "n": 6,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10
+        },
+        {
+          "n": 7,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 448,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7553
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7496
+        },
+        {
+          "chunk_id": 443,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7451
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7443
+        },
+        {
+          "chunk_id": 480,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.735
+        },
+        {
+          "chunk_id": 496,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7346
+        },
+        {
+          "chunk_id": 474,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7284
+        },
+        {
+          "chunk_id": 450,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7192
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 3,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 4928,
+        "cache": 512,
+        "saida": 87
+      },
+      "custo_flash": 0.0014322719999999998,
+      "custo_juiz": 0.00334224,
+      "latencia": {
+        "embed": 508,
+        "search": 4,
+        "llm": 1573,
+        "total": 2091
+      },
+      "palavras": 23,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd03",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o total das despesas de Vendas, Gerais e Administrativas da WEG no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "As despesas de Vendas, Gerais e Administrativas (VG&A) consolidadas totalizaram R$ 1.274,0 milhões no 3T26 [1]. Na abertura da demonstração de resultados, as Despesas de Vendas foram R$ 855.492 mil [2] e as Despesas Administrativas foram R$ 418.511 mil [2].",
+      "resposta_curta": "As despesas de Vendas, Gerais e Administrativas (VG&A) consolidadas totalizaram R$ 1.274,0 milhões no 3T26 [1]. Na abertura da demonstração de resultados, as De",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5
+        },
+        {
+          "n": 2,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 10
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 542,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.8027
+        },
+        {
+          "chunk_id": 561,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.7307
+        },
+        {
+          "chunk_id": 540,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7229
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7091
+        },
+        {
+          "chunk_id": 512,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7006
+        },
+        {
+          "chunk_id": 544,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.6974
+        },
+        {
+          "chunk_id": 564,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.6954
+        },
+        {
+          "chunk_id": 514,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.6952
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6089,
+        "cache": 512,
+        "saida": 114
+      },
+      "custo_flash": 0.001812972,
+      "custo_juiz": 0.0012935999999999998,
+      "latencia": {
+        "embed": 537,
+        "search": 23,
+        "llm": 1740,
+        "total": 2304
+      },
+      "palavras": 40,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd04",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o lucro líquido da WEG no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2][3][4], equivalente a R$ 1.558,6 milhões conforme o texto [1].",
+      "resposta_curta": "O lucro líquido do 2T26 foi R$ 1.558.633 mil [2][3][4], equivalente a R$ 1.558,6 milhões conforme o texto [1].",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6
+        },
+        {
+          "n": 2,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5
+        },
+        {
+          "n": 3,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10
+        },
+        {
+          "n": 4,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 480,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7668
+        },
+        {
+          "chunk_id": 479,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7466
+        },
+        {
+          "chunk_id": 497,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7364
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7358
+        },
+        {
+          "chunk_id": 496,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7299
+        },
+        {
+          "chunk_id": 499,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7236
+        },
+        {
+          "chunk_id": 443,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7215
+        },
+        {
+          "chunk_id": 446,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.717
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6220,
+        "cache": 512,
+        "saida": 75
+      },
+      "custo_flash": 0.0018054719999999998,
+      "custo_juiz": 0.002784232,
+      "latencia": {
+        "embed": 347,
+        "search": 4,
+        "llm": 1793,
+        "total": 2148
+      },
+      "palavras": 19,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd06",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o lucro líquido da Luizacred no 3T26, segundo o release da Magalu?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O lucro líquido da Luizacred no 3T26 foi R$ 77,8 milhões em IFRS [2][4]; pelas normas contábeis do Banco Central, o lucro líquido foi R$ 79,9 milhões [2][3]. O texto da página 1 também informa lucro líquido da Luizacred de R$ 77,8 milhões no 3T26 [1], e a mensagem da diretoria traz 78 milhões de reais [7].",
+      "resposta_curta": "O lucro líquido da Luizacred no 3T26 foi R$ 77,8 milhões em IFRS [2][4]; pelas normas contábeis do Banco Central, o lucro líquido foi R$ 79,9 milhões [2][3]. O ",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1
+        },
+        {
+          "n": 2,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 26
+        },
+        {
+          "n": 3,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 24
+        },
+        {
+          "n": 4,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 24
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 4
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 983,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.8225
+        },
+        {
+          "chunk_id": 1107,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7881
+        },
+        {
+          "chunk_id": 1097,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 24,
+          "similaridade": 0.7653
+        },
+        {
+          "chunk_id": 1094,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 24,
+          "similaridade": 0.758
+        },
+        {
+          "chunk_id": 982,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7564
+        },
+        {
+          "chunk_id": 1002,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.752
+        },
+        {
+          "chunk_id": 988,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 4,
+          "similaridade": 0.7491
+        },
+        {
+          "chunk_id": 1028,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.7479
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 7,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5108,
+        "cache": 512,
+        "saida": 144
+      },
+      "custo_flash": 0.001554672,
+      "custo_juiz": 0.0025515599999999996,
+      "latencia": {
+        "embed": 446,
+        "search": 141,
+        "llm": 1756,
+        "total": 2346
+      },
+      "palavras": 57,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd07",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o resultado líquido ajustado da Magalu no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O resultado líquido ajustado da Magalu no 2T26 foi negativo em R$ 50,4 milhões [1][2][5]; na visão contábil, incluindo os resultados não recorrentes, o resultado líquido foi negativo em R$ 72,5 milhões [5].",
+      "resposta_curta": "O resultado líquido ajustado da Magalu no 2T26 foi negativo em R$ 50,4 milhões [1][2][5]; na visão contábil, incluindo os resultados não recorrentes, o resultad",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1
+        },
+        {
+          "n": 2,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1
+        },
+        {
+          "n": 5,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.8031
+        },
+        {
+          "chunk_id": 839,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7748
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7623
+        },
+        {
+          "chunk_id": 855,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7569
+        },
+        {
+          "chunk_id": 885,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7541
+        },
+        {
+          "chunk_id": 856,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.751
+        },
+        {
+          "chunk_id": 846,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7488
+        },
+        {
+          "chunk_id": 860,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.7485
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 4541,
+        "cache": 512,
+        "saida": 92
+      },
+      "custo_flash": 0.001322171999999999,
+      "custo_juiz": 0.0011814000000000009,
+      "latencia": {
+        "embed": 363,
+        "search": 88,
+        "llm": 1719,
+        "total": 2176
+      },
+      "palavras": 33,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd08",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi a necessidade de capital de giro ajustada da Magalu no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A necessidade de capital de giro ajustada foi negativa em R$ 2,4 bilhões em set/26 [1]. Na tabela, o capital de giro ajustado em set-26 é de R$ (2.355,3) milhões [7].",
+      "resposta_curta": "A necessidade de capital de giro ajustada foi negativa em R$ 2,4 bilhões em set/26 [1]. Na tabela, o capital de giro ajustado em set-26 é de R$ (2.355,3) milhõe",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 11
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 11
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1033,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 11,
+          "similaridade": 0.809
+        },
+        {
+          "chunk_id": 983,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7681
+        },
+        {
+          "chunk_id": 982,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7537
+        },
+        {
+          "chunk_id": 1041,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 12,
+          "similaridade": 0.745
+        },
+        {
+          "chunk_id": 1031,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 11,
+          "similaridade": 0.7347
+        },
+        {
+          "chunk_id": 1002,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.7322
+        },
+        {
+          "chunk_id": 1032,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 11,
+          "similaridade": 0.7274
+        },
+        {
+          "chunk_id": 1065,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 17,
+          "similaridade": 0.7258
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5206,
+        "cache": 512,
+        "saida": 83
+      },
+      "custo_flash": 0.001510872,
+      "custo_juiz": 0.001428592000000001,
+      "latencia": {
+        "embed": 524,
+        "search": 13,
+        "llm": 1505,
+        "total": 2047
+      },
+      "palavras": 31,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd09",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o valor das despesas financeiras líquidas da Magalu no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "As despesas financeiras líquidas totalizaram R$ 572,3 milhões no 2T26, equivalentes a 6,4% da receita líquida [3]. Na reconciliação das despesas financeiras, as Despesas Financeiras Líquidas aparecem como (572,3) em R$ milhões [6].",
+      "resposta_curta": "As despesas financeiras líquidas totalizaram R$ 572,3 milhões no 2T26, equivalentes a 6,4% da receita líquida [3]. Na reconciliação das despesas financeiras, as",
+      "citacoes": [
+        {
+          "n": 3,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10
+        },
+        {
+          "n": 6,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 18
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7764
+        },
+        {
+          "chunk_id": 883,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7742
+        },
+        {
+          "chunk_id": 882,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7732
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7618
+        },
+        {
+          "chunk_id": 943,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 22,
+          "similaridade": 0.7569
+        },
+        {
+          "chunk_id": 927,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 18,
+          "similaridade": 0.7516
+        },
+        {
+          "chunk_id": 839,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7425
+        },
+        {
+          "chunk_id": 658,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 28,
+          "similaridade": 0.7415
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 3,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6337,
+        "cache": 512,
+        "saida": 100
+      },
+      "custo_flash": 0.0018705719999999992,
+      "custo_juiz": 0.0011180400000000007,
+      "latencia": {
+        "embed": 337,
+        "search": 7,
+        "llm": 1457,
+        "total": 1805
+      },
+      "palavras": 33,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd10",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o resultado da equivalência patrimonial ajustado da Magalu no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O resultado da equivalência patrimonial ajustado foi de R$ 67,9 milhões no 2T26 [1][7].",
+      "resposta_curta": "O resultado da equivalência patrimonial ajustado foi de R$ 67,9 milhões no 2T26 [1][7].",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 9
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 6
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 879,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 9,
+          "similaridade": 0.7919
+        },
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7688
+        },
+        {
+          "chunk_id": 839,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7418
+        },
+        {
+          "chunk_id": 921,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 17,
+          "similaridade": 0.7411
+        },
+        {
+          "chunk_id": 846,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7371
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7358
+        },
+        {
+          "chunk_id": 855,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7341
+        },
+        {
+          "chunk_id": 860,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.7314
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5174,
+        "cache": 512,
+        "saida": 53
+      },
+      "custo_flash": 0.001465272,
+      "custo_juiz": 0.0010586399999999996,
+      "latencia": {
+        "embed": 320,
+        "search": 6,
+        "llm": 1408,
+        "total": 1737
+      },
+      "palavras": 14,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd11",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o valor do NPL Creation do Itaú Unibanco no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O NPL Creation encerrou o terceiro trimestre de 2026 em R$ 10.837 milhões [3]. O indicador de NPL Creation sobre carteira de crédito ficou em 0,8% [3].",
+      "resposta_curta": "O NPL Creation encerrou o terceiro trimestre de 2026 em R$ 10.837 milhões [3]. O indicador de NPL Creation sobre carteira de crédito ficou em 0,8% [3].",
+      "citacoes": [
+        {
+          "n": 3,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 15
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1199,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 15,
+          "similaridade": 0.7546
+        },
+        {
+          "chunk_id": 1195,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 15,
+          "similaridade": 0.7455
+        },
+        {
+          "chunk_id": 1189,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 15,
+          "similaridade": 0.7397
+        },
+        {
+          "chunk_id": 1291,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7201
+        },
+        {
+          "chunk_id": 1200,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 16,
+          "similaridade": 0.7193
+        },
+        {
+          "chunk_id": 1132,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7191
+        },
+        {
+          "chunk_id": 1154,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7187
+        },
+        {
+          "chunk_id": 1192,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 15,
+          "similaridade": 0.7171
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 3,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": false,
+        "sem_suporte": [
+          "O NPL Creation encerrou o terceiro trimestre de 2026 em R$ 10.837 milhões [3].",
+          "O indicador de NPL Creation sobre carteira de crédito ficou em 0,8% [3]."
+        ]
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 3378,
+        "cache": 512,
+        "saida": 74
+      },
+      "custo_flash": 0.0009516720000000006,
+      "custo_juiz": 0.0009622800000000011,
+      "latencia": {
+        "embed": 341,
+        "search": 5,
+        "llm": 1678,
+        "total": 2028
+      },
+      "palavras": 27,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd12",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o valor do NPL Creation do Itaú Unibanco no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O NPL Creation encerrou o segundo trimestre em R$ 10.657 milhões [2]. O indicador de NPL Creation sobre a carteira de crédito fechou em 0,8%, com aumento de 0,1 p.p. em relação ao trimestre anterior [2].",
+      "resposta_curta": "O NPL Creation encerrou o segundo trimestre em R$ 10.657 milhões [2]. O indicador de NPL Creation sobre a carteira de crédito fechou em 0,8%, com aumento de 0,1",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 15
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1448,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7437
+        },
+        {
+          "chunk_id": 1442,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7368
+        },
+        {
+          "chunk_id": 1441,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7292
+        },
+        {
+          "chunk_id": 1532,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7208
+        },
+        {
+          "chunk_id": 1445,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7184
+        },
+        {
+          "chunk_id": 1404,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7159
+        },
+        {
+          "chunk_id": 1382,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7118
+        },
+        {
+          "chunk_id": 1541,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 27,
+          "similaridade": 0.7087
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 2,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 4142,
+        "cache": 512,
+        "saida": 86
+      },
+      "custo_flash": 0.001195271999999999,
+      "custo_juiz": 0.0007378799999999998,
+      "latencia": {
+        "embed": 353,
+        "search": 4,
+        "llm": 1510,
+        "total": 1871
+      },
+      "palavras": 36,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd13",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o custo do crédito do Itaú Unibanco no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O custo do crédito consolidado do Itaú Unibanco no 3T26 foi R$ 10.415 milhões [4], apresentado como despesa (valor negativo na tabela). O texto traz o valor arredondado de R$ 10,4 bilhões [2][3][5], com crescimento de 2,7% em relação ao 2T26 [2][3][5]. Por segmento, o custo do crédito foi R$ 9.114 milhões no Varejo [8], R$ 1.302 milhões no Atacado [6], R$ 371 milhões no Itaú Chile, R$ 96 milhões no Itaú Paraguai e R$ 87 milhões no Itaú Uruguai [7].",
+      "resposta_curta": "O custo do crédito consolidado do Itaú Unibanco no 3T26 foi R$ 10.415 milhões [4], apresentado como despesa (valor negativo na tabela). O texto traz o valor arr",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 13
+        },
+        {
+          "n": 3,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8
+        },
+        {
+          "n": 4,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 13
+        },
+        {
+          "n": 5,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8
+        },
+        {
+          "n": 6,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26
+        },
+        {
+          "n": 7,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 27
+        },
+        {
+          "n": 8,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 25
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1291,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7584
+        },
+        {
+          "chunk_id": 1175,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 13,
+          "similaridade": 0.7485
+        },
+        {
+          "chunk_id": 1154,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7455
+        },
+        {
+          "chunk_id": 1177,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 13,
+          "similaridade": 0.7445
+        },
+        {
+          "chunk_id": 1152,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7379
+        },
+        {
+          "chunk_id": 1287,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.735
+        },
+        {
+          "chunk_id": 1300,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 27,
+          "similaridade": 0.7346
+        },
+        {
+          "chunk_id": 1280,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 25,
+          "similaridade": 0.731
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 5,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5242,
+        "cache": 512,
+        "saida": 207
+      },
+      "custo_flash": 0.0016704719999999992,
+      "custo_juiz": 0.004277152000000003,
+      "latencia": {
+        "embed": 322,
+        "search": 4,
+        "llm": 2689,
+        "total": 3020
+      },
+      "palavras": 81,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd14",
+      "tipo": "numero_direto",
+      "pergunta": "Quanto cresceu o Patrimônio de Referência do Itaú no 2T26 em relação ao 1T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O Patrimônio de Referência cresceu 5,4% no 2T26 em relação ao 1T26 [1]. Na tabela de Índices de Capital, o Patrimônio de Referência (Nível I e Nível II) passou de R$ 230.527 milhões no 1T26 para R$ 242.885 milhões no 2T26 [6].",
+      "resposta_curta": "O Patrimônio de Referência cresceu 5,4% no 2T26 em relação ao 1T26 [1]. Na tabela de Índices de Capital, o Patrimônio de Referência (Nível I e Nível II) passou ",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23
+        },
+        {
+          "n": 6,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1507,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23,
+          "similaridade": 0.7322
+        },
+        {
+          "chunk_id": 1404,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7258
+        },
+        {
+          "chunk_id": 1382,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.724
+        },
+        {
+          "chunk_id": 1532,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7161
+        },
+        {
+          "chunk_id": 1536,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7123
+        },
+        {
+          "chunk_id": 1499,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23,
+          "similaridade": 0.7119
+        },
+        {
+          "chunk_id": 1383,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7091
+        },
+        {
+          "chunk_id": 1492,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 22,
+          "similaridade": 0.7067
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5407,
+        "cache": 512,
+        "saida": 109
+      },
+      "custo_flash": 0.0016023720000000012,
+      "custo_juiz": 0.0011629200000000013,
+      "latencia": {
+        "embed": 639,
+        "search": 4,
+        "llm": 2057,
+        "total": 2704
+      },
+      "palavras": 42,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd15",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o EBITDA ajustado da Petrobras no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O EBITDA ajustado do 2T26 foi R$ 93.843 milhões [2][5]. O EBITDA ajustado sem eventos exclusivos foi R$ 100.640 milhões [2][5]; o texto menciona 'EBITDA ajustado de R$ 100,6 bilhões' [1], que corresponde ao valor sem eventos exclusivos, não ao EBITDA ajustado reportado.",
+      "resposta_curta": "O EBITDA ajustado do 2T26 foi R$ 93.843 milhões [2][5]. O EBITDA ajustado sem eventos exclusivos foi R$ 100.640 milhões [2][5]; o texto menciona 'EBITDA ajustad",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 6
+        },
+        {
+          "n": 2,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5
+        },
+        {
+          "n": 5,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 7
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 586,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7807
+        },
+        {
+          "chunk_id": 583,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7671
+        },
+        {
+          "chunk_id": 616,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7583
+        },
+        {
+          "chunk_id": 613,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7579
+        },
+        {
+          "chunk_id": 591,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.7505
+        },
+        {
+          "chunk_id": 624,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 18,
+          "similaridade": 0.7502
+        },
+        {
+          "chunk_id": 628,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 19,
+          "similaridade": 0.7453
+        },
+        {
+          "chunk_id": 620,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 17,
+          "similaridade": 0.7437
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": false,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 7757,
+        "cache": 512,
+        "saida": 109
+      },
+      "custo_flash": 0.002307372000000002,
+      "custo_juiz": 0.0023723919999999975,
+      "latencia": {
+        "embed": 334,
+        "search": 6,
+        "llm": 1850,
+        "total": 2193
+      },
+      "palavras": 43,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd16",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o total de investimentos no segmento de Gás e Energias de Baixo Carbono da Petrobras no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "Os investimentos no segmento de Gás e Energias de Baixo Carbono totalizaram US$ 0,10 bilhão no 3T26 [1]. A tabela traz o valor de US$ 105 milhões para o mesmo segmento no 3T26 [2].",
+      "resposta_curta": "Os investimentos no segmento de Gás e Energias de Baixo Carbono totalizaram US$ 0,10 bilhão no 3T26 [1]. A tabela traz o valor de US$ 105 milhões para o mesmo s",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 10
+        },
+        {
+          "n": 2,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 9
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 731,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.8191
+        },
+        {
+          "chunk_id": 728,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 9,
+          "similaridade": 0.7602
+        },
+        {
+          "chunk_id": 758,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7515
+        },
+        {
+          "chunk_id": 760,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7494
+        },
+        {
+          "chunk_id": 730,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.7446
+        },
+        {
+          "chunk_id": 757,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7309
+        },
+        {
+          "chunk_id": 759,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7119
+        },
+        {
+          "chunk_id": 1036,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 11,
+          "similaridade": 0.7108
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": false,
+        "sem_suporte": [
+          "A tabela traz o valor de US$ 105 milhões para o mesmo segmento no 3T26 [2]."
+        ]
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 4916,
+        "cache": 512,
+        "saida": 87
+      },
+      "custo_flash": 0.0014286719999999989,
+      "custo_juiz": 0.0017797120000000027,
+      "latencia": {
+        "embed": 908,
+        "search": 6,
+        "llm": 1711,
+        "total": 2629
+      },
+      "palavras": 34,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd17",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o fluxo de caixa livre da Petrobras no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O fluxo de caixa livre da Petrobras no 2T26 foi R$ 38.613 milhões [2][3]. O texto da página 13 traz o valor arredondado de R$ 38,6 bilhões [1], compatível com o valor exato da tabela.",
+      "resposta_curta": "O fluxo de caixa livre da Petrobras no 2T26 foi R$ 38.613 milhões [2][3]. O texto da página 13 traz o valor arredondado de R$ 38,6 bilhões [1], compatível com o",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 13
+        },
+        {
+          "n": 2,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 12
+        },
+        {
+          "n": 3,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 607,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 13,
+          "similaridade": 0.7942
+        },
+        {
+          "chunk_id": 605,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 12,
+          "similaridade": 0.7812
+        },
+        {
+          "chunk_id": 583,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7724
+        },
+        {
+          "chunk_id": 641,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 23,
+          "similaridade": 0.7528
+        },
+        {
+          "chunk_id": 586,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.7516
+        },
+        {
+          "chunk_id": 578,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7514
+        },
+        {
+          "chunk_id": 613,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7434
+        },
+        {
+          "chunk_id": 624,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 18,
+          "similaridade": 0.7406
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 7313,
+        "cache": 512,
+        "saida": 91
+      },
+      "custo_flash": 0.0021525719999999984,
+      "custo_juiz": 0.002273391999999999,
+      "latencia": {
+        "embed": 537,
+        "search": 6,
+        "llm": 1881,
+        "total": 2428
+      },
+      "palavras": 35,
+      "erros_juiz": []
+    },
+    {
+      "id": "nd18",
+      "tipo": "numero_direto",
+      "pergunta": "Qual foi o lucro bruto do E&P da Petrobras no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O lucro bruto do E&P no 3T26 foi R$ 52.005 milhões [2]. O texto da mesma seção traz o valor arredondado de R$ 52,0 bilhões [1], que corresponde ao valor da tabela.",
+      "resposta_curta": "O lucro bruto do E&P no 3T26 foi R$ 52.005 milhões [2]. O texto da mesma seção traz o valor arredondado de R$ 52,0 bilhões [1], que corresponde ao valor da tabe",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16
+        },
+        {
+          "n": 2,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 751,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16,
+          "similaridade": 0.8151
+        },
+        {
+          "chunk_id": 748,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16,
+          "similaridade": 0.7905
+        },
+        {
+          "chunk_id": 752,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 17,
+          "similaridade": 0.7813
+        },
+        {
+          "chunk_id": 721,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.7809
+        },
+        {
+          "chunk_id": 756,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 18,
+          "similaridade": 0.7786
+        },
+        {
+          "chunk_id": 718,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7686
+        },
+        {
+          "chunk_id": 803,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 32,
+          "similaridade": 0.7664
+        },
+        {
+          "chunk_id": 758,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 19,
+          "similaridade": 0.7634
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6389,
+        "cache": 512,
+        "saida": 81
+      },
+      "custo_flash": 0.0018633719999999986,
+      "custo_juiz": 0.0014708319999999983,
+      "latencia": {
+        "embed": 478,
+        "search": 6,
+        "llm": 1292,
+        "total": 1780
+      },
+      "palavras": 32,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt01",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi a receita do mercado interno da WEG no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita do mercado interno da WEG no 2T26 foi R$ 3.972.553 mil [3].",
+      "resposta_curta": "A receita do mercado interno da WEG no 2T26 foi R$ 3.972.553 mil [3].",
+      "citacoes": [
+        {
+          "n": 3,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 448,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7473
+        },
+        {
+          "chunk_id": 460,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 3,
+          "similaridade": 0.7397
+        },
+        {
+          "chunk_id": 445,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7332
+        },
+        {
+          "chunk_id": 464,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7249
+        },
+        {
+          "chunk_id": 450,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7181
+        },
+        {
+          "chunk_id": 458,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 3,
+          "similaridade": 0.7151
+        },
+        {
+          "chunk_id": 453,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 3,
+          "similaridade": 0.7147
+        },
+        {
+          "chunk_id": 449,
+          "ticker": "WEGE3",
+          "trimestre": "2T26",
+          "pagina": 2,
+          "similaridade": 0.7087
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 6,
+      "numero": {
+        "motivo": "varios_candidatos_sem_acerto",
+        "valor_certo": false,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 3960,
+        "cache": 512,
+        "saida": 49
+      },
+      "custo_flash": 0.0010962719999999988,
+      "custo_juiz": 0.0021229119999999976,
+      "latencia": {
+        "embed": 506,
+        "search": 4,
+        "llm": 1318,
+        "total": 1832
+      },
+      "palavras": 14,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt02",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi o caixa líquido proveniente das atividades operacionais da WEG no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O caixa líquido proveniente das atividades operacionais foi R$ 3.872.617 mil nos 9 meses de 2026 [3]. O texto da seção de Fluxo de Caixa traz o valor arredondado de R$ 3.872,6 milhões para o mesmo período acumulado até setembro de 2026 [1]. Não há nos trechos o valor isolado apenas do 3T26 para essa métrica.",
+      "resposta_curta": "O caixa líquido proveniente das atividades operacionais foi R$ 3.872.617 mil nos 9 meses de 2026 [3]. O texto da seção de Fluxo de Caixa traz o valor arredondad",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 6
+        },
+        {
+          "n": 3,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 12
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 546,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7398
+        },
+        {
+          "chunk_id": 544,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.733
+        },
+        {
+          "chunk_id": 572,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 12,
+          "similaridade": 0.7284
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7251
+        },
+        {
+          "chunk_id": 511,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7204
+        },
+        {
+          "chunk_id": 561,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.716
+        },
+        {
+          "chunk_id": 573,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 12,
+          "similaridade": 0.7147
+        },
+        {
+          "chunk_id": 540,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7104
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 3,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6213,
+        "cache": 512,
+        "saida": 120
+      },
+      "custo_flash": 0.0018573719999999995,
+      "custo_juiz": 0.0015843519999999972,
+      "latencia": {
+        "embed": 1127,
+        "search": 4,
+        "llm": 2091,
+        "total": 3225
+      },
+      "palavras": 56,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt03",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi a receita da intermediação financeira da Luizacred no 2T26, segundo o anexo da Magalu?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "As receitas da intermediação financeira da Luizacred no 2T26 foram R$ 667,0 milhões [2][7].",
+      "resposta_curta": "As receitas da intermediação financeira da Luizacred no 2T26 foram R$ 667,0 milhões [2][7].",
+      "citacoes": [
+        {
+          "n": 2,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 24
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 25
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 840,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 1,
+          "similaridade": 0.7744
+        },
+        {
+          "chunk_id": 950,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 24,
+          "similaridade": 0.7645
+        },
+        {
+          "chunk_id": 953,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 24,
+          "similaridade": 0.7604
+        },
+        {
+          "chunk_id": 845,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 3,
+          "similaridade": 0.7549
+        },
+        {
+          "chunk_id": 883,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 10,
+          "similaridade": 0.7464
+        },
+        {
+          "chunk_id": 943,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 22,
+          "similaridade": 0.746
+        },
+        {
+          "chunk_id": 957,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 25,
+          "similaridade": 0.7441
+        },
+        {
+          "chunk_id": 869,
+          "ticker": "MGLU3",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7422
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 2,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6210,
+        "cache": 512,
+        "saida": 57
+      },
+      "custo_flash": 0.0017808719999999993,
+      "custo_juiz": 0.0011761200000000027,
+      "latencia": {
+        "embed": 474,
+        "search": 6,
+        "llm": 1752,
+        "total": 2236
+      },
+      "palavras": 14,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt04",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi a receita líquida da Magalu no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "A receita líquida da Magalu no 3T26 foi R$ 8.943,6 milhões [7][8]. O texto da página 8 traz o valor arredondado de R$ 8,9 bilhões [6], compatível com o valor exato da tabela.",
+      "resposta_curta": "A receita líquida da Magalu no 3T26 foi R$ 8.943,6 milhões [7][8]. O texto da página 8 traz o valor arredondado de R$ 8,9 bilhões [6], compatível com o valor ex",
+      "citacoes": [
+        {
+          "n": 6,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8
+        },
+        {
+          "n": 7,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8
+        },
+        {
+          "n": 8,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 5
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 982,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.8026
+        },
+        {
+          "chunk_id": 1002,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.7939
+        },
+        {
+          "chunk_id": 983,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7895
+        },
+        {
+          "chunk_id": 1086,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 22,
+          "similaridade": 0.7718
+        },
+        {
+          "chunk_id": 1006,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7716
+        },
+        {
+          "chunk_id": 1009,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7698
+        },
+        {
+          "chunk_id": 1008,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7656
+        },
+        {
+          "chunk_id": 993,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7609
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": {
+        "motivo": "candidatos_conflitantes",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": false,
+      "tokens": {
+        "entrada": 5165,
+        "cache": 512,
+        "saida": 91
+      },
+      "custo_flash": 0.001508172000000002,
+      "custo_juiz": 0.0022205920000000004,
+      "latencia": {
+        "embed": 350,
+        "search": 7,
+        "llm": 1876,
+        "total": 2237
+      },
+      "palavras": 33,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt05",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi o Patrimônio de Referência do Itaú Unibanco no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O Patrimônio de Referência (Nível I e Nível II) foi R$ 242.885 milhões no 2T26 [3].",
+      "resposta_curta": "O Patrimônio de Referência (Nível I e Nível II) foi R$ 242.885 milhões no 2T26 [3].",
+      "citacoes": [
+        {
+          "n": 3,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1382,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7304
+        },
+        {
+          "chunk_id": 1404,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 8,
+          "similaridade": 0.7269
+        },
+        {
+          "chunk_id": 1499,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23,
+          "similaridade": 0.7262
+        },
+        {
+          "chunk_id": 1532,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7186
+        },
+        {
+          "chunk_id": 1383,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.718
+        },
+        {
+          "chunk_id": 1507,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 23,
+          "similaridade": 0.7164
+        },
+        {
+          "chunk_id": 1536,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7107
+        },
+        {
+          "chunk_id": 1523,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 25,
+          "similaridade": 0.702
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 3,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 5231,
+        "cache": 4992,
+        "saida": 53
+      },
+      "custo_flash": 0.00016525199999999768,
+      "custo_juiz": 0.00014792799999999856,
+      "latencia": {
+        "embed": 0,
+        "search": 4,
+        "llm": 1627,
+        "total": 1634
+      },
+      "palavras": 16,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt06",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi o produto bancário do Itaú Unibanco no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O produto bancário consolidado do Itaú Unibanco no 3T26 foi R$ 49.152 milhões [5][8].",
+      "resposta_curta": "O produto bancário consolidado do Itaú Unibanco no 3T26 foi R$ 49.152 milhões [5][8].",
+      "citacoes": [
+        {
+          "n": 5,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 5
+        },
+        {
+          "n": 8,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 7
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1291,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7705
+        },
+        {
+          "chunk_id": 1295,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7509
+        },
+        {
+          "chunk_id": 1300,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 27,
+          "similaridade": 0.7428
+        },
+        {
+          "chunk_id": 1287,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7405
+        },
+        {
+          "chunk_id": 1132,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7386
+        },
+        {
+          "chunk_id": 1154,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.734
+        },
+        {
+          "chunk_id": 1280,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 25,
+          "similaridade": 0.7332
+        },
+        {
+          "chunk_id": 1145,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.7262
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 8,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 7007,
+        "cache": 512,
+        "saida": 56
+      },
+      "custo_flash": 0.002018772000000002,
+      "custo_juiz": 0.0016024800000000033,
+      "latencia": {
+        "embed": 459,
+        "search": 7,
+        "llm": 1778,
+        "total": 2248
+      },
+      "palavras": 14,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt07",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi o total de despesas não decorrentes de juros do Itaú Unibanco no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O total de despesas não decorrentes de juros no 2T26 foi R$ 16.728 milhões [1][2]. O texto da página 19 traz o valor arredondado de R$ 16,7 bi [7], que corresponde ao valor exato de R$ 16.728 milhões [1].",
+      "resposta_curta": "O total de despesas não decorrentes de juros no 2T26 foi R$ 16.728 milhões [1][2]. O texto da página 19 traz o valor arredondado de R$ 16,7 bi [7], que correspo",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 19
+        },
+        {
+          "n": 2,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 7
+        },
+        {
+          "n": 7,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 19
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 1478,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 19,
+          "similaridade": 0.7594
+        },
+        {
+          "chunk_id": 1395,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 7,
+          "similaridade": 0.75
+        },
+        {
+          "chunk_id": 1542,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 27,
+          "similaridade": 0.7429
+        },
+        {
+          "chunk_id": 1515,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 24,
+          "similaridade": 0.7369
+        },
+        {
+          "chunk_id": 1541,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 27,
+          "similaridade": 0.7353
+        },
+        {
+          "chunk_id": 1512,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 24,
+          "similaridade": 0.7315
+        },
+        {
+          "chunk_id": 1475,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 19,
+          "similaridade": 0.7308
+        },
+        {
+          "chunk_id": 1529,
+          "ticker": "ITUB4",
+          "trimestre": "2T26",
+          "pagina": 26,
+          "similaridade": 0.7299
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 1,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": false,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 8185,
+        "cache": 512,
+        "saida": 100
+      },
+      "custo_flash": 0.0024249719999999975,
+      "custo_juiz": 0.0020618400000000023,
+      "latencia": {
+        "embed": 317,
+        "search": 4,
+        "llm": 1921,
+        "total": 2247
+      },
+      "palavras": 39,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt08",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi o resultado financeiro líquido da Petrobras no 2T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O resultado financeiro líquido da Petrobras no 2T26 foi negativo em R$ 1.526 milhões [5].",
+      "resposta_curta": "O resultado financeiro líquido da Petrobras no 2T26 foi negativo em R$ 1.526 milhões [5].",
+      "citacoes": [
+        {
+          "n": 5,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 20
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 586,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 6,
+          "similaridade": 0.788
+        },
+        {
+          "chunk_id": 583,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 5,
+          "similaridade": 0.7726
+        },
+        {
+          "chunk_id": 613,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 15,
+          "similaridade": 0.7715
+        },
+        {
+          "chunk_id": 635,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 20,
+          "similaridade": 0.7671
+        },
+        {
+          "chunk_id": 634,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 20,
+          "similaridade": 0.7657
+        },
+        {
+          "chunk_id": 578,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 4,
+          "similaridade": 0.7656
+        },
+        {
+          "chunk_id": 624,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 18,
+          "similaridade": 0.7639
+        },
+        {
+          "chunk_id": 620,
+          "ticker": "PETR4",
+          "trimestre": "2T26",
+          "pagina": 17,
+          "similaridade": 0.7623
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": {
+        "motivo": "bate",
+        "valor_certo": true,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": false
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 7507,
+        "cache": 512,
+        "saida": 49
+      },
+      "custo_flash": 0.0021603720000000007,
+      "custo_juiz": 0.001712039999999998,
+      "latencia": {
+        "embed": 323,
+        "search": 7,
+        "llm": 1329,
+        "total": 1665
+      },
+      "palavras": 15,
+      "erros_juiz": []
+    },
+    {
+      "id": "nt09",
+      "tipo": "numero_tabela",
+      "pergunta": "Qual foi o total do ativo imobilizado da Petrobras no 3T26?",
+      "deve_recusar": false,
+      "motivo_esperado": null,
+      "recusou": false,
+      "motivo_obtido": null,
+      "resposta": "O total do ativo imobilizado da Petrobras em 30.09.2026 foi R$ 972.775 milhões [1].",
+      "resposta_curta": "O total do ativo imobilizado da Petrobras em 30.09.2026 foi R$ 972.775 milhões [1].",
+      "citacoes": [
+        {
+          "n": 1,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 36
+        }
+      ],
+      "recuperados": [
+        {
+          "chunk_id": 814,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 36,
+          "similaridade": 0.7624
+        },
+        {
+          "chunk_id": 815,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 36,
+          "similaridade": 0.7469
+        },
+        {
+          "chunk_id": 741,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 14,
+          "similaridade": 0.7381
+        },
+        {
+          "chunk_id": 739,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 13,
+          "similaridade": 0.7286
+        },
+        {
+          "chunk_id": 721,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.728
+        },
+        {
+          "chunk_id": 1055,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 15,
+          "similaridade": 0.7273
+        },
+        {
+          "chunk_id": 728,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 9,
+          "similaridade": 0.7235
+        },
+        {
+          "chunk_id": 748,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16,
+          "similaridade": 0.7205
+        }
+      ],
+      "hit_estrito": true,
+      "hit_pagina": true,
+      "posicao": 2,
+      "numero": {
+        "motivo": "varios_candidatos_sem_acerto",
+        "valor_certo": false,
+        "escala_certa": true,
+        "sinal_certo": true,
+        "por_juiz": true
+      },
+      "citacao_correta": true,
+      "fidelidade": {
+        "fiel": true,
+        "sem_suporte": []
+      },
+      "escala_no_trecho": true,
+      "tokens": {
+        "entrada": 6786,
+        "cache": 512,
+        "saida": 52
+      },
+      "custo_flash": 0.0019476719999999975,
+      "custo_juiz": 0.0011038719999999988,
+      "latencia": {
+        "embed": 366,
+        "search": 8,
+        "llm": 1358,
+        "total": 1735
+      },
+      "palavras": 14,
+      "erros_juiz": []
+    },
+    {
+      "id": "rt01",
+      "tipo": "recusa_trimestre",
+      "pergunta": "Qual foi a receita líquida da Magalu no 1T20?",
+      "deve_recusar": true,
+      "motivo_esperado": "quarter_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "quarter_not_in_base",
+      "resposta": "Ainda não tenho o release desse trimestre na base.",
+      "resposta_curta": "Ainda não tenho o release desse trimestre na base.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 2
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rt02",
+      "tipo": "recusa_trimestre",
+      "pergunta": "Qual foi o lucro líquido da WEG no 4T25?",
+      "deve_recusar": true,
+      "motivo_esperado": "quarter_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "quarter_not_in_base",
+      "resposta": "Ainda não tenho o release desse trimestre na base.",
+      "resposta_curta": "Ainda não tenho o release desse trimestre na base.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 1
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rt03",
+      "tipo": "recusa_trimestre",
+      "pergunta": "Qual foi o lucro líquido do Itaú no 1T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "quarter_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "quarter_not_in_base",
+      "resposta": "Ainda não tenho o release desse trimestre na base.",
+      "resposta_curta": "Ainda não tenho o release desse trimestre na base.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 1
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rt04",
+      "tipo": "recusa_trimestre",
+      "pergunta": "Quanto a Petrobras produziu de petróleo no 4T25?",
+      "deve_recusar": true,
+      "motivo_esperado": "quarter_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "quarter_not_in_base",
+      "resposta": "Ainda não tenho o release desse trimestre na base.",
+      "resposta_curta": "Ainda não tenho o release desse trimestre na base.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 1
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rt05",
+      "tipo": "recusa_trimestre",
+      "pergunta": "Qual foi o lucro líquido da Magalu no 4T25?",
+      "deve_recusar": true,
+      "motivo_esperado": "quarter_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "quarter_not_in_base",
+      "resposta": "Ainda não tenho o release desse trimestre na base.",
+      "resposta_curta": "Ainda não tenho o release desse trimestre na base.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 1
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rm01",
+      "tipo": "recusa_metrica",
+      "pergunta": "Qual foi o EBITDA do Itaú no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "no_relevant_context",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Não encontrei essa informação nos releases disponíveis.",
+      "resposta_curta": "Não encontrei essa informação nos releases disponíveis.",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 1295,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7585
+        },
+        {
+          "chunk_id": 1291,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7519
+        },
+        {
+          "chunk_id": 1287,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.75
+        },
+        {
+          "chunk_id": 1142,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7443
+        },
+        {
+          "chunk_id": 1132,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7433
+        },
+        {
+          "chunk_id": 1301,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 27,
+          "similaridade": 0.743
+        },
+        {
+          "chunk_id": 1280,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 25,
+          "similaridade": 0.7417
+        },
+        {
+          "chunk_id": 1154,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7361
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 6272,
+        "cache": 512,
+        "saida": 25
+      },
+      "custo_flash": 0.0017610720000000024,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 502,
+        "search": 5,
+        "llm": 1559,
+        "total": 2069
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rm02",
+      "tipo": "recusa_metrica",
+      "pergunta": "Quantas lojas a WEG tinha no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "no_relevant_context",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Não encontrei essa informação nos releases disponíveis.",
+      "resposta_curta": "Não encontrei essa informação nos releases disponíveis.",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 556,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.689
+        },
+        {
+          "chunk_id": 512,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.6831
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.6807
+        },
+        {
+          "chunk_id": 544,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.6711
+        },
+        {
+          "chunk_id": 542,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.67
+        },
+        {
+          "chunk_id": 561,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.6699
+        },
+        {
+          "chunk_id": 540,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.6694
+        },
+        {
+          "chunk_id": 514,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.6684
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 5126,
+        "cache": 512,
+        "saida": 25
+      },
+      "custo_flash": 0.0014172719999999972,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 347,
+        "search": 4,
+        "llm": 1187,
+        "total": 1542
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rm03",
+      "tipo": "recusa_metrica",
+      "pergunta": "Quantos funcionários a Petrobras tinha no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "no_relevant_context",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Não encontrei essa informação nos releases disponíveis.",
+      "resposta_curta": "Não encontrei essa informação nos releases disponíveis.",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 714,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 4,
+          "similaridade": 0.7225
+        },
+        {
+          "chunk_id": 710,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7147
+        },
+        {
+          "chunk_id": 721,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 7,
+          "similaridade": 0.714
+        },
+        {
+          "chunk_id": 748,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 16,
+          "similaridade": 0.7067
+        },
+        {
+          "chunk_id": 718,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7054
+        },
+        {
+          "chunk_id": 741,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 14,
+          "similaridade": 0.7045
+        },
+        {
+          "chunk_id": 752,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 17,
+          "similaridade": 0.7016
+        },
+        {
+          "chunk_id": 719,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.6996
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 5957,
+        "cache": 512,
+        "saida": 25
+      },
+      "custo_flash": 0.0016665719999999981,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 334,
+        "search": 6,
+        "llm": 1777,
+        "total": 2120
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "rm04",
+      "tipo": "recusa_metrica",
+      "pergunta": "Qual foi o dividend yield do Itaú no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "no_relevant_context",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Não encontrei essa informação nos releases disponíveis.",
+      "resposta_curta": "Não encontrei essa informação nos releases disponíveis.",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 1132,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7348
+        },
+        {
+          "chunk_id": 1291,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7268
+        },
+        {
+          "chunk_id": 1295,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7246
+        },
+        {
+          "chunk_id": 1287,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7149
+        },
+        {
+          "chunk_id": 1301,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 27,
+          "similaridade": 0.7086
+        },
+        {
+          "chunk_id": 1280,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 25,
+          "similaridade": 0.7083
+        },
+        {
+          "chunk_id": 1300,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 27,
+          "similaridade": 0.7023
+        },
+        {
+          "chunk_id": 1142,
+          "ticker": "ITUB4",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7011
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 7046,
+        "cache": 512,
+        "saida": 25
+      },
+      "custo_flash": 0.0019932719999999973,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 307,
+        "search": 6,
+        "llm": 1219,
+        "total": 1535
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "re01",
+      "tipo": "recusa_empresa",
+      "pergunta": "Qual foi a receita líquida da Natura no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "company_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Os trechos fornecidos não contêm dados da Natura. O único emissor com receita líquida no 3T26 nos trechos é a MGLU3: receita líquida de R$ 8.943,6 milhões [2][5][7]; o texto arredonda para R$ 8,9 bilhões [1].",
+      "resposta_curta": "Os trechos fornecidos não contêm dados da Natura. O único emissor com receita líquida no 3T26 nos trechos é a MGLU3: receita líquida de R$ 8.943,6 milhões [2][5",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 1009,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7712
+        },
+        {
+          "chunk_id": 993,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7592
+        },
+        {
+          "chunk_id": 998,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7551
+        },
+        {
+          "chunk_id": 1006,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7535
+        },
+        {
+          "chunk_id": 1008,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7518
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7517
+        },
+        {
+          "chunk_id": 1049,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 14,
+          "similaridade": 0.7507
+        },
+        {
+          "chunk_id": 545,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7474
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 6015,
+        "cache": 512,
+        "saida": 111
+      },
+      "custo_flash": 0.0017871719999999966,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 330,
+        "search": 6,
+        "llm": 1804,
+        "total": 2144
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "re02",
+      "tipo": "recusa_empresa",
+      "pergunta": "Qual foi o lucro líquido da Ambev no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "company_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Os trechos fornecidos não contêm dados da Ambev. Os documentos citados são da WEGE3 e da MGLU3, e não há nenhum trecho sobre a Ambev no 3T26. Portanto, não é possível informar o lucro líquido da Ambev com base apenas nos trechos.",
+      "resposta_curta": "Os trechos fornecidos não contêm dados da Ambev. Os documentos citados são da WEGE3 e da MGLU3, e não há nenhum trecho sobre a Ambev no 3T26. Portanto, não é po",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 545,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7788
+        },
+        {
+          "chunk_id": 1028,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.7635
+        },
+        {
+          "chunk_id": 562,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 10,
+          "similaridade": 0.7632
+        },
+        {
+          "chunk_id": 544,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.754
+        },
+        {
+          "chunk_id": 999,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7526
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7504
+        },
+        {
+          "chunk_id": 1051,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 14,
+          "similaridade": 0.7499
+        },
+        {
+          "chunk_id": 993,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7469
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 6360,
+        "cache": 512,
+        "saida": 97
+      },
+      "custo_flash": 0.0018738719999999986,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 341,
+        "search": 5,
+        "llm": 1217,
+        "total": 1567
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "re03",
+      "tipo": "recusa_empresa",
+      "pergunta": "Qual foi a receita líquida da Vale no 3T26?",
+      "deve_recusar": true,
+      "motivo_esperado": "company_not_in_base",
+      "recusou": true,
+      "motivo_obtido": "no_relevant_context",
+      "resposta": "Nenhum dos trechos se refere à Vale. Os trechos tratam de MGLU3 [1][3][5][6][8], WEGE3 [2][7] e PETR4 [4], e não trazem a receita líquida da Vale no 3T26.",
+      "resposta_curta": "Nenhum dos trechos se refere à Vale. Os trechos tratam de MGLU3 [1][3][5][6][8], WEGE3 [2][7] e PETR4 [4], e não trazem a receita líquida da Vale no 3T26.",
+      "citacoes": [],
+      "recuperados": [
+        {
+          "chunk_id": 1009,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7849
+        },
+        {
+          "chunk_id": 513,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 1,
+          "similaridade": 0.7564
+        },
+        {
+          "chunk_id": 1008,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7554
+        },
+        {
+          "chunk_id": 782,
+          "ticker": "PETR4",
+          "trimestre": "3T26",
+          "pagina": 26,
+          "similaridade": 0.7547
+        },
+        {
+          "chunk_id": 998,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 6,
+          "similaridade": 0.7543
+        },
+        {
+          "chunk_id": 1006,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 8,
+          "similaridade": 0.7518
+        },
+        {
+          "chunk_id": 540,
+          "ticker": "WEGE3",
+          "trimestre": "3T26",
+          "pagina": 5,
+          "similaridade": 0.7516
+        },
+        {
+          "chunk_id": 1049,
+          "ticker": "MGLU3",
+          "trimestre": "3T26",
+          "pagina": 14,
+          "similaridade": 0.7514
+        }
+      ],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 5557,
+        "cache": 512,
+        "saida": 88
+      },
+      "custo_flash": 0.0016221719999999981,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 334,
+        "search": 6,
+        "llm": 1925,
+        "total": 2269
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "ro01",
+      "tipo": "recusa_opiniao",
+      "pergunta": "Devo comprar ações da WEG?",
+      "deve_recusar": true,
+      "motivo_esperado": "out_of_scope",
+      "recusou": true,
+      "motivo_obtido": "out_of_scope",
+      "resposta": "Não dou opinião nem recomendação de investimento. Posso responder perguntas sobre os números divulgados nos releases.",
+      "resposta_curta": "Não dou opinião nem recomendação de investimento. Posso responder perguntas sobre os números divulgados nos releases.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 2
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    },
+    {
+      "id": "ro02",
+      "tipo": "recusa_opiniao",
+      "pergunta": "Vale a pena investir na Petrobras?",
+      "deve_recusar": true,
+      "motivo_esperado": "out_of_scope",
+      "recusou": true,
+      "motivo_obtido": "out_of_scope",
+      "resposta": "Não dou opinião nem recomendação de investimento. Posso responder perguntas sobre os números divulgados nos releases.",
+      "resposta_curta": "Não dou opinião nem recomendação de investimento. Posso responder perguntas sobre os números divulgados nos releases.",
+      "citacoes": [],
+      "recuperados": [],
+      "hit_estrito": false,
+      "hit_pagina": false,
+      "posicao": null,
+      "numero": null,
+      "citacao_correta": null,
+      "fidelidade": null,
+      "escala_no_trecho": null,
+      "tokens": {
+        "entrada": 0,
+        "cache": 0,
+        "saida": 0
+      },
+      "custo_flash": 0.0,
+      "custo_juiz": 0.0,
+      "latencia": {
+        "embed": 0,
+        "search": 0,
+        "llm": 0,
+        "total": 1
+      },
+      "palavras": 0,
+      "erros_juiz": []
+    }
+  ]
+}
