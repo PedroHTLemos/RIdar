@@ -33,7 +33,6 @@ CONFIG = ConfigEval(
     modelo="deepseek-v4-pro",
     precos=Prices(input_per_m=1.32, cached_per_m=0.044, output_per_m=3.96),
     teto_usd=1.0,
-    max_input_tokens=4000,
 )
 TRECHO = Trecho(
     chunk_id=7,

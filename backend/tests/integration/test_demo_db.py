@@ -31,7 +31,6 @@ def _guard(daily_limit: int = 300, budget_usd: float = 2.0) -> DemoGuard:
         daily_limit=daily_limit,
         gate=BudgetGate(budget_usd),
         prices=PRICES,
-        max_input_tokens=12000,
     )
 
 
@@ -93,11 +92,12 @@ def test_below_daily_limit_the_question_is_answered(base: Engine) -> None:
 
 
 def test_budget_refuses_before_calling_deepseek(base: Engine) -> None:
-    # Gasto de 0,015 + reserva de ~0,0097 (pior caso) passa de um orçamento de 0,02.
+    # Gasto de 0,015 já registrado. A reserva usa os trechos reais (estimativa), que é bem maior
+    # que 0,0001: com orçamento 0,0151, a chamada não cabe e nem sai.
     _insert_log(base, provider_called=True, cost=0.015)
     embedder, llm = FakeEmbedder(unit(0)), FakeLLM(CITED)
 
-    outcome = _run(base, _guard(budget_usd=0.02), llm, embedder)
+    outcome = _run(base, _guard(budget_usd=0.0151), llm, embedder)
 
     assert outcome.refused is True
     assert outcome.refusal_reason == "budget_exhausted"

@@ -31,7 +31,8 @@
 - valor certo: — (sem decisão do parser: 0, por juiz: 0)
 - escala certa: 0/0
 - sinal certo: 0/0
-- citação correta: —
+- citação correta (estrita, mesma página): —
+- citação com o valor (ticker, trimestre e valor no trecho): —
 - fiel aos trechos: —
 
 ## Custo e latência
@@ -56,8 +57,9 @@ nenhum
 - itens: 12 · recusados: 1
 - hit@k estrito por parte: 13/22 (59%)
 - hit@k por página por parte: 14/22 (64%)
-- valor certo por parte: 15/21 (71%)
-- citação correta por parte: 10/21 (48%)
+- valor certo por parte: 15/15 (100%)
+- citação correta por parte (estrita): 10/21 (48%)
+- citação com o valor por parte: 15/21 (71%)
 - ambas as partes certas: 2/10 (20%)
 - conta feita: 0 de 11 respondidos
 - citação da variação (chunk do release): 0/4 avaliados
@@ -84,12 +86,12 @@ nenhum
 ### Comparativos que erraram
 | id | o que errou | resposta |
 |---|---|---|
-| ct01 | WEGE3 2T26: citação não aponta para a origem; WEGE3 3T26: trecho de origem fora dos k; WEGE3 3T26: valor errado; WEGE3 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | A receita operacional líquida foi R$ 10.143.555 mil no 2T26 [2]; não há dados do 3T26 nos trechos, então a variação entre os dois trimestres não pode ser calcul |
-| ct02 | WEGE3 2T26: citação não aponta para a origem; WEGE3 3T26: trecho de origem fora dos k; WEGE3 3T26: valor errado; WEGE3 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | O lucro líquido do 2T26 foi R$ 1.558.633 mil [2]; não há dados do 3T26 nos trechos, então não é possível calcular a variação. |
-| ct03 | MGLU3 3T26: trecho de origem fora dos k; MGLU3 3T26: valor errado; MGLU3 3T26: citação não aponta para a origem | A receita líquida do 2T26 foi R$ 8.898,7 milhões [2][7]; não há trecho com a receita líquida do 3T26 para comparação. |
-| ct04 | MGLU3 3T26: trecho de origem fora dos k; MGLU3 3T26: valor errado; MGLU3 3T26: citação não aponta para a origem | O EBITDA ajustado do 2T26 foi R$ 708,8 milhões, com margem de 8,0% [4]; o EBITDA contábil foi R$ 675,3 milhões [7]. Não há dados de 3T26 nos trechos. |
-| ct05 | PETR4 3T26: trecho de origem fora dos k; PETR4 3T26: valor errado; PETR4 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | A receita de vendas foi R$ 169.530 milhões no 2T26 [1][6]; não há trecho com o 3T26, então a variação entre os dois trimestres não pode ser calculada. |
-| ct06 | ITUB4 3T26: trecho de origem fora dos k; ITUB4 3T26: valor errado; ITUB4 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | A margem financeira gerencial consolidada foi R$ 33.488 milhões no 2T26 [5], mas os trechos não trazem o 3T26 nem a variação entre os dois trimestres. |
+| ct01 | WEGE3 2T26: citação não aponta para a origem; WEGE3 3T26: trecho de origem fora dos k; WEGE3 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | A receita operacional líquida foi R$ 10.143.555 mil no 2T26 [2]; não há dados do 3T26 nos trechos, então a variação entre os dois trimestres não pode ser calcul |
+| ct02 | WEGE3 2T26: citação não aponta para a origem; WEGE3 3T26: trecho de origem fora dos k; WEGE3 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | O lucro líquido do 2T26 foi R$ 1.558.633 mil [2]; não há dados do 3T26 nos trechos, então não é possível calcular a variação. |
+| ct03 | MGLU3 3T26: trecho de origem fora dos k; MGLU3 3T26: citação não aponta para a origem | A receita líquida do 2T26 foi R$ 8.898,7 milhões [2][7]; não há trecho com a receita líquida do 3T26 para comparação. |
+| ct04 | MGLU3 3T26: trecho de origem fora dos k; MGLU3 3T26: citação não aponta para a origem | O EBITDA ajustado do 2T26 foi R$ 708,8 milhões, com margem de 8,0% [4]; o EBITDA contábil foi R$ 675,3 milhões [7]. Não há dados de 3T26 nos trechos. |
+| ct05 | PETR4 3T26: trecho de origem fora dos k; PETR4 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | A receita de vendas foi R$ 169.530 milhões no 2T26 [1][6]; não há trecho com o 3T26, então a variação entre os dois trimestres não pode ser calculada. |
+| ct06 | ITUB4 3T26: trecho de origem fora dos k; ITUB4 3T26: citação não aponta para a origem; citação da variação não é o chunk do release | A margem financeira gerencial consolidada foi R$ 33.488 milhões no 2T26 [5], mas os trechos não trazem o 3T26 nem a variação entre os dois trimestres. |
 | ce01 | WEGE3 2T26: citação não aponta para a origem | O Itaú teve lucro líquido contábil de R$ 12.181 milhões [5] e resultado recorrente gerencial de R$ 12.407 milhões [3], acima do lucro líquido da WEG de R$ 1.558 |
 | ce02 | WEGE3 3T26: trecho de origem fora dos k | A receita líquida da Magalu foi R$ 8.943,6 milhões [4]; a da WEG foi R$ 10.860.809 mil [7][8]. |
 | ce03 | WEGE3 2T26: trecho de origem fora dos k; WEGE3 2T26: citação não aponta para a origem | O EBITDA da WEG foi R$ 2.212.631 mil [4]; o EBITDA da Magalu foi R$ 675,3 milhões [8], e o EBITDA ajustado R$ 708,8 milhões [8]. |

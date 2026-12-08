@@ -97,3 +97,33 @@ def test_varios_candidatos_sem_acerto_vai_para_o_juiz() -> None:
 def test_candidatos_que_batem_e_discordam_vao_para_o_juiz() -> None:
     cmp = comparar("50 milhões", "50 milhões e prejuízo de 50 milhões")
     assert cmp.decidido is False and cmp.motivo == "candidatos_conflitantes"
+
+
+def test_contem_valor_aceita_o_mesmo_numero_com_outra_unidade() -> None:
+    from eval.numeros import contem_valor
+
+    assert contem_valor("| 3T26: 8.898,7 |", "R$ 8.898,7 milhões") is True
+    assert contem_valor("Receita: R$ 8.898,7 milhões", "8.898,7") is True
+
+
+def test_contem_valor_recusa_outro_numero() -> None:
+    from eval.numeros import contem_valor
+
+    assert contem_valor("| 3T26: 8.943,6 |", "R$ 8.898,7 milhões") is False
+    assert contem_valor("texto sem número", "R$ 8.898,7 milhões") is False
+
+
+def test_contem_valor_aceita_tabela_em_mil_com_resposta_em_milhoes() -> None:
+    from eval.numeros import contem_valor
+
+    # Tabela do release em R$ mil ("10.143.555") e resposta em milhões ("10.143,6").
+    assert contem_valor("Receita líquida 2T26: 10.143.555", "R$ 10.143,6 milhões") is True
+    assert contem_valor("Receita líquida 2T26: 10.143.555", "R$ 10,1 milhões") is False
+    assert contem_valor("Receita líquida 2T26: 10.143.555", "R$ 10.143,6 bilhões") is False
+
+
+def test_numeros_nao_citados_aceita_valor_em_outra_escala() -> None:
+    from eval.numeros import numeros_nao_citados
+
+    assert numeros_nao_citados("receita R$ 10.143,6 milhões", "2T26: 10.143.555") == []
+    assert numeros_nao_citados("receita R$ 9.999,0 milhões", "2T26: 10.143.555") == ["9.999,0"]

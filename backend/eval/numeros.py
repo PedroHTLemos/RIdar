@@ -7,7 +7,7 @@ na mesma oração. A comparação aceita arredondamento coerente: 8,9 bilhões b
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 _NUMERO = re.compile(r"(?<![\w.,])(\()?(-)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(\))?(%)?(?!\w)")
 _ESCALA_DEPOIS = re.compile(r"^\s*(mil|milh\w*|bilh\w*)\b", re.IGNORECASE)
@@ -145,6 +145,14 @@ def comparar(referencia: str, resposta: str, contexto: str = "") -> Comparacao:
     )
 
 
+def _mesmo_valor_em_alguma_escala(ref: Valor, cand: Valor) -> bool:
+    """O mesmo valor quando, na referência em milhões, o trecho está em mil (ou em milhões):
+    "10.143.555" em tabela de R$ mil bate com "R$ 10.143,6 milhões". Não se aceita a escala
+    da resposta errada (bilhões no lugar de milhões), que continua sendo erro."""
+    escalas = {ref.escala, 10**3} if ref.escala == 10**6 else {ref.escala}
+    return any(_bate(ref, replace(cand, escala=e)) for e in escalas)
+
+
 def _mesmo_numero_escrito(ref: Valor, cand: Valor) -> bool:
     """Mesmo número como está escrito, sem olhar a unidade ("milhões", "mil"): a tabela declara a
     unidade no cabeçalho e a resposta a repete. Escala errada é medida em outro lugar."""
@@ -168,5 +176,20 @@ def numeros_nao_citados(resposta: str, trechos: str) -> list[str]:
         c.texto
         for c in extrair(resposta)
         if not re.fullmatch(r"20\d\d", c.texto)
-        and not any(_bate(f, c) or _mesmo_numero_escrito(f, c) for f in fontes)
+        and not any(
+            _mesmo_valor_em_alguma_escala(c, f) or _mesmo_numero_escrito(f, c) for f in fontes
+        )
     ]
+
+
+def contem_valor(texto: str, referencia: str) -> bool:
+    """O texto traz o valor da referência (o primeiro número dela), com o mesmo arredondamento de
+    comparar, ou com o mesmo número escrito, com ou sem a unidade."""
+    refs = extrair(referencia)
+    if not refs:
+        return False
+    ref = refs[0]
+    return any(
+        _mesmo_valor_em_alguma_escala(ref, c) or _mesmo_numero_escrito(ref, c)
+        for c in extrair(texto)
+    )

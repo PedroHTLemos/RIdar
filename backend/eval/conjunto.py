@@ -138,7 +138,8 @@ def _validar_comparativo(item: dict[str, Any]) -> list[str]:
             erros.append(f"{ident}: lado_ausente só existe no parcial")
     variacao = item.get("variacao_release")
     if variacao is not None and (
-        not isinstance(variacao, dict) or set(variacao) != {"valor", "pagina", "chunk_id"}
+        not isinstance(variacao, dict)
+        or set(variacao) != {"valor", "ticker", "trimestre", "anterior"}
     ):
         erros.append(f"{ident}: variacao_release fora do formato")
     return erros

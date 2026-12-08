@@ -1,8 +1,9 @@
 """Prompt do /ask. Versionado: cada resposta grava PROMPT_VERSION no ask_logs."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
-PROMPT_VERSION = "v5-2026-12"
+PROMPT_VERSION = "v6-2026-12"
 
 SYSTEM_PROMPT = """Você responde perguntas sobre releases de resultados trimestrais de empresas \
 listadas na B3, usando somente os trechos numerados que o usuário fornece.
@@ -37,6 +38,21 @@ Forma da resposta:
 regras 2a e 2b podem exigir mais frases quando a métrica ou o arredondamento não batem.
 9. Na recusa, use uma frase curta. Não liste as empresas, os trimestres ou os trechos que você viu.
 
+Comparação. Quando os trechos vêm agrupados por lado (cada grupo com um rótulo como "WEGE3 · 3T26"),
+a pergunta é uma comparação:
+C1. Uma frase por lado, com o valor, a unidade e a citação desse lado, por exemplo "WEGE3 · 2T26:
+receita líquida R$ 10.143,6 milhões [1]." Cada valor vem de um trecho do próprio lado.
+C2. Mostre variação ou diferença só se um trecho citado a publicar (AH%, Δ%, "3T26 X 2T26", Var%).
+Nesse caso, cite o trecho que a publica. Não calcule diferença nem percentual, e não escreva
+variação que nenhum trecho traz.
+C3. "Maior", "menor", "subiu" e "caiu" são permitidos, desde que não tragam número que não
+esteja nos trechos.
+C4. Lado listado como sem trecho na base: uma frase curta dizendo que esse lado não está na base,
+sem número.
+C5. Na comparação, a resposta tem no máximo uns 60 palavras. As regras 6 e 7 valem como uma frase
+por lado.
+Pergunta simples: as regras 1 a 9 valem como antes.
+
 Responda somente em JSON, com estas chaves:
 - "answer": texto da resposta em português, ou null se recusar.
 - "refused": true ou false.
@@ -55,15 +71,36 @@ class Excerpt:
     page: int
     kind: str
     content: str
+    # Rótulo do lado numa comparação ("WEGE3 · 3T26"). None em pergunta simples.
+    grupo: str | None = None
 
 
-def build_messages(question: str, excerpts: list[Excerpt]) -> list[dict[str, str]]:
-    blocks = [
+def _bloco(e: Excerpt) -> str:
+    return (
         f"[{e.n}] {e.ticker} · {e.quarter} · página {e.page} · "
         f"{'tabela' if e.kind == 'table' else 'texto'}\n{e.content}"
-        for e in excerpts
-    ]
-    user = f"Pergunta: {question}\n\nTrechos:\n\n" + "\n\n".join(blocks)
+    )
+
+
+def _trechos(excerpts: list[Excerpt]) -> str:
+    """Pergunta simples: trechos em sequência. Comparação: um bloco por lado, em ordem."""
+    if all(e.grupo is None for e in excerpts):
+        return "\n\n".join(_bloco(e) for e in excerpts)
+    grupos: dict[str, list[Excerpt]] = {}
+    for e in excerpts:
+        grupos.setdefault(e.grupo or "", []).append(e)
+    return "\n\n".join(
+        f"## {rotulo}\n\n" + "\n\n".join(_bloco(e) for e in itens)
+        for rotulo, itens in grupos.items()
+    )
+
+
+def build_messages(
+    question: str, excerpts: list[Excerpt], ausentes: Sequence[str] = ()
+) -> list[dict[str, str]]:
+    user = f"Pergunta: {question}\n\nTrechos:\n\n{_trechos(excerpts)}"
+    if ausentes:
+        user += "\n\nLados sem trecho na base: " + ", ".join(ausentes) + "."
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "user", "content": user},

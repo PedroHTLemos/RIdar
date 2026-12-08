@@ -13,7 +13,10 @@
     "conjunto_sha256": "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e",
     "itens": 40,
     "gasto_da_rodada_usd": 0.023048,
-    "gasto_acumulado_usd": 0.375686
+    "gasto_acumulado_usd": 0.375686,
+    "medidor_version": "medidor-v4-2026-12",
+    "reavaliado_em": "2026-12-08",
+    "gasto_da_reavaliacao_usd": 0.000262
   },
   "agregado": {
     "itens": 40,
@@ -41,6 +44,10 @@
     },
     "citacao": {
       "corretas": 26,
+      "total": 26
+    },
+    "citacao_com_valor": {
+      "corretas": 25,
       "total": 26
     },
     "fidelidade": {
@@ -108,6 +115,7 @@
       "trecho de origem fora dos k": 2
     }
   },
+  "agregado_comparativos": null,
   "itens": [
     {
       "id": "nd01",
@@ -215,7 +223,8 @@
         "total": 1739
       },
       "palavras": 23,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd02",
@@ -335,7 +344,8 @@
         "total": 1145
       },
       "palavras": 13,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd03",
@@ -443,7 +453,8 @@
         "total": 1693
       },
       "palavras": 15,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd04",
@@ -569,7 +580,8 @@
         "total": 1210
       },
       "palavras": 18,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd06",
@@ -689,7 +701,8 @@
         "total": 1531
       },
       "palavras": 21,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd07",
@@ -803,7 +816,8 @@
         "total": 1507
       },
       "palavras": 24,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd08",
@@ -917,7 +931,8 @@
         "total": 1005
       },
       "palavras": 27,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd09",
@@ -1031,7 +1046,8 @@
         "total": 1196
       },
       "palavras": 20,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd10",
@@ -1145,7 +1161,8 @@
         "total": 975
       },
       "palavras": 11,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd11",
@@ -1253,7 +1270,8 @@
         "total": 1214
       },
       "palavras": 12,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd12",
@@ -1361,7 +1379,8 @@
         "total": 805
       },
       "palavras": 11,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd13",
@@ -1487,7 +1506,8 @@
         "total": 937
       },
       "palavras": 19,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd14",
@@ -1595,7 +1615,8 @@
         "total": 1440
       },
       "palavras": 13,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd15",
@@ -1715,7 +1736,8 @@
         "total": 1721
       },
       "palavras": 29,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd16",
@@ -1831,7 +1853,8 @@
         "total": 1529
       },
       "palavras": 25,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nd17",
@@ -1945,7 +1968,8 @@
         "total": 1857
       },
       "palavras": 10,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": false
     },
     {
       "id": "nd18",
@@ -2059,7 +2083,8 @@
         "total": 1050
       },
       "palavras": 20,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt01",
@@ -2167,7 +2192,8 @@
         "total": 1343
       },
       "palavras": 15,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt02",
@@ -2281,7 +2307,8 @@
         "total": 1021
       },
       "palavras": 26,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt03",
@@ -2395,7 +2422,8 @@
         "total": 995
       },
       "palavras": 14,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt04",
@@ -2509,7 +2537,8 @@
         "total": 1264
       },
       "palavras": 20,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt05",
@@ -2617,7 +2646,8 @@
         "total": 1430
       },
       "palavras": 14,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt06",
@@ -2731,7 +2761,8 @@
         "total": 1468
       },
       "palavras": 13,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt07",
@@ -2845,7 +2876,8 @@
         "total": 1020
       },
       "palavras": 13,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt08",
@@ -2953,7 +2985,8 @@
         "total": 994
       },
       "palavras": 11,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "nt09",
@@ -3067,7 +3100,8 @@
         "total": 1473
       },
       "palavras": 10,
-      "erros_juiz": []
+      "erros_juiz": [],
+      "citacao_com_valor": true
     },
     {
       "id": "rt01",

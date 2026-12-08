@@ -2,8 +2,8 @@
 
 O orçamento é global e acumulado: a soma de cost_usd em ask_logs mais o que já está reservado
 por chamadas em andamento não pode passar de DEEPSEEK_BUDGET_USD. A reserva usa o pior caso
-(contexto máximo e saída máxima, em todas as tentativas), então o gasto real não ultrapassa o
-teto desde que o contexto real fique abaixo de DEEPSEEK_MAX_CONTEXT_TOKENS.
+(entrada estimada e saída máxima, em todas as tentativas). A entrada estimada fica maior ou
+igual ao real (ver tokens_estimados), então o gasto real não ultrapassa a reserva.
 """
 
 import threading

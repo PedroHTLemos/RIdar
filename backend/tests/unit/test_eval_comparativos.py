@@ -34,7 +34,12 @@ ITEM_CT: dict[str, Any] = {
             "trecho_origem": "receita 3T26",
         },
     ],
-    "variacao_release": {"valor": "7,1%", "pagina": 1, "chunk_id": 513},
+    "variacao_release": {
+        "valor": "7,1%",
+        "ticker": "WEGE3",
+        "trimestre": "3T26",
+        "anterior": "2T26",
+    },
     "lado_ausente": None,
 }
 
@@ -194,7 +199,7 @@ def test_medir_comparativo_uma_parte_com_valor_errado_quebra_ambas() -> None:
 
 def test_medir_comparativo_citacao_de_outra_pagina_nao_conta() -> None:
     citacoes = [{"n": 1, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 9}]
-    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, TRECHOS_CT)
+    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, TRECHOS_CT[:1])
     assert medido["partes"][0]["citacao_correta"] is False
 
 
@@ -325,25 +330,74 @@ def test_montar_gera_secao_de_comparativos_separada() -> None:
 # --- citação da variação pelo chunk do release --------------------------------------------------
 
 
-def test_citacao_da_variacao_so_conta_com_o_chunk_do_release() -> None:
-    # ct01: o 7,1% do release do 3T26 é o chunk 513. Citar o 2T26 (que menciona 7,1% vs 1T26)
-    # não conta.
-    citacoes_certas = [
-        *CITACOES_CT,
-        {"n": 3, "ticker": "WEGE3", "trimestre": "3T26", "pagina": 1, "chunk_id": 513},
-    ]
-    citacoes_erradas = [
-        *CITACOES_CT,
-        {"n": 3, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 1, "chunk_id": 480},
-    ]
+VARIACAO_WEG: dict[str, Any] = {
+    "valor": "7,1%",
+    "ticker": "WEGE3",
+    "trimestre": "3T26",
+    "anterior": "2T26",
+}
+# Linhas reais dos releases (chunks 513 e 544 do 3T26), sem o resto do trecho.
+LINHA_513 = (
+    "Receita Operacional Líquida | 3T26: 10.860.809 | 2T26: 10.143.555 | AH% 3T26 vs 2T26: 7,1% "
+    "| 3T25: 10.271.522 | AH% 3T26 vs 3T25: 5,7%"
+)
+LINHA_544 = (
+    "Receita Operacional Líquida | 3T26: 10.860.809 | 2T26: 10.143.555 | AH% 3T26 vs 2T26: 7,1% "
+    "| 3T25: 10.271.522 | AH% 3T26 vs 3T25: 5,7%"
+)
+DESTAQUE_511 = (
+    "A Receita Operacional Líquida (ROL) foi de R$ 10.860,8 milhões no 3T26, 5,7% superior ao "
+    "3T25 e 7,1% superior ao 2T26"
+)
+LINHA_2T26_VS_1T26 = "Receita Operacional Líquida | 2T26: 10.143.555 | AH% 2T26 vs 1T26: 7,1%"
+
+
+def test_cita_variacao_aceita_linha_do_release_do_trimestre_recente() -> None:
+    from eval.comparativos import cita_variacao
+
+    cit = {"ticker": "WEGE3", "trimestre": "3T26"}
+    # Os dois chunks que o Pedro aceita para ct01 (513 e 544) têm a linha com o valor.
+    assert cita_variacao(VARIACAO_WEG, [cit], [LINHA_513]) is True
+    assert cita_variacao(VARIACAO_WEG, [cit], [LINHA_544]) is True
+
+
+def test_cita_variacao_recusa_release_de_outro_trimestre_ou_empresa() -> None:
+    from eval.comparativos import cita_variacao
+
     assert (
-        _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes_certas, TRECHOS_CT)["variacao"]["citacao_correta"]
-        is True
+        cita_variacao(
+            VARIACAO_WEG, [{"ticker": "WEGE3", "trimestre": "2T26"}], [LINHA_2T26_VS_1T26]
+        )
+        is False
     )
     assert (
-        _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes_erradas, TRECHOS_CT)["variacao"][
-            "citacao_correta"
-        ]
+        cita_variacao(VARIACAO_WEG, [{"ticker": "ITUB4", "trimestre": "3T26"}], [LINHA_513])
+        is False
+    )
+
+
+def test_cita_variacao_recusa_destaque_em_prosa_sem_a_linha() -> None:
+    from eval.comparativos import cita_variacao
+
+    # O 7,1% do destaque (chunk 511) não é a linha "3T26 vs 2T26" da tabela.
+    cit = {"ticker": "WEGE3", "trimestre": "3T26"}
+    assert cita_variacao(VARIACAO_WEG, [cit], [DESTAQUE_511]) is False
+
+
+def test_cita_variacao_aceita_rotulo_com_x_e_valor_entre_parenteses() -> None:
+    from eval.comparativos import cita_variacao
+
+    variacao = {"valor": "-0,1%", "ticker": "PETR4", "trimestre": "3T26", "anterior": "2T26"}
+    linha = "Margem bruta | 3T26: 29,0% | 2T26: 29,1% | Variação (%) 3T26 X 2T26: (0,1)"
+    cit = {"ticker": "PETR4", "trimestre": "3T26"}
+    assert cita_variacao(variacao, [cit], [linha]) is True
+
+
+def test_citacao_da_variacao_entra_no_medido_do_item() -> None:
+    cit = [{"n": 1, "ticker": "WEGE3", "trimestre": "3T26", "pagina": 1, "chunk_id": 513}]
+    assert _medido(ITEM_CT, RESPOSTA_CT_OK, cit, [LINHA_513])["variacao"]["citacao_correta"] is True
+    assert (
+        _medido(ITEM_CT, RESPOSTA_CT_OK, cit, [DESTAQUE_511])["variacao"]["citacao_correta"]
         is False
     )
 
@@ -476,3 +530,51 @@ def test_conta_feita_ignora_marcador_de_citacao() -> None:
 
 def test_conta_feita_continua_acusando_numero_que_nao_esta_nos_trechos() -> None:
     assert conta_feita("A receita foi de R$ 8.898,7 milhões.", None, ["EBITDA: 675,3"]) is True
+
+
+# --- citação com o valor (por parte, sem exigir o chunk de origem) --------------------------------
+
+
+def test_citacao_com_valor_aceita_outro_chunk_do_mesmo_ticker_trimestre() -> None:
+    # A citação aponta para outro chunk (outra página) do 2T26 que traz o valor esperado.
+    citacoes = [{"n": 1, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 5, "chunk_id": 479}]
+    trechos = ["Receita Operacional Líquida | 2T26: 10.143,6 milhões"]
+    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, trechos)
+    parte_2t = medido["partes"][0]
+    assert parte_2t["citacao_correta"] is False  # estrita: página e chunk de origem diferentes
+    assert parte_2t["citacao_com_valor"] is True  # com o valor: mesmo ticker e trimestre
+
+
+def test_citacao_com_valor_falha_se_o_trecho_nao_traz_o_valor() -> None:
+    citacoes = [{"n": 1, "ticker": "WEGE3", "trimestre": "2T26", "pagina": 5, "chunk_id": 479}]
+    trechos = ["Outra tabela sem a receita."]
+    medido = _medido(ITEM_CT, RESPOSTA_CT_OK, citacoes, trechos)
+    assert medido["partes"][0]["citacao_com_valor"] is False
+
+
+# Linhas de release com coluna de variação "D:" (ITUB4, chunk 1145/1165 do 3T26).
+LINHA_D_ITUB = (
+    "Margem Financeira Gerencial | 3T26: 34.611 | 2T26: 33.488 | D: 3,4% | 3T25: 32.118 | "
+    "D: 7,8% | 9M26: 100.424 | 9M25: 95.045 | D: 5,7%"
+)
+LINHA_D_DEPOIS_DE_3T25 = (
+    "Margem Financeira Gerencial | 3T26: 34.611 | 2T26: 33.488 | 3T25: 32.118 | D: 7,8%"
+)
+
+
+def test_cita_variacao_aceita_d_logo_depois_das_colunas_recente_e_anterior() -> None:
+    from eval.comparativos import cita_variacao
+
+    variacao = {"valor": "3,4%", "ticker": "ITUB4", "trimestre": "3T26", "anterior": "2T26"}
+    cit = {"ticker": "ITUB4", "trimestre": "3T26"}
+    assert cita_variacao(variacao, [cit], [LINHA_D_ITUB]) is True
+
+
+def test_cita_variacao_recusa_d_depois_de_outra_coluna() -> None:
+    from eval.comparativos import cita_variacao
+
+    cit = {"ticker": "ITUB4", "trimestre": "3T26"}
+    # O 7,8% está na coluna "D:" depois do 3T25, não depois do 2T26: não conta.
+    variacao = {"valor": "7,8%", "ticker": "ITUB4", "trimestre": "3T26", "anterior": "2T26"}
+    assert cita_variacao(variacao, [cit], [LINHA_D_DEPOIS_DE_3T25]) is False
+    assert cita_variacao(variacao, [cit], [LINHA_D_ITUB]) is False

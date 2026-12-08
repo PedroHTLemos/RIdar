@@ -18,7 +18,7 @@
     "gasto_da_rodada_usd": 0.050165,
     "gasto_acumulado_usd": 0.426672,
     "reavaliado_em": "2026-12-08",
-    "gasto_da_reavaliacao_usd": 0.001631
+    "gasto_da_reavaliacao_usd": 0.0
   },
   "agregado": {
     "itens": 0,
@@ -45,6 +45,10 @@
       "sem_decisao": 0
     },
     "citacao": {
+      "corretas": 0,
+      "total": 0
+    },
+    "citacao_com_valor": {
       "corretas": 0,
       "total": 0
     },
@@ -77,8 +81,9 @@
       "total": 22,
       "hit_estrito": 13,
       "hit_pagina": 14,
-      "valor_avaliado": 21,
+      "valor_avaliado": 15,
       "valor_certo": 15,
+      "citacao_com_valor": 15,
       "citacao_correta": 10,
       "total_respondidas": 21
     },
@@ -220,7 +225,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": false
+            "citacao_correta": false,
+            "citacao_com_valor": true
           },
           {
             "ticker": "WEGE3",
@@ -229,10 +235,11 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
-            "citacao_correta": false
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false,
+            "citacao_com_valor": false
           }
         ],
         "ambas_partes_certas": false,
@@ -354,7 +361,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": false
+            "citacao_correta": false,
+            "citacao_com_valor": true
           },
           {
             "ticker": "WEGE3",
@@ -363,10 +371,11 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
-            "citacao_correta": false
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false,
+            "citacao_com_valor": false
           }
         ],
         "ambas_partes_certas": false,
@@ -496,7 +505,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "MGLU3",
@@ -505,10 +515,11 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
-            "citacao_correta": false
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false,
+            "citacao_com_valor": false
           }
         ],
         "ambas_partes_certas": false,
@@ -638,7 +649,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "MGLU3",
@@ -647,10 +659,11 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
-            "citacao_correta": false
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false,
+            "citacao_com_valor": false
           }
         ],
         "ambas_partes_certas": false,
@@ -780,7 +793,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "PETR4",
@@ -789,10 +803,11 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
-            "citacao_correta": false
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false,
+            "citacao_com_valor": false
           }
         ],
         "ambas_partes_certas": false,
@@ -914,7 +929,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "ITUB4",
@@ -923,10 +939,11 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
-            "citacao_correta": false
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
+            "citacao_correta": false,
+            "citacao_com_valor": false
           }
         ],
         "ambas_partes_certas": false,
@@ -1064,7 +1081,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "WEGE3",
@@ -1076,7 +1094,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": false
+            "citacao_correta": false,
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": false,
@@ -1214,7 +1233,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "WEGE3",
@@ -1226,7 +1246,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": true,
@@ -1356,7 +1377,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": false
+            "citacao_correta": false,
+            "citacao_com_valor": true
           },
           {
             "ticker": "MGLU3",
@@ -1368,7 +1390,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": false,
@@ -1506,7 +1529,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           },
           {
             "ticker": "PETR4",
@@ -1518,7 +1542,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": true
+            "citacao_correta": true,
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": true,
@@ -1640,7 +1665,8 @@
             "variante": 0,
             "valor_certo": true,
             "por_juiz": false,
-            "citacao_correta": false
+            "citacao_correta": false,
+            "citacao_com_valor": true
           }
         ],
         "ambas_partes_certas": null,

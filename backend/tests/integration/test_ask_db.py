@@ -213,7 +213,7 @@ def test_answer_with_citation_is_returned_and_logged(base: Engine) -> None:
     log = _logs(base)[-1]
     assert log.refused is False
     assert log.model == "deepseek-flash"
-    assert log.prompt_version.startswith("v5")
+    assert log.prompt_version.startswith("v6")
     assert log.input_tokens == 900
 
 
@@ -284,7 +284,9 @@ def test_api_contract_and_validation(base: Engine, monkeypatch: pytest.MonkeyPat
         "usage",
         "retrieval",
         "cached",
+        "lados",  # novo na etapa 9e: null em pergunta simples
     }
+    assert body["lados"] is None
     assert body["cached"] is False
     assert set(body["retrieval"]) == {"top_k", "retrieved", "top_similarity", "min_similarity"}
     assert body["refused"] is False

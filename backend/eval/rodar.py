@@ -21,6 +21,8 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from eval.comparativos import medir_comparativo, medir_numero
 from eval.conjunto import TIPOS_COMPARATIVOS, sha_dos_40
@@ -32,13 +34,21 @@ from eval.juiz import (
     julgar_fidelidade,
 )
 from eval.metricas import hit_at_k
-from eval.orcamento import ConfigEval, Orcamento, OrcamentoEsgotado, carregar_config, margem_usd
+from eval.numeros import contem_valor
+from eval.orcamento import (
+    ConfigEval,
+    Orcamento,
+    OrcamentoEsgotado,
+    carregar_config,
+    margem_da_chamada,
+)
 from eval.relatorio import montar
-from ridar.clients.deepseek import MAX_OUTPUT_TOKENS, DeepSeekClient, LLMReply
+from ridar.clients.deepseek import DeepSeekClient, LLMReply
 from ridar.clients.gemini import GeminiClient
 from ridar.core.config import get_settings
 from ridar.core.db import get_engine
-from ridar.rag.budget import Prices, cost_usd, worst_case_usd
+from ridar.db.models import Chunk
+from ridar.rag.budget import Prices, cost_usd
 from ridar.rag.prompt import PROMPT_VERSION
 from ridar.rag.query import Quarter
 from ridar.rag.service import AskOutcome, QueryEmbedder, ask
@@ -85,11 +95,10 @@ class Medido:
     orcamento: Orcamento
     model: str
     precos: Prices
-    margem: float
     custo_total: float = 0.0
 
     def complete_json(self, messages: list[dict[str, str]]) -> LLMReply:
-        self.orcamento.verificar(self.margem)
+        self.orcamento.verificar(margem_da_chamada(self.precos, messages))
         reply = self.cliente.complete_json(messages)
         custo = cost_usd(
             self.precos, reply.input_tokens, reply.cache_hit_tokens, reply.output_tokens
@@ -109,6 +118,7 @@ class Contexto:
     juiz: Medido | None
     embedding_model: str
     top_k: int
+    top_k_lado: int
     limiar: float
 
 
@@ -149,6 +159,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
         llm=ctx.flash,
         embedding_model=ctx.embedding_model,
         top_k=ctx.top_k,
+        top_k_lado=ctx.top_k_lado,
         min_similarity=ctx.limiar,
         guard=None,
         log_to_db=False,
@@ -170,6 +181,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
 
     numero: dict[str, Any] | None = None
     citacao_correta: bool | None = None
+    citacao_com_valor: bool | None = None
     fidelidade: dict[str, Any] | None = None
     if respondeu:
         numero = _numero(item, resposta, item["pergunta"], ctx.juiz, erros_juiz)
@@ -182,6 +194,9 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
             for c in outcome.citations
         )
         citacao_correta = casou
+        citacao_com_valor = _citacao_com_valor(
+            item, outcome.citations, {c.n: conteudos[c.n] for c in outcome.citations}
+        )
         if not casou and ctx.juiz is not None and outcome.citations:
             citacao_correta = False
             for c in outcome.citations:
@@ -222,12 +237,14 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
         "posicao": acerto.posicao,
         "numero": numero,
         "citacao_correta": citacao_correta,
+        "citacao_com_valor": citacao_com_valor,
         "fidelidade": fidelidade,
         "escala_no_trecho": item["escala_no_trecho"],
         "tokens": {
             "entrada": outcome.usage.input_tokens,
             "cache": outcome.usage.cache_hit_tokens,
             "saida": outcome.usage.output_tokens,
+            "estimada_entrada": outcome.tokens_estimados,
         },
         "custo_flash": ctx.flash.custo_total - custo_flash_0,
         "custo_juiz": (ctx.juiz.custo_total if ctx.juiz else 0.0) - custo_juiz_0,
@@ -311,6 +328,7 @@ def _registro_comparativo(
             "entrada": outcome.usage.input_tokens,
             "cache": outcome.usage.cache_hit_tokens,
             "saida": outcome.usage.output_tokens,
+            "estimada_entrada": outcome.tokens_estimados,
         },
         "custo_flash": ctx.flash.custo_total - custo_flash_0,
         "custo_juiz": (ctx.juiz.custo_total if ctx.juiz else 0.0) - custo_juiz_0,
@@ -318,6 +336,42 @@ def _registro_comparativo(
         "palavras": len(resposta.split()),
         "erros_juiz": erros_juiz,
     }
+
+
+@dataclass(frozen=True)
+class _Cit:
+    """Citação como fica no registro salvo (campos de _recuperados e citacoes)."""
+
+    n: int
+    ticker: str
+    quarter: str
+
+
+def _citacao_com_valor(
+    item: dict[str, Any],
+    citacoes: Sequence[Any],
+    textos: dict[int, str],
+) -> bool:
+    """Citação com o valor: algum trecho citado do ticker e trimestre do item traz o valor
+    esperado. Diferente da citação estrita: não exige a mesma página nem o chunk de origem."""
+    ref = item.get("resposta_esperada_pdf") or item["resposta_esperada"]
+    if not ref:
+        return False
+    return any(
+        c.ticker == item["ticker"]
+        and c.quarter == item["trimestre"]
+        and contem_valor(textos.get(c.n, ""), ref)
+        for c in citacoes
+    )
+
+
+def _textos_dos_chunks(ids: list[int]) -> dict[int, str]:
+    """Texto dos chunks do banco local, para reavaliar resultados que não guardaram o texto."""
+    if not ids:
+        return {}
+    with Session(get_engine()) as session:
+        rows = session.execute(select(Chunk.id, Chunk.content).where(Chunk.id.in_(ids))).all()
+    return {int(i): str(c) for i, c in rows}
 
 
 def reavaliar(
@@ -338,6 +392,19 @@ def reavaliar(
         if r["deve_recusar"] or r["recusou"]:
             continue
         erros: list[str] = []
+        ids = [rec["chunk_id"] for rec in r.get("recuperados", [])]
+        por_chunk = _textos_dos_chunks(ids)
+        # Citação n aponta para recuperados[n-1]: a busca e a numeração são as mesmas.
+        textos_por_n = {
+            c["n"]: por_chunk.get(r["recuperados"][c["n"] - 1]["chunk_id"], "")
+            for c in r["citacoes"]
+        }
+        if r["tipo"] not in TIPOS_COMPARATIVOS:
+            r["citacao_com_valor"] = _citacao_com_valor(
+                por_id[r["id"]],
+                [_Cit(c["n"], c["ticker"], c["trimestre"]) for c in r["citacoes"]],
+                textos_por_n,
+            )
         if r["tipo"] in TIPOS_COMPARATIVOS:
             r["comparativo"] = medir_comparativo(
                 por_id[r["id"]],
@@ -415,7 +482,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 orcamento=orc,
                 model=config.modelo,
                 precos=config.precos,
-                margem=margem_usd(config),
             )
         try:
             cab = reavaliar(args.reavaliar, juiz_r)
@@ -451,9 +517,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         orcamento=orcamento,
         model=settings.deepseek_model,
         precos=precos_flash,
-        margem=worst_case_usd(
-            precos_flash, settings.deepseek_max_context_tokens, MAX_OUTPUT_TOKENS, 1
-        ),
     )
     juiz = None
     if not args.sem_juiz:
@@ -462,7 +525,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             orcamento=orcamento,
             model=config.modelo,
             precos=config.precos,
-            margem=margem_usd(config),
         )
     gemini = GeminiClient(
         api_key=settings.gemini_api_key.get_secret_value(),
@@ -476,6 +538,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         juiz=juiz,
         embedding_model=modelo_embedding,
         top_k=top_k,
+        top_k_lado=settings.rag_top_k_lado,
         limiar=limiar,
     )
 

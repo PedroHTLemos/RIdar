@@ -42,7 +42,7 @@ class ClienteFalso:
         return self.reply
 
 
-def _medido(tmp_path: Path, teto: float, margem: float) -> rodar.Medido:
+def _medido(tmp_path: Path, teto: float) -> rodar.Medido:
     orcamento = Orcamento(teto, tmp_path / ".gastos.json")
     reply = LLMReply(content="{}", input_tokens=1000, output_tokens=100, cache_hit_tokens=0)
     return rodar.Medido(
@@ -50,12 +50,11 @@ def _medido(tmp_path: Path, teto: float, margem: float) -> rodar.Medido:
         orcamento=orcamento,
         model="deepseek-v4-pro",
         precos=Prices(input_per_m=1.32, cached_per_m=0.044, output_per_m=3.96),
-        margem=margem,
     )
 
 
 def test_medido_registra_custo_no_orcamento_da_avaliacao(tmp_path: Path) -> None:
-    medido = _medido(tmp_path, teto=1.0, margem=0.001)
+    medido = _medido(tmp_path, teto=1.0)
     medido.complete_json([{"role": "user", "content": "x"}])
     esperado = (1000 * 1.32 + 100 * 3.96) / 1_000_000
     assert medido.custo_total == pytest.approx(esperado)
@@ -63,9 +62,9 @@ def test_medido_registra_custo_no_orcamento_da_avaliacao(tmp_path: Path) -> None
 
 
 def test_medido_para_antes_do_teto_sem_chamar_o_modelo(tmp_path: Path) -> None:
-    medido = _medido(tmp_path, teto=0.0001, margem=0.001)
+    medido = _medido(tmp_path, teto=0.0001)
     with pytest.raises(OrcamentoEsgotado):
-        medido.complete_json([])
+        medido.complete_json([{"role": "user", "content": "x" * 3000}])
     assert medido.custo_total == 0.0
 
 
@@ -96,10 +95,11 @@ def test_rodar_nao_grava_em_ask_logs(tmp_path: Path, monkeypatch: pytest.MonkeyP
     ctx = rodar.Contexto(
         engine=object(),
         embedder=object(),  # type: ignore[arg-type]
-        flash=_medido(tmp_path, 1.0, 0.0),
+        flash=_medido(tmp_path, 1.0),
         juiz=None,
         embedding_model="m@1536",
         top_k=8,
+        top_k_lado=8,
         limiar=0.68,
     )
     registro = rodar.executar_item(item, ctx)
@@ -345,15 +345,15 @@ def test_juiz_recebe_o_trecho_completo_com_cabecalho(
         orcamento=Orcamento(1.0, tmp_path / ".gastos.json"),
         model="deepseek-v4-pro",
         precos=Prices(input_per_m=1.32, cached_per_m=0.044, output_per_m=3.96),
-        margem=0.0,
     )
     ctx = rodar.Contexto(
         engine=object(),
         embedder=object(),  # type: ignore[arg-type]
-        flash=_medido(tmp_path, 1.0, 0.0),
+        flash=_medido(tmp_path, 1.0),
         juiz=juiz,
         embedding_model="m@1536",
         top_k=8,
+        top_k_lado=8,
         limiar=0.68,
     )
     registro = rodar.executar_item(item, ctx)

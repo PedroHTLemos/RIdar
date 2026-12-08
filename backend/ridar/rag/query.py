@@ -57,6 +57,22 @@ class NomeEmpresa:
     modo: str  # "nome" | "nome_no_meio" (ver backend/data/empresas_b3.yaml)
 
 
+# Máximo de lados de uma comparação. Acima disso, ficam os primeiros.
+MAX_LADOS = 4
+
+
+@dataclass(frozen=True)
+class Lado:
+    """Um lado de uma comparação: uma empresa em um trimestre (None: qualquer trimestre)."""
+
+    ticker: str
+    quarter: Quarter | None
+
+    @property
+    def rotulo(self) -> str:
+        return f"{self.ticker} · {self.quarter.label}" if self.quarter else self.ticker
+
+
 @dataclass(frozen=True)
 class QueryFilters:
     ticker: str | None
@@ -65,6 +81,8 @@ class QueryFilters:
     # Empresas citadas que o cadastro não resolveu (códigos e nomes da lista da B3).
     # A checagem da base decide: se nenhuma está na base, a pergunta é recusada.
     empresas_citadas: tuple[str, ...] = ()
+    # Comparação: empresas x trimestres, com dois ou mais lados. Vazio em pergunta simples.
+    lados: tuple[Lado, ...] = ()
 
 
 def _fold(text: str) -> str:
@@ -129,6 +147,16 @@ def find_company_names(question: str, nomes: Sequence[NomeEmpresa]) -> tuple[str
     O nome casa com a grafia da lista, com maiúscula. Em 'nome_no_meio' (palavra comum, como
     'Vale' ou 'Rumo'), o nome não pode abrir a pergunta. Ações 'excluido' não casam por nome.
     """
+    return tuple(
+        dict.fromkeys(t for _, tickers in _mencoes_de_nomes(question, nomes) for t in tickers)
+    )
+
+
+def _mencoes_de_nomes(
+    question: str, nomes: Sequence[NomeEmpresa]
+) -> list[tuple[int, tuple[str, ...]]]:
+    """(posição, tickers) de cada nome citado, na ordem da pergunta. Um trecho que casa com
+    várias ações da mesma empresa (PETR3 e PETR4) traz todas as ações."""
     candidatos: list[tuple[int, int, str]] = []
     for nome in nomes:
         for alias in nome.aliases:
@@ -145,8 +173,48 @@ def find_company_names(question: str, nomes: Sequence[NomeEmpresa]) -> tuple[str
             spans[(start, end)] = [ticker]
         elif sobrepoe == [(start, end)]:
             spans[(start, end)].append(ticker)
-    ordenados = sorted(spans.items())
-    return tuple(dict.fromkeys(t for _, tickers in ordenados for t in tickers))
+    return [(start, tuple(tickers)) for (start, _), tickers in sorted(spans.items())]
+
+
+def find_quarters(question: str) -> list[Quarter]:
+    """Trimestres citados, na ordem da pergunta, sem repetir."""
+    achados: list[tuple[int, Quarter]] = []
+    for m in _TOKEN_QUARTER_RE.finditer(question):
+        achados.append((m.start(), Quarter(_year(m[2]), int(m[1]))))
+    for m in _ORDINAL_QUARTER_RE.finditer(question):
+        achados.append((m.start(), Quarter(int(m[2]), _ORDINALS[m[1].lower()])))
+    return list(dict.fromkeys(q for _, q in sorted(achados, key=lambda a: a[0])))
+
+
+def find_empresas(
+    question: str, companies: list[CompanyRef], nomes: Sequence[NomeEmpresa] = ()
+) -> list[str]:
+    """Tickers das empresas citadas, em ordem de aparição, sem repetir.
+
+    Cada menção é resolvida para uma ação: a da base, se alguma das ações que a menção casa
+    estiver na base; senão a primeira. Assim 'Petrobras' vira PETR4 e não PETR3.
+    """
+    cadastro = {c.ticker for c in companies}
+    folded = _fold(question)
+    mencoes: list[tuple[int, tuple[str, ...]]] = []
+    for company in companies:
+        candidatos = [_fold(company.ticker)]
+        if company.name.split():
+            candidatos.append(_fold(company.name.split()[0]))
+        for cand in candidatos:
+            for m in re.finditer(rf"\b{re.escape(cand)}\b", folded):
+                mencoes.append((m.start(), (company.ticker,)))
+    mencoes.extend(_mencoes_de_nomes(question, nomes))
+    for m in _TICKER_CODE_RE.finditer(question):
+        if m[1] not in _NAO_SAO_EMPRESA:
+            mencoes.append((m.start(), (m[1],)))
+    resolvidos: list[str] = []
+    for _, tickers in sorted(mencoes, key=lambda x: x[0]):
+        na_base = [t for t in tickers if t in cadastro]
+        escolhido = na_base[0] if na_base else tickers[0]
+        if escolhido not in resolvidos:
+            resolvidos.append(escolhido)
+    return resolvidos
 
 
 def is_out_of_scope(question: str) -> bool:
@@ -163,41 +231,46 @@ def resolve_filters(
 ) -> QueryFilters:
     """Os campos do request têm prioridade; sem eles, o filtro sai da própria pergunta.
 
-    "Empresa da base" = empresa do cadastro `companies`. Se a pergunta cita exatamente uma delas
-    (pelo código, pelo nome ou pelo primeiro nome), o ticker do filtro é a dela. Se cita duas ou
-    mais, não filtra: comparações entre empresas ficam para a etapa 9e. Empresas fora da base não
-    entram nesse conjunto: a checagem da base continua recusando como antes.
+    Uma empresa e um trimestre (ou só uma empresa) dão o filtro de sempre: ticker e trimestre.
+    Dois ou mais lados (empresas x trimestres, até MAX_LADOS) viram uma comparação: o filtro
+    fica em `lados`, e ticker e trimestre ficam vazios. "Empresa da base" = empresa do cadastro
+    `companies`. Lados de empresa fora da base não recusam a pergunta: a checagem da base
+    (KnowledgeBase.check) decide.
     """
-    resolved_quarter = parse_quarter(quarter) if quarter else find_quarter(question)
     fora_de_escopo = is_out_of_scope(question)
+    quartos: list[Quarter | None] = (
+        [parse_quarter(quarter)] if quarter else list(find_quarters(question)) or [None]
+    )
     if ticker:
-        # O ticker do request prevalece, mesmo se a pergunta citar outra empresa.
-        return QueryFilters(
-            ticker=ticker.upper(),
-            quarter=resolved_quarter,
-            out_of_scope=fora_de_escopo,
-            empresas_citadas=(),
+        empresas = [ticker.upper()]
+        citadas: tuple[str, ...] = ()
+    else:
+        empresas = find_empresas(question, companies, nomes)
+        # Todas as ações citadas (uma menção pode trazer PETR3 e PETR4), como antes.
+        citadas = tuple(
+            dict.fromkeys(find_ticker_codes(question) + find_company_names(question, nomes))
         )
-    texto = find_ticker(question, companies)
-    citadas = tuple(
-        dict.fromkeys(find_ticker_codes(question) + find_company_names(question, nomes))
-    )
-    cadastro = {c.ticker for c in companies}
-    na_base = tuple(
-        dict.fromkeys(t for t in ([texto] if texto else []) + list(citadas) if t in cadastro)
-    )
-    if len(na_base) == 1:
+    if not empresas:
+        return QueryFilters(ticker=None, quarter=quartos[0], out_of_scope=fora_de_escopo)
+    lados = [Lado(e, q) for e in empresas for q in quartos][:MAX_LADOS]
+    if len(lados) == 1:
+        lado = lados[0]
+        if lado.ticker in {c.ticker for c in companies}:
+            return QueryFilters(
+                ticker=lado.ticker, quarter=lado.quarter, out_of_scope=fora_de_escopo
+            )
         return QueryFilters(
-            ticker=na_base[0],
-            quarter=resolved_quarter,
+            ticker=None,
+            quarter=lado.quarter,
             out_of_scope=fora_de_escopo,
-            empresas_citadas=(),
+            empresas_citadas=citadas or (lado.ticker,),
         )
     return QueryFilters(
         ticker=None,
-        quarter=resolved_quarter,
+        quarter=None,
         out_of_scope=fora_de_escopo,
         empresas_citadas=citadas,
+        lados=tuple(lados),
     )
 
 
@@ -207,9 +280,29 @@ class KnowledgeBase:
 
     quarters: dict[str, frozenset[Quarter]]
 
+    def lado_presente(self, lado: Lado) -> bool:
+        docs = self.quarters.get(lado.ticker)
+        if not docs:
+            return False
+        return lado.quarter is None or lado.quarter in docs
+
+    def situacao(self, lados: Sequence[Lado]) -> tuple[list[Lado], list[Lado]]:
+        """(presentes, ausentes): lado com empresa e trimestre na base, e lado sem eles."""
+        presentes = [lado for lado in lados if self.lado_presente(lado)]
+        ausentes = [lado for lado in lados if not self.lado_presente(lado)]
+        return presentes, ausentes
+
     def check(self, filters: QueryFilters) -> RefusalReason | None:
         if filters.out_of_scope:
             return "out_of_scope"
+        if filters.lados:
+            # Comparação: lado fora da base não recusa; recusa só se nenhum lado estiver na base.
+            presentes, _ = self.situacao(filters.lados)
+            if presentes:
+                return None
+            if any(lado.ticker in self.quarters for lado in filters.lados):
+                return "quarter_not_in_base"
+            return "company_not_in_base"
         # Só recusa se nenhuma empresa citada estiver na base.
         if (
             filters.ticker is None
