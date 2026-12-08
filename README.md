@@ -115,6 +115,19 @@ Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1
 - Migrações: `DATABASE_URL="$NEON_DATABASE_URL" uv run alembic upgrade head` (em `backend/`). Sem `DATABASE_URL`, o Alembic usa `POSTGRES_*`.
 - Carga da base (só `companies`, `documents` e `chunks`; `ask_logs` não vai): `NEON_DATABASE_URL=... backend/scripts/carregar_producao.sh`. O script pede confirmação antes de apagar o conteúdo do destino, faz a carga em uma transação e não imprime a URL. Precisa do serviço `db` do compose rodando.
 
+## Limites da demo
+
+A demo pública tem quatro proteções, todas configuráveis por variável de ambiente:
+
+- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás do Cloud Run), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
+- **Diário**: `DAILY_ASK_LIMIT=300` perguntas por dia (fuso America/Sao_Paulo) que chegaram a chamar o embedding ou o LLM. Atingido: recusa `daily_limit` sem chamar provedor.
+- **Orçamento**: `DEEPSEEK_BUDGET_USD=2.00` no total, acumulado. Cada chamada grava tokens (com e sem cache) e `cost_usd` em `ask_logs`. Antes de chamar o DeepSeek, a API reserva o pior caso (`DEEPSEEK_MAX_CONTEXT_TOKENS` de entrada e saída máxima, em todas as tentativas); se o gasto somado mais a reserva passar do orçamento, recusa `budget_exhausted`. O gasto de chamadas que falham também é registrado.
+- **Cache**: respostas do modelo ficam em memória por 24 h (`CACHE_MAX=200`), com chave na pergunta normalizada, ticker, trimestre e versão do prompt. Resposta do cache traz `cached: true` e não gera gasto nem conta no limite diário. Recusas antecipadas e erros não entram no cache.
+
+Preços usados (deepseek-flash, USD por milhão de tokens, horário de pico, o mais caro): entrada sem cache 0,30; entrada com cache 0,006; saída 1,20. Fonte: [página oficial de preços do DeepSeek](https://api-docs.deepseek.com/quick_start/pricing), consultada em 2026-12-08. Fora do pico o preço é metade; usar o pico deixa a reserva folgada. Se a página mudar, ajuste as três variáveis `DEEPSEEK_PRICE_*`.
+
+Limitações: os limites e o orçamento vivem na memória do processo, então valem para uma instância só. O teto de contexto precisa ser maior que o prompt real (medido em cerca de 5 mil tokens com 8 trechos).
+
 ## Frontend
 
 Página única em `frontend/` (React, Vite, TypeScript e Tailwind): faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo.
