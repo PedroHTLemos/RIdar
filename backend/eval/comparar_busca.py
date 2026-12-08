@@ -314,7 +314,7 @@ def markdown(rel: dict[str, Any]) -> str:
         "da base aprovada. hit@8 e hit@4 estritos: o chunk de origem está nas primeiras posições.",
         "hit@8 por página: algum trecho do top-8 é da mesma página e documento.",
         "Regressão: acerta hit@8 estrito na vetorial e não acerta na configuração.",
-        "Latência: busca no Postgres local com k=8, p50 e p95 das 5 x itens amostras.",
+        "Latência: busca no Postgres local com k=8. p50 e p95 sobre as 5 repetições de cada item.",
         "Tokens estimados: caracteres dos 8 trechos / 4, média por pergunta.",
         "",
         "## Resumo",
