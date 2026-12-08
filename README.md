@@ -211,10 +211,14 @@ Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1
 
 ```bash
 cd backend
+uv run ruff check .
+uv run mypy
 uv run pytest
 ```
 
-Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers. Precisa de Docker. Sem Docker, eles são pulados com aviso, e os unitários rodam normalmente.
+Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
+
+Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers. Precisa de Docker. Sem Docker, eles são pulados com aviso, e os unitários rodam normalmente. No CI, o job backend levou 45 s com Testcontainers, contra 59 s com o service container (aba Actions, PR #21).
 
 Para usar o banco do compose em vez do container (mais rápido no dia a dia), defina as variáveis `RIDAR_TEST_PG_*` antes de rodar. O banco precisa terminar em `_test`:
 
@@ -265,19 +269,6 @@ Intervalo de páginas: o catálogo aceita `first_page` e `last_page` (base 1, in
 
 Limitação conhecida: tabelas cujo cabeçalho é numérico (por exemplo `16.690 | 20.937`, em alguns releases da Petrobras) saem sem nome de coluna e sem unidade. Não foi corrigido.
 
-### Testes
-
-```bash
-cd backend
-uv run ruff check .
-uv run mypy
-uv run pytest
-```
-
-Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
-
-Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers (precisa de Docker). Também dá para apontar para o banco do compose com as variáveis `RIDAR_TEST_PG_*`. Detalhes na seção de testes de [Para desenvolver](#para-desenvolver).
-
 ### Frontend
 
 Página única em `frontend/`: faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo. O frontend lê `GET /catalog` (empresas e trimestres já embedados) para preencher os filtros.
@@ -316,7 +307,7 @@ Outras telas: recusa com motivo e log de similaridade ([docs/terminal-recusa-144
 
 #### API em produção
 
-- API em https://ridar-api.vercel.app. Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/`, `scripts/` e `migrations/` do bundle.
+- API em https://ridar-api.vercel.app. Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/pdfs/`, `scripts/` e `migrations/` do bundle. A exclusão de `data/pdfs/` deixou de ser `data/` inteiro no PR #19, para que o `empresas_b3.yaml` vá junto com a função.
 - Banco: a função usa a URL pooled do Neon com o papel `ridar_api`, nunca a do dono. Engine com pool pequeno (`pool_size=1`, `max_overflow=2`) e `prepare_threshold=None`, porque o pooler é PgBouncer em modo transação.
 - Segredos: só nas variáveis de ambiente do projeto no Vercel, do tipo sensível: `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DATABASE_URL` (valor da `NEON_API_URL_POOLED`). Não há segredo em `vercel.json`, no código ou no Git.
 - Variáveis de produção além das padrões: `TRUST_PROXY=true`, `DEEPSEEK_BUDGET_USD=1.90`, `CORS_ORIGINS` com a origem do frontend.
@@ -359,7 +350,7 @@ Medido em produção (2026-12-08, uma amostra por medida):
 
 A demo pública tem quatro proteções, todas configuráveis por variável de ambiente:
 
-- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás do Cloud Run), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
+- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás da Vercel), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
 - **Diário**: `DAILY_ASK_LIMIT=300` perguntas por dia (fuso America/Sao_Paulo) que chegaram a chamar o embedding ou o LLM. Atingido: recusa `daily_limit` sem chamar provedor.
 - **Orçamento**: `DEEPSEEK_BUDGET_USD=2.00` no total, acumulado. Cada chamada grava tokens (com e sem cache) e `cost_usd` em `ask_logs`. Antes de chamar o DeepSeek, a API reserva o pior caso (`DEEPSEEK_MAX_CONTEXT_TOKENS` de entrada e saída máxima, em todas as tentativas); se o gasto somado mais a reserva passar do orçamento, recusa `budget_exhausted`. O gasto de chamadas que falham também é registrado.
 - **Cache**: respostas do modelo ficam em memória por 24 h (`CACHE_MAX=200`), com chave na pergunta normalizada, ticker, trimestre e versão do prompt. Resposta do cache traz `cached: true` e não gera gasto nem conta no limite diário. Recusas antecipadas e erros não entram no cache.
