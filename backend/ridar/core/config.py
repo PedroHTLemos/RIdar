@@ -1,19 +1,40 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy.engine import URL
+from sqlalchemy.engine import URL, make_url
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 REPO_DIR = BACKEND_DIR.parent
+
+POSTGRES_FIELDS = ("POSTGRES_HOST", "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB")
+
+
+def _parse_database_url(raw: str) -> URL:
+    """Converte DATABASE_URL para o driver psycopg do SQLAlchemy.
+
+    O erro nunca carrega o texto da URL: ela tem senha, e o SQLAlchemy a repete nas mensagens.
+    """
+    try:
+        url = make_url(raw)
+    except Exception:
+        raise ValueError("DATABASE_URL não é uma URL PostgreSQL válida") from None
+    if url.drivername in ("postgresql", "postgres"):
+        return url.set(drivername="postgresql+psycopg")
+    if url.drivername == "postgresql+psycopg":
+        return url
+    raise ValueError("DATABASE_URL deve usar o esquema postgresql://")
 
 
 class Settings(BaseSettings):
     """Configuração lida de variáveis de ambiente (e de um .env na raiz ou em backend/).
 
     Segredos ficam em SecretStr para não aparecerem em repr, logs ou tracebacks.
+
+    Banco: DATABASE_URL (URL completa, com sslmode) tem precedência. Sem ela, usa-se
+    POSTGRES_* como antes. Chaves desconhecidas (ex.: NEON_*) são ignoradas.
     """
 
     model_config = SettingsConfigDict(
@@ -21,11 +42,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    postgres_host: str
+    database_url_env: SecretStr | None = Field(default=None, validation_alias="DATABASE_URL")
+    postgres_host: str | None = None
     postgres_port: int = 5432
-    postgres_user: str
-    postgres_password: SecretStr
-    postgres_db: str
+    postgres_user: str | None = None
+    postgres_password: SecretStr | None = None
+    postgres_db: str | None = None
 
     gemini_api_key: SecretStr | None = None
     deepseek_api_key: SecretStr | None = None
@@ -51,9 +73,37 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    @model_validator(mode="after")
+    def _check_database_config(self) -> Self:
+        if self.database_url_env is not None:
+            _parse_database_url(self.database_url_env.get_secret_value())
+            return self
+        missing = [
+            name
+            for name, value in (
+                ("POSTGRES_HOST", self.postgres_host),
+                ("POSTGRES_USER", self.postgres_user),
+                ("POSTGRES_PASSWORD", self.postgres_password),
+                ("POSTGRES_DB", self.postgres_db),
+            )
+            if value is None
+        ]
+        if missing:
+            raise ValueError(f"defina DATABASE_URL ou {', '.join(POSTGRES_FIELDS)}")
+        return self
+
     @property
     def database_url(self) -> URL:
-        """URL do SQLAlchemy montada a partir das variáveis POSTGRES_*."""
+        """URL do SQLAlchemy: DATABASE_URL se existir, senão montada de POSTGRES_*."""
+        if self.database_url_env is not None:
+            return _parse_database_url(self.database_url_env.get_secret_value())
+        if (
+            self.postgres_host is None
+            or self.postgres_user is None
+            or self.postgres_password is None
+            or self.postgres_db is None
+        ):
+            raise ValueError("configuração do banco incompleta")
         return URL.create(
             drivername="postgresql+psycopg",
             username=self.postgres_user,
@@ -82,4 +132,4 @@ class CorsSettings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    return Settings()

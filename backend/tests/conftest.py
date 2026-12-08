@@ -2,7 +2,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from ridar.core.config import get_settings
+from ridar.core.config import Settings, get_settings
 
 TEST_ENV = {
     "POSTGRES_HOST": "db.test.invalid",
@@ -20,7 +20,11 @@ def _settings_for_tests(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Define variáveis de teste e recalcula as settings em cada teste.
 
     Os testes unitários nunca conectam ao banco: o health usa um engine mockado.
+    O .env local é ignorado e DATABASE_URL é removida: nenhum teste pode apontar para
+    o banco de produção, mesmo que ele esteja configurado na máquina.
     """
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     for name, value in TEST_ENV.items():
         monkeypatch.setenv(name, value)
     get_settings.cache_clear()
