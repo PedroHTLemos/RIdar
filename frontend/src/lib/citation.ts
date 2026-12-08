@@ -21,6 +21,22 @@ export function numbersIn(text: string): string[] {
   return [...new Set(matches)];
 }
 
+// Unidade do trecho (Citation.unit) para mostrar junto do excerto de texto. Não aparece quando
+// os números citados são percentuais ("24,3%"), porque a unidade do release não se aplica a eles.
+export function unitForText(excerpt: string, numbers: string[], unit: string | null): string | null {
+  if (!unit) return null;
+  const present = numbers.filter((n) => new RegExp(`(?<![\\w.,])${escapeRe(n)}(?!\\w)`).test(excerpt));
+  if (present.length === 0) return null;
+  const percent = present.every((n) =>
+    new RegExp(`(?<![\\w.,])${escapeRe(n)}\\s*(%|pp\\b)`).test(excerpt),
+  );
+  return percent ? null : unit;
+}
+
+function escapeRe(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export interface Segment {
   text: string;
   hit: boolean;

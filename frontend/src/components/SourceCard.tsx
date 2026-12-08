@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { highlightSegments } from "../lib/citation";
+import { highlightSegments, unitForText } from "../lib/citation";
 import { cn } from "../lib/cn";
 import { focusedColumns, parseBlocks, type TableBlock } from "../lib/table";
 import type { CitationOut } from "../types";
@@ -74,6 +74,11 @@ export function SourceCard({ citation, numbers, active, onActivate }: Props) {
         // O padding fica fora do parágrafo recolhido: dentro dele, o corte do line-clamp deixaria
         // aparecer um pedaço da 5ª linha na área de padding.
         <div className="px-3.5 pb-3">
+          {unitForText(citation.excerpt, numbers, citation.unit ?? null) && (
+            <p className="mb-1 font-mono text-[11px] text-fg-3">
+              unidade: {unitForText(citation.excerpt, numbers, citation.unit ?? null)}
+            </p>
+          )}
           <p
             className={cn(
               "text-[13px] leading-[1.6] text-fg-2",

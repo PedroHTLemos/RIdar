@@ -41,11 +41,17 @@ describe("mensagens dos limites da demo", () => {
     expect(refusalMessage("daily_limit")).toBe("A demo atingiu o limite de hoje. Volta amanhã.");
   });
 
-  it("orçamento esgotado aponta para o código no GitHub", () => {
+  it("orçamento esgotado aponta para o GitHub só quando o link do repositório está visível", () => {
     expect(refusalTitle("budget_exhausted")).toBe("Orçamento da demo esgotado.");
-    expect(refusalMessage("budget_exhausted")).toBe(
+    expect(refusalMessage("budget_exhausted", "https://github.com/PedroHTLemos/RIdar")).toBe(
       "A demo atingiu o orçamento. Veja o código no GitHub.",
     );
+  });
+
+  it("sem link do repositório, a mensagem de orçamento não cita o GitHub", () => {
+    const texto = refusalMessage("budget_exhausted", null);
+    expect(texto).toBe("A demo atingiu o orçamento de uso.");
+    expect(texto).not.toMatch(/github/i);
   });
 
   it("os motivos novos não mostram busca no log", () => {

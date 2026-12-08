@@ -21,7 +21,7 @@ export function SourcesPanel({ citations, answer, activeN, showAll, onShowAll, o
   const hidden = sorted.length - visible.length;
   return (
     <Panel label="Fontes">
-      <PanelHeader title="FONTES" right={`${sorted.length} · ordenadas por citação`} />
+      <PanelHeader title="FONTES" right={`${sorted.length} · por similaridade`} />
       <div className={cn(sorted.length === 0 && "p-3.5")}>
         {sorted.length === 0 ? (
           <p className="font-mono text-xs text-fg-3">Sem fontes para esta resposta.</p>
