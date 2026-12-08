@@ -117,6 +117,41 @@ describe("AnswerView em comparação", () => {
   });
 });
 
+describe("AnswerView com resposta em cache", () => {
+  it("mostra o rótulo EM CACHE e não mostra 0,0 s", () => {
+    renderAnswer(
+      resposta({
+        ...CT01,
+        cached: true,
+        retrieval: { top_k: 16, retrieved: 16, top_similarity: 0.75, min_similarity: 0.5 },
+        usage: {
+          input_tokens: 0,
+          output_tokens: 0,
+          cache_hit_tokens: 0,
+          latency_ms: { embed: 0, search: 0, llm: 0, total: 0 },
+        },
+      }),
+    );
+
+    expect(screen.getByText("EM CACHE")).toBeInTheDocument();
+    expect(screen.queryByText(/LATÊNCIA/)).toBeNull();
+    expect(screen.queryByText(/BUSCA/)).toBeNull();
+    expect(screen.queryByText("0,0 s")).toBeNull();
+    expect(screen.getByText(/TRECHOS/)).toBeInTheDocument();
+    expect(screen.getByText(/SIMILARIDADE/)).toBeInTheDocument();
+  });
+});
+
+describe("AnswerView com resposta normal", () => {
+  it("mostra a latência e a busca, sem o rótulo de cache", () => {
+    renderAnswer(resposta({ ...CT01, cached: false }));
+
+    expect(screen.getByText(/LATÊNCIA/)).toBeInTheDocument();
+    expect(screen.getByText(/BUSCA/)).toBeInTheDocument();
+    expect(screen.queryByText("EM CACHE")).toBeNull();
+  });
+});
+
 describe("AnswerView em pergunta simples", () => {
   it("o KPI usa a primeira citação no texto, não a de menor n", () => {
     renderAnswer(
