@@ -1,5 +1,7 @@
 # RIdar
 
+**Demo:** https://ridar-demo.vercel.app · **API:** https://ridar-api.vercel.app
+
 Assistente RAG (busca com geração aumentada) que responde perguntas sobre releases de resultados trimestrais de empresas da B3 — WEG (WEGE3), Magazine Luiza (MGLU3), Itaú Unibanco (ITUB4) e Petrobras (PETR4). Cada resposta cita o documento e a página de origem, e o sistema recusa responder quando a informação não está na base.
 
 > **Aviso:** este projeto é um portfólio técnico. Não é recomendação de investimento, nem análise de compra ou venda de ativos.
@@ -130,7 +132,7 @@ Limitações: os limites e o orçamento vivem na memória do processo, então va
 
 ## Produção (API)
 
-- Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/`, `scripts/` e `migrations/` do bundle.
+- API em https://ridar-api.vercel.app. Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/`, `scripts/` e `migrations/` do bundle.
 - Banco: a função usa a URL pooled do Neon com o papel `ridar_api`, nunca a do dono. Engine com pool pequeno (`pool_size=1`, `max_overflow=2`) e `prepare_threshold=None`, porque o pooler é PgBouncer em modo transação.
 - Segredos: só nas variáveis de ambiente do projeto no Vercel, do tipo sensível: `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DATABASE_URL` (valor da `NEON_API_URL_POOLED`). Não há segredo em `vercel.json`, no código ou no Git.
 - Variáveis de produção além das padrões: `TRUST_PROXY=true`, `DEEPSEEK_BUDGET_USD=1.90`, `CORS_ORIGINS` com a origem do frontend.
@@ -152,6 +154,20 @@ Como os limites se comportam em serverless:
 - **Limite por IP e cache** ficam em memória de cada cópia. Se o Vercel tiver mais de uma cópia ativa, cada uma tem o seu contador: o limite real por IP pode ser maior que 10 a cada 10 min. O teto diário e o orçamento continuam valendo globalmente.
 - **Orçamento de US$ 1,90 (e não 2,00):** a reserva de cada pergunta no pior caso custa cerca de US$ 0,0097. Com cópias concorrentes, cada uma reserva sem ver a reserva da outra. Com US$ 0,10 de folga, cabem cerca de 10 perguntas simultâneas no pior caso antes de passar de US$ 2,00.
 - **IP:** `X-Forwarded-For` só é lido com `TRUST_PROXY=true`, e usa o último valor. Vercel sobrescreve esse cabeçalho quando há proxy na frente.
+
+## Produção (frontend)
+
+- Hospedagem: Vercel, plano Hobby. Segundo projeto do repositório, com Root Directory `frontend` (preset Vite). A demo está em https://ridar-demo.vercel.app e chama a API em https://ridar-api.vercel.app.
+- Única variável de build: `VITE_API_URL` (pública, sem segredo). Sem ela, o build aponta para `http://localhost:8000`.
+- Sem `vercel.json` no frontend: a aplicação não tem rotas no cliente.
+- CORS: a API aceita só a origem da demo, definida em `CORS_ORIGINS` no projeto da API.
+
+Medido em produção (2026-12-08, uma amostra por medida):
+
+- Preflight `OPTIONS /ask` com `Origin: https://ridar-demo.vercel.app`: 200, com `Access-Control-Allow-Origin` igual à origem da demo.
+- Preflight com outra origem: 400, sem cabeçalho `Access-Control-Allow-Origin`.
+- Pergunta real pelo site (receita líquida da WEG, 3T26): respondida com citações. Latência registrada pela API: 2,0 s no total (embedding 398 ms, busca 63 ms, LLM 1538 ms). Custo de US$ 0,000187, gravado em `ask_logs`.
+- Gasto total registrado em `ask_logs` após essa pergunta: US$ 0,002306, em 12 linhas.
 
 ## Frontend
 
