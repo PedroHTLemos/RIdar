@@ -29,3 +29,6 @@ CLAUDE.local.md
 
 # Avaliação offline (backend/eval): gasto acumulado do gerador do conjunto
 backend/eval/.gastos.json
+
+# Avaliação offline: cache de embeddings das perguntas e relatórios intermediários
+backend/eval/.cache/
