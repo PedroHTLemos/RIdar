@@ -13,7 +13,7 @@
     "conjunto_sha256": "6c5811cf33a581f10d55a74bfad7da000f284cce5492325cd141e8c8405ba8fd",
     "conjunto_sha256_anterior": "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e",
     "conjunto_40_sha256": "63bf77e499e6783481a658d8345c17f3ccaf0d4fabbf270b0faad2bebed92b28",
-    "medidor_version": "medidor-v4-2026-12",
+    "medidor_version": "medidor-v5-2026-12",
     "itens": 52,
     "gasto_da_rodada_usd": 0.129046,
     "gasto_acumulado_usd": 0.581344,

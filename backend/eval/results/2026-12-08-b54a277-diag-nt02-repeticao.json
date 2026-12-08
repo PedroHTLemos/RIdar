@@ -1,0 +1,43 @@
+{
+  "item": "nt02",
+  "tipo": "fidelidade, repetição do juiz",
+  "origem": "eval/results/2026-12-08-b54a277-v3-final.json",
+  "resposta": "O caixa líquido proveniente das atividades operacionais foi R$ 3.872.617 mil nos 9 meses de 2026 [3], valor também citado como R$ 3.872,6 milhões no período até setembro de 2026 [1].",
+  "trechos": [
+    {
+      "n": 1,
+      "chunk_id": 546,
+      "pagina": 6,
+      "contem_3872617": false,
+      "contem_3872_6_milhoes": true
+    },
+    {
+      "n": 3,
+      "chunk_id": 572,
+      "pagina": 12,
+      "contem_3872617": true,
+      "contem_3872_6_milhoes": true
+    }
+  ],
+  "fidelidade_original": {
+    "fiel": false,
+    "sem_suporte": [
+      "O caixa líquido proveniente das atividades operacionais foi R$ 3.872.617 mil nos 9 meses de 2026 [3]"
+    ]
+  },
+  "rodadas": [
+    {
+      "rodada": 1,
+      "fiel": true,
+      "sem_suporte": []
+    },
+    {
+      "rodada": 2,
+      "fiel": false,
+      "sem_suporte": [
+        "O caixa líquido proveniente das atividades operacionais foi R$ 3.872.617 mil nos 9 meses de 2026 [3]"
+      ]
+    }
+  ],
+  "gasto_usd": 0.000496
+}
