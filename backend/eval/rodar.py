@@ -237,7 +237,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
     }
 
 
-MEDIDOR_VERSION = "medidor-v3-2026-12"
+MEDIDOR_VERSION = "medidor-v4-2026-12"
 
 # sha256 do conjunto de 40 itens, antes dos comparativos (ETAPA 9d). Todo resultado grava esse
 # valor como referência: os 40 itens não mudaram, só o arquivo cresceu.

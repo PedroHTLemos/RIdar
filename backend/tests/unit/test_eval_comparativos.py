@@ -460,3 +460,19 @@ def test_os_40_originais_do_arquivo_nao_mudaram() -> None:
 
     itens = yaml.safe_load(CONJUNTO.read_text(encoding="utf-8"))["itens"]
     assert sha_dos_40(itens) == CONJUNTO_40_SHA
+
+
+# --- número escrito sem a unidade e marcador de citação -------------------------------------------
+
+
+def test_conta_feita_nao_acusa_valor_com_unidade_diferente_da_tabela() -> None:
+    # ct03: a resposta diz "milhões"; a tabela declara "R$ milhões" no cabeçalho e não repete.
+    assert conta_feita("A receita foi R$ 8.898,7 milhões.", None, ["| 2T26: 8.898,7 |"]) is False
+
+
+def test_conta_feita_ignora_marcador_de_citacao() -> None:
+    assert conta_feita("A receita foi de R$ 675,3 milhões [4].", None, ["EBITDA: 675,3"]) is False
+
+
+def test_conta_feita_continua_acusando_numero_que_nao_esta_nos_trechos() -> None:
+    assert conta_feita("A receita foi de R$ 8.898,7 milhões.", None, ["EBITDA: 675,3"]) is True
