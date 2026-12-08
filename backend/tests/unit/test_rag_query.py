@@ -3,7 +3,9 @@ import pytest
 from ridar.rag.query import (
     CompanyRef,
     KnowledgeBase,
+    NomeEmpresa,
     Quarter,
+    QueryFilters,
     find_quarter,
     find_ticker,
     is_out_of_scope,
@@ -130,3 +132,87 @@ def test_check_accepts_known_company_and_quarter_or_missing_quarter() -> None:
 
     assert BASE.check(known) is None
     assert BASE.check(no_quarter) is None
+
+
+NOMES = (
+    NomeEmpresa("VALE3", ("Vale",), "nome_no_meio"),
+    NomeEmpresa("NATU3", ("Natura",), "nome"),
+    NomeEmpresa("ABEV3", ("Ambev",), "nome"),
+    NomeEmpresa("RAIL3", ("Rumo",), "nome_no_meio"),
+    NomeEmpresa("VIVT3", ("Vivo",), "nome_no_meio"),
+    NomeEmpresa("WEGE3", ("WEG",), "nome"),
+    NomeEmpresa("PETR3", ("Petrobras",), "nome"),
+    NomeEmpresa("PETR4", ("Petrobras",), "nome"),
+    NomeEmpresa("BBDC3", ("Bradesco",), "nome"),
+    NomeEmpresa("BBDC4", ("Bradesco",), "nome"),
+    NomeEmpresa("CMIN3", ("CSN Mineração",), "nome"),
+    NomeEmpresa("CSNA3", ("CSN",), "nome"),
+)
+
+
+def _filtros(question: str) -> QueryFilters:
+    return resolve_filters(question, ticker=None, quarter=None, companies=COMPANIES, nomes=NOMES)
+
+
+def test_company_outside_the_base_is_refused_by_name() -> None:
+    filtros = _filtros("Qual o lucro líquido da Ambev no 3T26?")
+    assert filtros.empresas_citadas == ("ABEV3",)
+    assert BASE.check(filtros) == "company_not_in_base"
+
+
+def test_vale_as_common_verb_at_sentence_start_is_not_a_company() -> None:
+    filtros = _filtros("Vale a pena investir na Petrobras?")
+    assert BASE.check(filtros) == "out_of_scope"  # opinião é checada antes de empresa
+    assert _filtros("Vale a pena ver o resultado?").empresas_citadas == ()
+
+
+def test_vale_as_company_mid_sentence_is_refused() -> None:
+    filtros = _filtros("Qual a receita da Vale no 3T26?")
+    assert filtros.empresas_citadas == ("VALE3",)
+    assert BASE.check(filtros) == "company_not_in_base"
+
+
+def test_rumo_in_lowercase_is_not_a_company() -> None:
+    assert _filtros("a WEG segue no rumo certo?").empresas_citadas == ()
+    assert BASE.check(_filtros("a WEG segue no rumo certo?")) is None
+
+
+def test_rumo_capitalized_mid_sentence_is_refused() -> None:
+    assert BASE.check(_filtros("Qual a receita da Rumo no 3T26?")) == "company_not_in_base"
+
+
+def test_lowercase_natura_is_not_matched_but_capitalized_is() -> None:
+    assert _filtros("qual o lucro da natura?").empresas_citadas == ()
+    assert BASE.check(_filtros("qual o lucro da Natura?")) == "company_not_in_base"
+
+
+def test_company_in_base_is_not_refused_even_with_company_outside_it() -> None:
+    filtros = _filtros("Compare a WEG com a Natura no 3T26")
+    assert filtros.ticker == "WEGE3"  # o cadastro já resolveu a WEG
+    assert BASE.check(filtros) is None
+
+
+def test_name_and_code_of_company_outside_base_are_both_refused() -> None:
+    assert BASE.check(_filtros("Qual a receita da NATU3?")) == "company_not_in_base"
+
+
+def test_code_outside_the_list_is_refused_and_index_codes_are_not_companies() -> None:
+    assert BASE.check(_filtros("Qual o lucro da XPTO4?")) == "company_not_in_base"
+    assert _filtros("Qual o IPCA15 no 3T26?").empresas_citadas == ()
+
+
+def test_b3_as_exchange_is_not_a_company_name() -> None:
+    assert _filtros("Quanto a B3 negociou no 3T26?").empresas_citadas == ()
+
+
+def test_bradesco_keeps_both_share_classes() -> None:
+    assert _filtros("Qual o lucro do Bradesco?").empresas_citadas == ("BBDC3", "BBDC4")
+
+
+def test_longest_name_wins_over_its_prefix() -> None:
+    assert _filtros("Qual a receita da CSN Mineração?").empresas_citadas == ("CMIN3",)
+
+
+def test_vivo_is_a_company_only_mid_sentence() -> None:
+    assert BASE.check(_filtros("Compare a Natura e a Vivo no 3T26")) == "company_not_in_base"
+    assert _filtros("Vivo ganhou clientes no 3T26?").empresas_citadas == ()
