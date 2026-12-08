@@ -799,8 +799,9 @@ itens:
       no 3T25 e 0,2 ponto percentual menor do que o trimestre anterior; O Retorno Sobre o Capital In…'
   variacao_release:
     valor: 7,1%
-    pagina: 1
-    chunk_id: 513
+    ticker: WEGE3
+    trimestre: 3T26
+    anterior: 2T26
   lado_ausente: null
 - id: ct02
   tipo: comparacao_trimestre
@@ -840,8 +841,9 @@ itens:
       inferior ao 3T25 e 0,1 ponto percentual em relação ao trimestre anterior.'
   variacao_release:
     valor: 6,8%
-    pagina: 1
-    chunk_id: 513
+    ticker: WEGE3
+    trimestre: 3T26
+    anterior: 2T26
   lado_ausente: null
 - id: ct03
   tipo: comparacao_trimestre
@@ -998,8 +1000,9 @@ itens:
       (%) 3T26 X 2T26: (7,5)…'
   variacao_release:
     valor: -0,1%
-    pagina: 6
-    chunk_id: 718
+    ticker: PETR4
+    trimestre: 3T26
+    anterior: 2T26
   lado_ausente: null
 - id: ct06
   tipo: comparacao_trimestre
@@ -1050,8 +1053,9 @@ itens:
       Retorno Recorrente Gerencial sobre o P…'
   variacao_release:
     valor: 3,4%
-    pagina: 7
-    chunk_id: 1145
+    ticker: ITUB4
+    trimestre: 3T26
+    anterior: 2T26
   lado_ausente: null
 - id: ce01
   tipo: comparacao_empresa

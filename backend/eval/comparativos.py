@@ -5,7 +5,8 @@ Regras de produto:
 - "conta feita": qualquer número da resposta (percentual ou diferença absoluta) que não está nos
   trechos citados nem na variação publicada. Palavras qualitativas ("maior", "subiu") são
   permitidas e não vão para o juiz;
-- a citação da variação só conta se for o chunk do release que a publica (variacao_release);
+- a citação da variação só conta se for do release do trimestre recente da comparação e se a
+  linha "<recente> vs <anterior>" (ou "X") tiver o valor publicado (variacao_release);
 - uma parte aceita as variantes listadas em `alternativas` (por exemplo, EBITDA ajustado).
 """
 
@@ -137,6 +138,31 @@ def _medir_parte(
     }
 
 
+def cita_variacao(
+    variacao: dict[str, Any],
+    citacoes: Sequence[dict[str, Any]],
+    trechos: Sequence[str],
+) -> bool:
+    """Conta se algum trecho citado é do release do trimestre recente (ticker e trimestre) e tem,
+    numa mesma linha, o rótulo "<recente> vs <anterior>" (ou "X", como em "AH% 3T26 vs 2T26" ou
+    "Variação (%) 3T26 X 2T26") com o valor publicado. Vale a linha em que o rótulo e o valor
+    aparecem juntos, seja numa tabela com colunas nomeadas ou com o rótulo ao lado do valor."""
+    rotulo = re.compile(
+        rf"(?<![0-9T]){re.escape(variacao['trimestre'])}\s+(?:vs|x)\s+"
+        rf"{re.escape(variacao['anterior'])}(?![0-9T])",
+        re.IGNORECASE,
+    )
+    for c, texto in zip(citacoes, trechos, strict=True):
+        if c["ticker"] != variacao["ticker"] or c["trimestre"] != variacao["trimestre"]:
+            continue
+        if any(
+            rotulo.search(linha) and contem_valor(linha, variacao["valor"])
+            for linha in texto.splitlines()
+        ):
+            return True
+    return False
+
+
 def medir_comparativo(
     item: dict[str, Any],
     resposta: str,
@@ -153,9 +179,9 @@ def medir_comparativo(
     ]
     variacao = item.get("variacao_release")
     publicada = variacao["valor"] if variacao else None
-    cita_variacao: bool | None = None
+    citou_variacao: bool | None = None
     if variacao is not None:
-        cita_variacao = any(c.get("chunk_id") == variacao["chunk_id"] for c in citacoes)
+        citou_variacao = cita_variacao(variacao, citacoes, trechos)
     medido: dict[str, Any] = {
         "partes": partes_medidas,
         # Só faz sentido para comparação (duas partes); na parcial fica None.
@@ -165,7 +191,7 @@ def medir_comparativo(
         "variacao": {
             "conta_feita": conta_feita(resposta, publicada, trechos),
             "publicada": publicada,
-            "citacao_correta": cita_variacao,
+            "citacao_correta": citou_variacao,
         },
         "lado_ausente": None,
     }
