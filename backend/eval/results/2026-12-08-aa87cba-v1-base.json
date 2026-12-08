@@ -13,7 +13,10 @@
     "conjunto_sha256": "be5b7ca86c8855046a860cce153f8ef6b97f564f0fbf67e461cf9eedb245139b",
     "itens": 40,
     "gasto_da_rodada_usd": 0.096904,
-    "gasto_acumulado_usd": 0.136487
+    "gasto_acumulado_usd": 0.136487,
+    "medidor_version": "medidor-v2-2026-12",
+    "reavaliado_em": "2026-12-08",
+    "gasto_da_reavaliacao_usd": 0.000481
   },
   "agregado": {
     "itens": 40,
@@ -34,9 +37,9 @@
     "numero": {
       "avaliados": 26,
       "valor_certo": 24,
-      "escala_certa": 25,
-      "sinal_certo": 25,
-      "por_juiz": 12,
+      "escala_certa": 26,
+      "sinal_certo": 26,
+      "por_juiz": 2,
       "sem_decisao": 0
     },
     "citacao": {
@@ -104,7 +107,6 @@
     ],
     "erros_por_motivo": {
       "afirmação sem suporte nos trechos": 2,
-      "escala ou sinal errados": 2,
       "número errado": 2,
       "trecho de origem fora dos k": 2,
       "motivo de recusa diferente": 3
@@ -323,11 +325,11 @@
       "hit_pagina": true,
       "posicao": 3,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -563,11 +565,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -929,11 +931,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -1520,11 +1522,11 @@
       "hit_pagina": true,
       "posicao": 5,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -1754,11 +1756,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
-        "escala_certa": false,
+        "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -1868,11 +1870,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -1990,11 +1992,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -2104,11 +2106,11 @@
       "hit_pagina": true,
       "posicao": 1,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -2326,11 +2328,11 @@
       "hit_pagina": true,
       "posicao": 3,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -2560,11 +2562,11 @@
       "hit_pagina": false,
       "posicao": null,
       "numero": {
-        "motivo": "candidatos_conflitantes",
+        "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
         "sinal_certo": true,
-        "por_juiz": true
+        "por_juiz": false
       },
       "citacao_correta": true,
       "fidelidade": {
@@ -2905,7 +2907,7 @@
         "motivo": "bate",
         "valor_certo": true,
         "escala_certa": true,
-        "sinal_certo": false,
+        "sinal_certo": true,
         "por_juiz": false
       },
       "citacao_correta": true,
