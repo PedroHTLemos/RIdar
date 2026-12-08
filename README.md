@@ -263,8 +263,8 @@ Cada decisão segue o mesmo formato: problema, decisão, alternativa descartada 
 ### 9. Papel `ridar_api` no Neon
 
 - **Problema:** a API em produção não deve usar o dono do banco.
-- **Decisão:** um papel próprio, `ridar_api`, com só os privilégios que a API usa. Foi criado por SQL, porque papéis criados pelo painel do Neon herdam `neon_superuser`.
-- **Como foi verificado:** a API em produção conecta pela URL pooled com esse papel (ver [Banco](#banco)). As migrações e a carga usam a conexão direta do dono.
+- **Decisão:** um papel próprio, `ridar_api`, criado por SQL no Neon, fora do repositório. Ele não herda `neon_superuser` e tem SELECT nas tabelas `companies`, `documents` e `chunks`, SELECT e INSERT em `ask_logs`, e DELETE negado.
+- **Como foi verificado:** conferido à mão em 2026-12-08: o papel não tem `neon_superuser` e um DELETE feito com ele falha com erro 42501 (permissão negada). Não há teste automatizado para isso. A API em produção conecta pela URL pooled com esse papel (ver [Banco](#banco)).
 
 ### 10. Deploy gratuito na Vercel e no Neon
 
@@ -718,12 +718,12 @@ O conjunto de avaliação mede o que o projeto promete: a resposta cita a fonte 
 | Citação correta (estrita, mesma página) | 26/26 | 26/26 | 26/26 |
 | Citação com o valor | não medida | não medida | 26/26 |
 | Fiel aos trechos (juiz) | 25/26 | 26/26 | 25/26 (o não fiel é o nt02) |
-| Palavras na resposta, média / máximo | 31,0 / 79 | 17,7 / 29 | 19,6 / 33 |
+| Palavras por resposta (só respostas, 26 por rodada), média / máximo | 31,0 / 79 | 17,7 / 29 | 19,6 / 33 |
 | Tokens de entrada por pergunta | 4.757 | 4.434 | 4.822 |
 | Tokens de saída por pergunta | 66,6 | 43,7 | 46,6 |
 | Latência p50 / p95 | 1.546 / 2.019 ms | 1.216 / 1.588 ms | 906 / 1.310 ms |
 
-<!-- fonte: tabela acima; hit@k por página da v2 e da v3-final no resumo do .md; escala e sinal da v2 e da v3-final no resumo; tokens = média de tokens.entrada e tokens.saida dos itens no JSON -->
+<!-- fonte: backend/eval/results/2026-12-08-e1989ce-v1-base.md, 2026-12-08-20654c5-v2-respostas.md e 2026-12-08-b54a277-v3-final.md (resumos); palavras = recalculadas a partir dos JSON com a definição atual (só respostas, sem recusas; 26 itens por rodada), sem chamar o modelo, e conferem com os resumos; tokens = média de tokens.entrada e tokens.saida dos itens no JSON, recusas incluídas -->
 
 O custo sem cache é tokens vezes a tabela de preços (US$ 0,30 por milhão de entrada e US$ 1,20 de saída). O custo real não compara as rodadas, porque o cache de contexto do DeepSeek derrubou o custo real das duas rodadas medidas: US$ 0,0071 na v1 e US$ 0,0049 na v2.
 
