@@ -5,6 +5,7 @@ do limite, limite diário) não chamam o Gemini nem o DeepSeek.
 """
 
 import datetime as dt
+import math
 import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
@@ -138,7 +139,6 @@ class DemoGuard:
     daily_limit: int
     gate: BudgetGate
     prices: Prices
-    max_input_tokens: int
     timezone: str = "America/Sao_Paulo"
 
 
@@ -338,12 +338,7 @@ def ask(
     estimativa = tokens_estimados(messages)
     prices = guard.prices if guard is not None else None
     margin = (
-        worst_case_usd(
-            guard.prices,
-            min(guard.max_input_tokens, estimativa),
-            MAX_OUTPUT_TOKENS,
-            MAX_LLM_ATTEMPTS,
-        )
+        worst_case_usd(guard.prices, estimativa, MAX_OUTPUT_TOKENS, MAX_LLM_ATTEMPTS)
         if guard is not None
         else 0.0
     )
@@ -451,10 +446,15 @@ def _com_lados(outcome: AskOutcome, lados: list[LadoResultado] | None) -> AskOut
     return outcome
 
 
+# Tokens por caractere da entrada, com margem sobre o maior valor medido (0,52 nas rodadas
+# v3-filtro-empresa e v3-comparacoes, 64 itens respondidos; ver backend/eval/calibragem.py).
+TOKENS_POR_CARACTERE = 0.6
+
+
 def tokens_estimados(messages: list[dict[str, str]]) -> int:
-    """Estimativa conservadora da entrada: um token a cada três caracteres, mais um. Medida nas
-    rodadas: ver o relatório de eval (estimado x real)."""
-    return sum(len(m["content"]) for m in messages) // 3 + 1
+    """Estimativa da entrada que fica maior ou igual ao real: caracteres vezes 0,6. Não há teto:
+    a reserva cobre o contexto inteiro, mesmo com 4 lados e 8 trechos cada."""
+    return math.ceil(sum(len(m["content"]) for m in messages) * TOKENS_POR_CARACTERE)
 
 
 def _buscar_por_lado(

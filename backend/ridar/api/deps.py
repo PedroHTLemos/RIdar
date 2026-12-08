@@ -73,5 +73,4 @@ def get_guard() -> DemoGuard:
             cached_per_m=settings.deepseek_price_input_cached_per_m,
             output_per_m=settings.deepseek_price_output_per_m,
         ),
-        max_input_tokens=settings.deepseek_max_context_tokens,
     )

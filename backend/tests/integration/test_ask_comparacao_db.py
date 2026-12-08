@@ -204,7 +204,6 @@ def test_orcamento_reserva_pelo_numero_real_de_trechos(base: Engine) -> None:
         daily_limit=100,
         gate=gate,  # type: ignore[arg-type]
         prices=PRECOS,
-        max_input_tokens=12000,
     )
     _run(base, "Qual a receita da WEG no 3T26?", llm, guard=guard)
     esperado = worst_case_usd(
@@ -228,13 +227,13 @@ def test_reserva_cresce_com_mais_trechos(base: Engine) -> None:
         base,
         "Qual a receita da WEG no 3T26?",
         llm_um,
-        guard=DemoGuard(daily_limit=100, gate=gate_um, prices=PRECOS, max_input_tokens=12000),  # type: ignore[arg-type]
+        guard=DemoGuard(daily_limit=100, gate=gate_um, prices=PRECOS),  # type: ignore[arg-type]
     )
     _run(
         base,
         "Qual foi a receita da WEG no 2T26 e no 3T26?",
         llm_dois,
-        guard=DemoGuard(daily_limit=100, gate=gate_dois, prices=PRECOS, max_input_tokens=12000),  # type: ignore[arg-type]
+        guard=DemoGuard(daily_limit=100, gate=gate_dois, prices=PRECOS),  # type: ignore[arg-type]
     )
     assert gate_dois.reservado[0] > gate_um.reservado[0]
 

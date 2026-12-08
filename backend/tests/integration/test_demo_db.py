@@ -31,7 +31,6 @@ def _guard(daily_limit: int = 300, budget_usd: float = 2.0) -> DemoGuard:
         daily_limit=daily_limit,
         gate=BudgetGate(budget_usd),
         prices=PRICES,
-        max_input_tokens=12000,
     )
 
 
