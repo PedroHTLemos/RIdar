@@ -11,7 +11,8 @@ from dataclasses import dataclass
 
 _NUMERO = re.compile(r"(?<![\w.,])(\()?(-)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(\))?(%)?(?!\w)")
 _ESCALA_DEPOIS = re.compile(r"^\s*(mil|milh\w*|bilh\w*)\b", re.IGNORECASE)
-_NEGATIVO_PALAVRA = re.compile(r"\bnegativ[oa]s?\b", re.IGNORECASE)
+_NEGATIVO_PALAVRA = re.compile(r"\b(negativ[oa]s?|preju[íi]zo)\b", re.IGNORECASE)
+_DESPESA = re.compile(r"despesa|custo", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -86,34 +87,59 @@ def _bate(ref: Valor, cand: Valor) -> bool:
     return bool(abs(ref.magnitude - cand.magnitude) <= max(tol_ref, tol_cand) + 1e-6)
 
 
-def comparar(referencia: str, resposta: str) -> Comparacao:
+def _mesma_ordem(ref: Valor, cand: Valor) -> bool:
+    """Escala certa quando a magnitude não erra por fator de mil ou mais."""
+    r, c = ref.magnitude, cand.magnitude
+    if r == 0 or c == 0:
+        return r == c
+    return 1 / 1000 < c / r < 1000
+
+
+def _sinal_ok(ref: Valor, cand: Valor, despesa: bool) -> bool:
+    """Sinal errado só quando inverte o sentido. Em linha de despesa ou custo, o valor entre
+    parênteses da referência é só a forma de apresentar, e a resposta 'despesa de X' conta."""
+    if ref.negativo == cand.negativo:
+        return True
+    return despesa and ref.negativo and not cand.negativo
+
+
+def comparar(referencia: str, resposta: str, contexto: str = "") -> Comparacao:
     """Confronta a resposta com a referência (resposta_esperada_pdf ou resposta_esperada).
 
-    Decide sozinho quando há um único conjunto de candidatos que bate com a referência.
-    Sem número, ou com candidatos que batem e discordam em escala ou sinal, o parser não
-    decide e o juiz é chamado.
+    `contexto` é a pergunta: diz se a linha é de despesa ou custo (ver _sinal_ok).
+    Decide sozinho quando há candidatos que batem com a referência e concordam no sinal.
+    Sem número, com vários candidatos sem acerto, ou com candidatos que batem e discordam no
+    sinal, o parser não decide e o juiz é chamado.
     """
     refs = extrair(referencia)
     if not refs:
         return Comparacao(False, "referencia_sem_numero", None, None, None, None)
     ref = refs[0]
+    despesa = _DESPESA.search(f"{contexto} {referencia}") is not None
     cands = extrair(resposta)
     if not cands:
         return Comparacao(False, "sem_numero", None, None, None, None)
     batem = [c for c in cands if _bate(ref, c)]
     if not batem:
         if len(cands) == 1:
-            return Comparacao(True, "valor_diferente", False, False, None, cands[0])
+            c = cands[0]
+            return Comparacao(
+                True,
+                "valor_diferente",
+                False,
+                _mesma_ordem(ref, c),
+                _sinal_ok(ref, c, despesa),
+                c,
+            )
         return Comparacao(False, "varios_candidatos_sem_acerto", None, None, None, None)
-    assinaturas = {(c.escala, c.negativo) for c in batem}
-    if len(assinaturas) > 1:
+    if len({_sinal_ok(ref, c, despesa) for c in batem}) > 1:
         return Comparacao(False, "candidatos_conflitantes", None, None, None, None)
     escolhido = batem[0]
     return Comparacao(
         decidido=True,
         motivo="bate",
         valor_certo=True,
-        escala_certa=escolhido.escala == ref.escala,
-        sinal_certo=escolhido.negativo == ref.negativo,
+        escala_certa=_mesma_ordem(ref, escolhido),
+        sinal_certo=_sinal_ok(ref, escolhido, despesa),
         candidato=escolhido,
     )
