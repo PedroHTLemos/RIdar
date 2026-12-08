@@ -58,14 +58,15 @@ def test_recusa_tem_resposta_nula_e_motivo() -> None:
     assert validar([item]) == []
 
 
-def test_validar_pega_item_marcado_como_revisado_e_recusa_com_resposta() -> None:
+def test_validar_aceita_revisado_booleano_e_pega_recusa_com_resposta() -> None:
     item = item_de_sorteado(_sorteado(), 1)
     item["revisado"] = True
+    assert validar([item]) == []
+    item["revisado"] = "sim"
+    assert any("revisado deve ser" in e for e in validar([item]))
     recusa = item_de_recusa(RECUSAS[0])
     recusa["resposta_esperada"] = "algo"
-    erros = validar([item, recusa])
-    assert any("revisado" in e for e in erros)
-    assert any("recusa com resposta" in e for e in erros)
+    assert any("recusa com resposta" in e for e in validar([recusa]))
 
 
 def test_ids_repetidos_sao_erro() -> None:
@@ -89,7 +90,7 @@ def test_escrever_gera_yaml_que_volta_igual(tmp_path: Path) -> None:
 
 def test_escrever_recusa_conjunto_invalido(tmp_path: Path) -> None:
     item = item_de_sorteado(_sorteado(), 1)
-    item["revisado"] = True
+    item["revisado"] = "sim"
     with pytest.raises(ValueError, match="inválido"):
         escrever([item], tmp_path / "x.yaml")
     assert not (tmp_path / "x.yaml").exists()

@@ -1,4 +1,4 @@
-"""Montagem e escrita do conjunto.yaml. Todo item sai com revisado: false; a revisão é humana."""
+"""Montagem e escrita do conjunto.yaml. Todo item nasce com revisado: false; a revisão é humana."""
 
 from pathlib import Path
 from typing import Any
@@ -90,8 +90,8 @@ def validar(itens: list[dict[str, Any]]) -> list[str]:
             erros.append(f"{ident}: campos fora do esquema")
         if item.get("tipo") not in TIPOS:
             erros.append(f"{ident}: tipo desconhecido")
-        if item.get("revisado") is not False:
-            erros.append(f"{ident}: item saiu marcado como revisado")
+        if not isinstance(item.get("revisado"), bool):
+            erros.append(f"{ident}: revisado deve ser true ou false")
         if item.get("deve_recusar"):
             if item.get("resposta_esperada") is not None or not item.get("motivo_recusa_esperado"):
                 erros.append(f"{ident}: recusa com resposta ou sem motivo")
@@ -113,7 +113,7 @@ def escrever(itens: list[dict[str, Any]], caminho: Path) -> None:
         raise ValueError("conjunto inválido: " + "; ".join(erros))
     cabecalho = (
         "# Conjunto de avaliação da v2. Gerado por backend/eval/gerar_conjunto.py.\n"
-        "# Itens com revisado: false ainda não foram conferidos no PDF.\n"
+        "# revisado: true = conferido no PDF; nota_revisao registra o que mudou.\n"
     )
     corpo = yaml.safe_dump({"itens": itens}, allow_unicode=True, sort_keys=False, width=100)
     caminho.write_text(cabecalho + corpo, encoding="utf-8")

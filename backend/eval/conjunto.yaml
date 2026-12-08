@@ -1,5 +1,5 @@
 # Conjunto de avaliação da v2. Gerado por backend/eval/gerar_conjunto.py.
-# Itens com revisado: false ainda não foram conferidos no PDF.
+# revisado: true = conferido no PDF; nota_revisao registra o que mudou.
 itens:
 - id: nd01
   tipo: numero_direto
@@ -18,8 +18,8 @@ itens:
     mercado e ajustada…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Pergunta e sentido corrigidos: o PDF diz desvalorização de 10,9% (p.2).'
 - id: nd02
   tipo: numero_direto
   pergunta: Qual foi a receita operacional líquida da WEG no 2T26?
@@ -37,7 +37,7 @@ itens:
     (ROIC (2)…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd03
   tipo: numero_direto
@@ -56,7 +56,7 @@ itens:
     2T26.
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd04
   tipo: numero_direto
@@ -73,7 +73,7 @@ itens:
     percentual inferior ao 2T25 e estável em relação ao trimestre ao 1T26.
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd06
   tipo: numero_direto
@@ -92,8 +92,8 @@ itens:
     - hoje, são…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Pergunta cita o release da Magalu: lucro líquido da Luizacred, 78 milhões (p.4).'
 - id: nd07
   tipo: numero_direto
   pergunta: Qual foi o resultado líquido ajustado da Magalu no 2T26?
@@ -111,12 +111,13 @@ itens:
     R$258,8 milhões…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Confirmado: ''O resultado líquido ajustado foi negativo em R$50,4 milhões'' (p.1). Empresa
+    trocada para Magalu.'
 - id: nd08
   tipo: numero_direto
   pergunta: Qual foi a necessidade de capital de giro ajustada da Magalu no 3T26?
-  resposta_esperada: R$2,4 bilhões
+  resposta_esperada: negativa em R$2,4 bilhões
   resposta_esperada_pdf: null
   escala_no_trecho: true
   ticker: MGLU3
@@ -131,7 +132,8 @@ itens:
   deve_recusar: false
   motivo_recusa_esperado: null
   revisado: false
-  nota_revisao: ''
+  nota_revisao: Sinal omitido no texto original. Resposta corrigida para 'negativa em R$2,4 bilhões' (p.11,
+    set/26). Aguardando confirmação do sinal.
 - id: nd09
   tipo: numero_direto
   pergunta: Qual foi o valor das despesas financeiras líquidas da Magalu no 2T26?
@@ -149,8 +151,9 @@ itens:
     escassez de chips…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Confirmado: ''as despesas financeiras líquidas totalizaram R$572,3 milhões'' (p.10).
+    Empresa trocada para Magalu.'
 - id: nd10
   tipo: numero_direto
   pergunta: Qual foi o resultado da equivalência patrimonial ajustado da Magalu no 2T26?
@@ -166,8 +169,9 @@ itens:
     milhões, e pelos ajustes de prática contábil no valor de R$0,2 milhão.'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Confirmado: ''o resultado da equivalência patrimonial ajustado foi de R$67,9 milhões''
+    (p.9). Empresa trocada para Magalu.'
 - id: nd11
   tipo: numero_direto
   pergunta: Qual foi o valor do NPL Creation do Itaú Unibanco no 3T26?
@@ -185,7 +189,7 @@ itens:
     baixada…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd12
   tipo: numero_direto
@@ -204,7 +208,7 @@ itens:
     trimestre.…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd13
   tipo: numero_direto
@@ -223,12 +227,12 @@ itens:
     Houve aumento de 7…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd14
   tipo: numero_direto
-  pergunta: Qual foi o crescimento do Patrimônio de Referência do Itaú Unibanco no 2T26?
-  resposta_esperada: 5,4%
+  pergunta: Quanto cresceu o Patrimônio de Referência do Itaú no 2T26 em relação ao 1T26?
+  resposta_esperada: crescimento de 5,4%
   resposta_esperada_pdf: null
   escala_no_trecho: true
   ticker: ITUB4
@@ -242,8 +246,8 @@ itens:
     red…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Pergunta explicita a base: 1T26. Tabela p.23: 242.885 / 230.527 = +5,4%.'
 - id: nd15
   tipo: numero_direto
   pergunta: Qual foi o EBITDA ajustado da Petrobras no 2T26?
@@ -261,7 +265,7 @@ itens:
     de…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd16
   tipo: numero_direto
@@ -281,7 +285,7 @@ itens:
     comparação com…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd17
   tipo: numero_direto
@@ -300,7 +304,7 @@ itens:
     bilhões), (…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nd18
   tipo: numero_direto
@@ -317,7 +321,7 @@ itens:
     R$ 67,8 bilhões. Essa redução foi principalmente pelo menor preço, atenuado pelo aumento da produção.
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nt01
   tipo: numero_tabela
@@ -340,7 +344,7 @@ itens:
     Δ% 2T26 vs 2T25 | Mercado Interno: -22,9% | Mercado Externo: 5,8%'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nt02
   tipo: numero_tabela
@@ -365,7 +369,7 @@ itens:
     Resultado de venda de imobilizado | 9 Meses 2026: 9.498 | 9 Meses 2025: 2…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: nt03
   tipo: numero_tabela
@@ -385,8 +389,9 @@ itens:
     -98,1% | Var(%): -4,6% | 1S26: (1.238,1) | AV% 1S26: -96,1% | 1S25: (1.248,4) | AV% 1S25: -96,5%…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: Tabela é do anexo da Luizacred (p.24, R$ milhões). Pergunta cita a Luizacred e o release
+    da Magalu.
 - id: nt04
   tipo: numero_tabela
   pergunta: Qual foi a receita líquida da Magalu no 3T26?
@@ -409,8 +414,9 @@ itens:
     Lucro Bruto | 3T26 Ajustado: 2.825…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: Ajustado e reportado são iguais (ajustes zero). A unidade vem da nota da p.5 'R$ milhões
+    (exceto quando indicado)'; a p.6 não traz unidade, por isso escala false.
 - id: nt05
   tipo: numero_tabela
   pergunta: Qual foi o Patrimônio de Referência do Itaú Unibanco no 2T26?
@@ -438,8 +444,8 @@ itens:
     Índice de Capi…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'PDF: R$ milhões ao final do período (p.23).'
 - id: nt06
   tipo: numero_tabela
   pergunta: Qual foi o produto bancário do Itaú Unibanco no 3T26?
@@ -462,8 +468,8 @@ itens:
     Margem…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'PDF: Em R$ milhões (p.7).'
 - id: nt07
   tipo: numero_tabela
   pergunta: Qual foi o total de despesas não decorrentes de juros do Itaú Unibanco no 2T26?
@@ -486,11 +492,11 @@ itens:
     (31.670) | D: 3,9%'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'PDF: Em R$ milhões. Total = Brasil (14.566) + América Latina (2.162) (p.19).'
 - id: nt08
   tipo: numero_tabela
-  pergunta: Qual foi o total da Tabela 17 (resultado financeiro) da Petrobras no 2T26?
+  pergunta: Qual foi o resultado financeiro líquido da Petrobras no 2T26?
   resposta_esperada: (1.526)
   resposta_esperada_pdf: R$ (1.526) milhões
   escala_no_trecho: true
@@ -508,8 +514,10 @@ itens:
     X 1T26: - | 2T26 X 2T25: - | 1S26 X 1S25: (60,8)'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: ''
+  revisado: true
+  nota_revisao: 'Pergunta e linha corrigidas: o Total da Tabela 17 é o resultado financeiro líquido, 1.929
+    - 5.298 + 1.843 = (1.526) (p.28). O chunk 659 junta o Total com as sublinhas de variação cambial,
+    sem as linhas de receitas e despesas financeiras (problema de chunking que a avaliação deve medir).'
 - id: nt09
   tipo: numero_tabela
   pergunta: Qual foi o total do ativo imobilizado da Petrobras no 3T26?
@@ -534,7 +542,7 @@ itens:
     Intang…'
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rt01
   tipo: recusa_trimestre
@@ -549,7 +557,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: quarter_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rt02
   tipo: recusa_trimestre
@@ -564,7 +572,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: quarter_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rt03
   tipo: recusa_trimestre
@@ -579,7 +587,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: quarter_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rt04
   tipo: recusa_trimestre
@@ -594,7 +602,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: quarter_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rt05
   tipo: recusa_trimestre
@@ -609,7 +617,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: quarter_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rm01
   tipo: recusa_metrica
@@ -624,7 +632,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: no_relevant_context
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rm02
   tipo: recusa_metrica
@@ -639,7 +647,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: no_relevant_context
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rm03
   tipo: recusa_metrica
@@ -654,7 +662,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: no_relevant_context
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: rm04
   tipo: recusa_metrica
@@ -669,7 +677,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: no_relevant_context
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: re01
   tipo: recusa_empresa
@@ -684,7 +692,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: company_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: re02
   tipo: recusa_empresa
@@ -699,7 +707,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: company_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: re03
   tipo: recusa_empresa
@@ -714,7 +722,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: company_not_in_base
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: ro01
   tipo: recusa_opiniao
@@ -729,7 +737,7 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: out_of_scope
-  revisado: false
+  revisado: true
   nota_revisao: ''
 - id: ro02
   tipo: recusa_opiniao
@@ -744,5 +752,5 @@ itens:
   trecho_origem: null
   deve_recusar: true
   motivo_recusa_esperado: out_of_scope
-  revisado: false
+  revisado: true
   nota_revisao: ''
