@@ -45,6 +45,13 @@ export interface RetrievalOut {
   min_similarity: number;
 }
 
+// Um lado da comparação (empresa x trimestre). presente false: sem trecho na base.
+export interface LadoOut {
+  ticker: string;
+  trimestre: string | null;
+  presente: boolean;
+}
+
 export interface AskResponse {
   answer: string | null;
   refused: boolean;
@@ -53,6 +60,8 @@ export interface AskResponse {
   usage: UsageOut;
   retrieval?: RetrievalOut | null;
   cached?: boolean;
+  // Só em comparação (dois ou mais lados). Ausente ou null em pergunta simples.
+  lados?: LadoOut[] | null;
 }
 
 export interface CompanyOut {

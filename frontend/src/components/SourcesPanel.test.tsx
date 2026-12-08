@@ -30,3 +30,30 @@ describe("SourcesPanel", () => {
     expect(screen.queryByText(/ordenadas/)).toBeNull();
   });
 });
+
+describe("SourcesPanel com lados", () => {
+  it("agrupa os cartões por lado, com um cabeçalho por grupo", () => {
+    render(
+      <SourcesPanel
+        citations={[
+          { ...citation(1), quarter: "3T26" },
+          { ...citation(2), quarter: "2T26" },
+          { ...citation(3), quarter: "3T26" },
+        ]}
+        lados={[
+          { ticker: "WEGE3", trimestre: "2T26", presente: true },
+          { ticker: "WEGE3", trimestre: "3T26", presente: true },
+        ]}
+        answer="A receita foi 10.860.809 [1]."
+        activeN={null}
+        showAll
+        onShowAll={vi.fn()}
+        onActivate={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "WEGE3 · 2T26" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "WEGE3 · 3T26" })).toBeInTheDocument();
+    expect(screen.getByText("3 · por lado")).toBeInTheDocument();
+  });
+});

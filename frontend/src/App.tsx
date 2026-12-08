@@ -17,6 +17,7 @@ import {
 } from "./components/States";
 import { TopBar } from "./components/TopBar";
 import { cn } from "./lib/cn";
+import { ordemDeFontes } from "./lib/comparacao";
 import { watchHealth } from "./lib/health";
 import type { ExampleQuestion } from "./lib/examples";
 import type { AskResponse, CompanyOut } from "./types";
@@ -138,7 +139,9 @@ export default function App() {
 
   const selectSource = (n: number) => {
     setActiveN(n);
-    if (n > VISIBLE_SOURCES) setShowAll(true);
+    // Fonte fora das primeiras VISIBLE_SOURCES na ordem de exibição (agrupada por lado, na comparação).
+    const visiveis = response ? ordemDeFontes(response.citations, response.lados).slice(0, VISIBLE_SOURCES) : [];
+    if (!visiveis.some((citation) => citation.n === n)) setShowAll(true);
     setScrollTo(n);
   };
 
@@ -229,6 +232,7 @@ export default function App() {
           {answered ? (
             <SourcesPanel
               citations={answered.citations}
+              lados={answered.lados}
               answer={answered.answer}
               activeN={activeN}
               showAll={showAll}
