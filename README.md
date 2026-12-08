@@ -47,6 +47,7 @@ flowchart TB
 Pontos do fluxo:
 
 - A checagem de empresa e trimestre usa só a base. Pergunta sobre algo fora dela é recusada antes de qualquer chamada a provedor.
+- Empresa citada pelo código ou pelo nome, mas fora da base, também é recusada antes de qualquer chamada. Os nomes vêm da carteira do Ibovespa (`backend/data/empresas_b3.yaml`).
 - O limite de similaridade (`RAG_MIN_SIMILARITY`, 0,68) vale para o 1º trecho. Se ele não passa, nenhum trecho segue para o modelo.
 - Os trechos recuperados (`RAG_TOP_K`, 8) vão todos para o modelo quando o limite passa.
 - O modelo responde em JSON, com citações numeradas. A API confere cada citação contra os trechos enviados.
@@ -66,7 +67,7 @@ Pontos do fluxo:
 - **Sem LangChain:** o pipeline é pequeno e cada etapa é explícita: chamadas diretas ao Gemini, ao DeepSeek e ao Postgres.
 - **docling em vez de pdfplumber:** nas tabelas dos releases, sem linhas de grade, o pdfplumber (estratégia por linhas) não achou nenhuma tabela nas páginas testadas da WEG. O docling achou. O pdfplumber continua só na checagem de trimestre da capa.
 - **1536 dimensões:** o índice HNSW do pgvector aceita até 2000.
-- **Limite 0,68:** veio de 5 perguntas de teste. Será recalibrado na v2 com um conjunto de avaliação.
+- **Limite 0,68:** veio de 5 perguntas de teste. Na v2, a varredura de limiar e top-k com o conjunto de avaliação manteve o 0,68 (ver [Avaliação](#avaliação)).
 - **Itaú só páginas 1–33:** o PDF inteiro estouraria a cota gratuita de embeddings, e as demonstrações contábeis seguintes repetem números já presentes na análise gerencial.
 - **Banco com papel mínimo:** `ridar_api` tem só SELECT e INSERT em `ask_logs`. Foi criado por SQL porque papéis criados no painel do Neon herdam `neon_superuser`.
 - **Proteções da demo:** limite por IP, teto diário, orçamento total do DeepSeek e cache. Em serverless, o teto diário e o orçamento valem para todas as cópias da função, porque ficam no banco. O limite por IP vale por cópia.
@@ -74,17 +75,80 @@ Pontos do fluxo:
 
 Detalhes de cada proteção estão em [Limites da demo](#limites-da-demo), e a medição em produção, em [API em produção](#api-em-produção).
 
+## Avaliação
+
+<!-- fonte: backend/eval/conjunto.yaml (40 itens revisados) -->
+
+**Conjunto.** 40 perguntas revisadas à mão: 26 que devem ser respondidas e 14 que devem ser recusadas. As 26 foram geradas pelo `deepseek-v4-pro` a partir de trechos sorteados com semente fixa (42). Cada número foi conferido no trecho e no PDF. As recusas foram escritas à mão: trimestre fora da base, métrica que o release não traz, empresa fora da base e pedido de opinião.
+
+**O que é medido.**
+
+- **Recuperação:** se o trecho de origem está entre os recuperados (hit@k, estrito e por página).
+- **Recusa:** se a pergunta foi recusada, e se o motivo bate com o esperado.
+- **Número:** valor, escala e sinal. Um parser determinístico decide. O juiz só entra quando o parser não decide.
+- **Citação:** se o trecho citado é o de origem.
+- **Fidelidade:** um juiz (`deepseek-v4-pro`) vê a pergunta, a resposta e os trechos citados inteiros, e diz se cada afirmação tem suporte.
+- **Custo, latência** (p50 e p95) e **tamanho da resposta**.
+
+**Antes e depois.** v1-base e v2-respostas, mesmo conjunto, limiar 0,68 e top-k 8.
+
+<!-- fonte: backend/eval/results/2026-12-08-e1989ce-v1-base.json e 2026-12-08-20654c5-v2-respostas.json (agregado e itens); PR #19 -->
+
+| Medida | v1-base | v2-respostas |
+|---|---|---|
+| Hit@k estrito (26 perguntas) | 24/26 | 24/26 |
+| Recusas certas (14) | 14/14 | 14/14 |
+| Motivo certo nas recusas | 11/14 | 14/14 |
+| Valor certo | 26/26 | 26/26 |
+| Citação correta | 26/26 | 26/26 |
+| Fiel aos trechos (juiz) | 25/26 | 26/26 |
+| Palavras, média / máximo | 31,0 / 79 | 17,7 / 29 |
+| Tokens de saída por pergunta | 66,6 | 43,7 |
+| Custo do flash por pergunta, sem cache | US$ 0,00151 | US$ 0,00138 |
+| Latência p50 / p95 | 1.546 / 2.019 ms | 1.216 / 1.588 ms |
+
+O custo sem cache é tokens × tabela de preços (US$ 0,30 por milhão de entrada e US$ 1,20 de saída). O custo real não serve para comparar: o cache de contexto do DeepSeek derrubou o custo real das duas rodadas (US$ 0,0071 e US$ 0,0049).
+
+**O que a v2 mudou.**
+
+- **Recusa antecipada de empresa fora da base:** nome ou código de uma das 76 ações da carteira do Ibovespa (lista em `backend/data/empresas_b3.yaml`) é recusado antes de qualquer provedor. Os três casos de empresa fora da base saem sem custo de LLM.
+- **Prompt v5:** a primeira frase traz número, unidade e citação, e a resposta tem até duas frases.
+- **Excerto da citação:** ancorado no valor citado, não no ano.
+
+**Achado da varredura (PR #18).** Varri o limiar de 0,60 a 0,76 e o top-k de 4 a 12, sem chamar provedor. O top-1 das 26 perguntas que devem responder fica entre 0,7304 e 0,8225. O das 7 que devem recusar e chegam à busca fica entre 0,6890 e 0,7849. Os dois grupos se sobrepõem, então o limiar não separa o que se responde do que se recusa. Quem recusa é o filtro antecipado e o modelo. Mantive limiar 0,68 e top-k 8. Com k=10, ganharia 1 item (nt04) e gastaria 26% mais tokens de entrada por pergunta.
+
+<!-- fonte: backend/eval/results/2026-12-08-1c1f972-varredura.json (distribuicao e grade) -->
+
+**Custo total da avaliação**, incluindo a geração do conjunto e todas as rodadas: US$ 0,35, de um teto de US$ 1,00.
+
+<!-- fonte: backend/eval/.gastos.json (total_usd), arquivo local e fora do git -->
+
+**Limitações.**
+
+- O conjunto é pequeno. Um item vale cerca de 4 pontos percentuais.
+- O juiz é da mesma família do gerador (DeepSeek), o que pode favorecer as respostas do próprio modelo.
+- Falsos positivos e negativos do medidor: na v1-base, o juiz marcou o nd13 como sem suporte, embora todos os números estivessem nos trechos citados. Na v2, o medidor marcou escala errada no nd08, uma resposta que traz o valor exato e o arredondado, ambos corretos.
+- Recuperação: o nt04 tem a origem na posição 9, fora do top-8. O nt08 tem a origem fora até do top-12, por causa do chunking da tabela.
+- Tabelas da Petrobras com cabeçalho numérico: ver [Ingestão](#ingestão).
+
+**Como rodar.** Tudo sai de `backend/`. A avaliação grava em `backend/eval/results/`, nunca em `ask_logs`, e não usa o orçamento da demo.
+
+```bash
+uv run python -m eval.gerar_conjunto --seed 42                      # gera o conjunto (banco local)
+uv run python -m eval.rodar --tag v2-respostas --limiar 0.68 --top-k 8
+uv run python -m eval.rodar --tag teste --itens re01,nd13 --sem-juiz  # só alguns itens, sem juiz
+uv run python -m eval.rodar --reavaliar <rodada.json>               # recalcula o medidor, sem flash
+uv run python -m eval.varrer                                        # varredura de limiar e top-k
+```
+
+O teto da avaliação é `EVAL_BUDGET_USD` (padrão 1,00). Ele é contado em `backend/eval/.gastos.json` e para antes de estourar.
+
 ## Roadmap
 
-- **v2: avaliação**
-  - Conjunto de perguntas com resposta esperada.
-  - Juiz LLM para avaliar as respostas.
-  - Recalibrar o limite de similaridade e o `top-k` com esse conjunto.
-  - Respostas mais curtas.
-  - Recusar empresa fora da base antes do LLM.
+- **v2: avaliação** (concluída, ver [Avaliação](#avaliação)): conjunto de 40 perguntas, juiz LLM, varredura de limiar e top-k, respostas mais curtas e recusa antecipada de empresa fora da base.
 - **v3: comparações e busca**
   - Comparações entre trimestres e entre empresas.
-  - Busca híbrida (vetorial e textual).
+  - Busca híbrida (vetorial e full-text), medida com o mesmo conjunto. Os casos-alvo são o nt08 e o nt04, que a busca vetorial perde hoje.
 
 ---
 
@@ -147,10 +211,14 @@ Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1
 
 ```bash
 cd backend
+uv run ruff check .
+uv run mypy
 uv run pytest
 ```
 
-Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers. Precisa de Docker. Sem Docker, eles são pulados com aviso, e os unitários rodam normalmente.
+Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
+
+Os testes de integração sobem um Postgres com pgvector descartável via Testcontainers. Precisa de Docker. Sem Docker, eles são pulados com aviso, e os unitários rodam normalmente. No CI, o job backend levou 45 s com Testcontainers, contra 59 s com o service container (aba Actions, PR #21).
 
 Para usar o banco do compose em vez do container (mais rápido no dia a dia), defina as variáveis `RIDAR_TEST_PG_*` antes de rodar. O banco precisa terminar em `_test`:
 
@@ -201,19 +269,6 @@ Intervalo de páginas: o catálogo aceita `first_page` e `last_page` (base 1, in
 
 Limitação conhecida: tabelas cujo cabeçalho é numérico (por exemplo `16.690 | 20.937`, em alguns releases da Petrobras) saem sem nome de coluna e sem unidade. Não foi corrigido.
 
-### Testes
-
-```bash
-cd backend
-uv run ruff check .
-uv run mypy
-uv run pytest
-```
-
-Os testes unitários não precisam de banco nem de rede: o download usa respx, o Gemini é substituído por um fake, e os PDFs são gerados no próprio teste.
-
-Os testes de integração (pipeline contra Postgres) rodam quando `RIDAR_TEST_PG_HOST` está definido. O banco precisa ter nome terminado em `_test`, porque o schema `public` é recriado a cada teste. No CI, o Postgres sobe como serviço.
-
 ### Frontend
 
 Página única em `frontend/`: faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo. O frontend lê `GET /catalog` (empresas e trimestres já embedados) para preencher os filtros.
@@ -252,7 +307,7 @@ Outras telas: recusa com motivo e log de similaridade ([docs/terminal-recusa-144
 
 #### API em produção
 
-- API em https://ridar-api.vercel.app. Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/`, `scripts/` e `migrations/` do bundle.
+- API em https://ridar-api.vercel.app. Hospedagem: Vercel, plano Hobby (gratuito, sem faturamento). A função Python é o próprio `backend/`, com `app` em `ridar/api/main.py` (`[tool.vercel]` no `pyproject.toml`). Configuração em `backend/vercel.json`: região `gru1` (São Paulo, junto do Neon), `maxDuration` de 60 s e exclusão de `tests/`, `data/pdfs/`, `scripts/` e `migrations/` do bundle. A exclusão de `data/pdfs/` deixou de ser `data/` inteiro no PR #19, para que o `empresas_b3.yaml` vá junto com a função.
 - Banco: a função usa a URL pooled do Neon com o papel `ridar_api`, nunca a do dono. Engine com pool pequeno (`pool_size=1`, `max_overflow=2`) e `prepare_threshold=None`, porque o pooler é PgBouncer em modo transação.
 - Segredos: só nas variáveis de ambiente do projeto no Vercel, do tipo sensível: `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DATABASE_URL` (valor da `NEON_API_URL_POOLED`). Não há segredo em `vercel.json`, no código ou no Git.
 - Variáveis de produção além das padrões: `TRUST_PROXY=true`, `DEEPSEEK_BUDGET_USD=1.90`, `CORS_ORIGINS` com a origem do frontend.
@@ -295,7 +350,7 @@ Medido em produção (2026-12-08, uma amostra por medida):
 
 A demo pública tem quatro proteções, todas configuráveis por variável de ambiente:
 
-- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás do Cloud Run), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
+- **Por IP**: `RATE_LIMIT_PER_IP=10` perguntas a cada `RATE_LIMIT_WINDOW_S=600` s, em memória. Excedeu: HTTP 429 com `{"refusal_reason": "rate_limited", "retry_after_s": N}` e cabeçalho `Retry-After`. Com `TRUST_PROXY=true` (atrás da Vercel), o IP é o último valor do `X-Forwarded-For`; sem isso, é o IP da conexão. O IP não é gravado em banco nem em log, e o log de acesso do uvicorn fica desligado (`--no-access-log`).
 - **Diário**: `DAILY_ASK_LIMIT=300` perguntas por dia (fuso America/Sao_Paulo) que chegaram a chamar o embedding ou o LLM. Atingido: recusa `daily_limit` sem chamar provedor.
 - **Orçamento**: `DEEPSEEK_BUDGET_USD=2.00` no total, acumulado. Cada chamada grava tokens (com e sem cache) e `cost_usd` em `ask_logs`. Antes de chamar o DeepSeek, a API reserva o pior caso (`DEEPSEEK_MAX_CONTEXT_TOKENS` de entrada e saída máxima, em todas as tentativas); se o gasto somado mais a reserva passar do orçamento, recusa `budget_exhausted`. O gasto de chamadas que falham também é registrado.
 - **Cache**: respostas do modelo ficam em memória por 24 h (`CACHE_MAX=200`), com chave na pergunta normalizada, ticker, trimestre e versão do prompt. Resposta do cache traz `cached: true` e não gera gasto nem conta no limite diário. Recusas antecipadas e erros não entram no cache.
