@@ -158,7 +158,9 @@ Como os limites se comportam em serverless:
 ## Produção (frontend)
 
 - Hospedagem: Vercel, plano Hobby. Segundo projeto do repositório, com Root Directory `frontend` (preset Vite). A demo está em https://ridar-demo.vercel.app e chama a API em https://ridar-api.vercel.app.
-- Única variável de build: `VITE_API_URL` (pública, sem segredo). Sem ela, o build aponta para `http://localhost:8000`.
+- Variáveis de build públicas (nenhuma é segredo):
+  - `VITE_API_URL`: URL da API, sem barra no fim. Sem ela, o build aponta para `http://localhost:8000`.
+  - `VITE_SITE_URL`: URL da demo, usada para tornar absoluta a `og:image`. Sem ela, o caminho fica relativo.
 - Sem `vercel.json` no frontend: a aplicação não tem rotas no cliente.
 - CORS: a API aceita só a origem da demo, definida em `CORS_ORIGINS` no projeto da API.
 
