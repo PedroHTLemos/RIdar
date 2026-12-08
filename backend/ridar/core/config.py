@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     # Busca do /ask. O limite vale para o 1º trecho. 0.68 veio de 5 perguntas de teste
     # (ver README); será recalibrado na v2.
     rag_top_k: int = 8
+    # Trechos por lado numa comparação. Medido sem custo (eval/medir_lados.py): k=8 é o menor
+    # que alcança o hit máximo nos comparativos da base.
+    rag_top_k_lado: int = 8
     rag_min_similarity: float = 0.68
 
     log_level: str = "INFO"
