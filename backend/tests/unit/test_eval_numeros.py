@@ -127,3 +127,11 @@ def test_numeros_nao_citados_aceita_valor_em_outra_escala() -> None:
 
     assert numeros_nao_citados("receita R$ 10.143,6 milhões", "2T26: 10.143.555") == []
     assert numeros_nao_citados("receita R$ 9.999,0 milhões", "2T26: 10.143.555") == ["9.999,0"]
+
+
+def test_variacao_negativa_com_sinal_ou_entre_parenteses_e_o_mesmo_valor() -> None:
+    # O medidor lê "-0,1%" e "(0,1)%" como o mesmo número com o mesmo sinal.
+    cmp = comparar("-0,1%", "(0,1)%")
+    assert cmp.valor_certo is True
+    assert cmp.sinal_certo is True
+    assert comparar("-0,1%", "-0,1%").sinal_certo is True
