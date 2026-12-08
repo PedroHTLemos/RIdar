@@ -106,6 +106,8 @@ class AskOutcome:
     usage: Usage = field(default_factory=Usage)
     latency: Latency = field(default_factory=Latency)
     retrieval: Retrieval | None = None
+    # Trechos recuperados, na ordem da busca. Vazio nas recusas antecipadas (sem busca).
+    hits: list[Hit] = field(default_factory=list)
     # True quando o modelo respondeu (ou recusou) de fato. Recusas antecipadas não entram no cache.
     cacheable: bool = False
 
@@ -173,6 +175,7 @@ def ask(
     min_similarity: float,
     guard: DemoGuard | None = None,
     clock: Callable[[], float] = time.perf_counter,
+    log_to_db: bool = True,
 ) -> AskOutcome:
     started = clock()
     latency = Latency()
@@ -199,6 +202,7 @@ def ask(
             clock,
             None,
             provider_called=False,
+            log_to_db=log_to_db,
         )
 
     if guard is not None and calls_today(engine, guard.timezone) >= guard.daily_limit:
@@ -216,6 +220,7 @@ def ask(
             clock,
             None,
             provider_called=False,
+            log_to_db=log_to_db,
         )
 
     t0 = clock()
@@ -258,6 +263,7 @@ def ask(
             clock,
             retrieval,
             provider_called=True,
+            log_to_db=log_to_db,
             prices=guard.prices if guard else None,
         )
 
@@ -294,6 +300,7 @@ def ask(
                 clock,
                 retrieval,
                 provider_called=True,
+                log_to_db=log_to_db,
             )
         try:
             excerpts = [
@@ -353,6 +360,7 @@ def ask(
                 clock,
                 retrieval,
                 provider_called=True,
+                log_to_db=log_to_db,
                 prices=prices,
                 error=type(exc).__name__,
             )
@@ -372,6 +380,7 @@ def ask(
             clock,
             retrieval,
             provider_called=True,
+            log_to_db=log_to_db,
             prices=prices,
         )
 
@@ -414,10 +423,12 @@ def _finish(
     retrieval: Retrieval | None,
     *,
     provider_called: bool,
+    log_to_db: bool,
     prices: Prices | None = None,
     error: str | None = None,
 ) -> AskOutcome:
     outcome.usage = usage
+    outcome.hits = hits
     latency.total = _ms(started, clock)
     outcome.latency = latency
     outcome.retrieval = retrieval
@@ -426,6 +437,8 @@ def _finish(
         if prices is not None
         else 0.0
     )
+    if not log_to_db:
+        return outcome
     with Session(engine) as session, session.begin():
         session.add(
             AskLog(

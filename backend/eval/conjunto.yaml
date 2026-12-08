@@ -325,7 +325,8 @@ itens:
   nota_revisao: ''
 - id: nt01
   tipo: numero_tabela
-  pergunta: Qual foi a receita do mercado interno da WEG no 2T26?
+  pergunta: Qual foi a receita do mercado interno do segmento de Geração, Transmissão e Distribuição (GTD)
+    da WEG no 2T26?
   resposta_esperada: R$ 1.599.007 mil
   resposta_esperada_pdf: null
   escala_no_trecho: true
@@ -345,7 +346,9 @@ itens:
   deve_recusar: false
   motivo_recusa_esperado: null
   revisado: true
-  nota_revisao: ''
+  nota_revisao: 'Pergunta específica: o segmento GTD (p.3, tabela sob o título ''Geração, Transmissão
+    e Distribuição de Energia (GTD)''). Sem o segmento, 3.972.553 mil (receita consolidada, p.1) também
+    bate.'
 - id: nt02
   tipo: numero_tabela
   pergunta: Qual foi o caixa líquido proveniente das atividades operacionais da WEG no 3T26?
@@ -521,29 +524,30 @@ itens:
 - id: nt09
   tipo: numero_tabela
   pergunta: Qual foi o total do ativo imobilizado da Petrobras no 3T26?
-  resposta_esperada: R$ 924.624 milhões
-  resposta_esperada_pdf: null
+  resposta_esperada: '972.775'
+  resposta_esperada_pdf: R$ 972.775 milhões
   escala_no_trecho: true
   ticker: PETR4
   trimestre: 3T26
   pagina: 36
-  chunk_id: 815
-  trecho_origem: '…TOTAL: 3.024
+  chunk_id: 814
+  trecho_origem: '…TOTAL: 3.749
 
-    Imobilizado | E&P: 780.341 | RTC: 104.836 | G&EBC: 27.057 | Corporativo e outros negócios: 12.390
-    | ELIMIN.: - | TOTAL: 924.624
+    Imobilizado | E&P: 822.333 | RTC: 111.050 | G&EBC: 26.309 | Corporativo e outros negócios: 13.083
+    | ELIMIN.: - | TOTAL: 972.775
 
-    Em operação | E&P: 596.594 | RTC: 90.973 | G&EBC: 24.179 | Corporativo e outros negócios: 8.626 |
-    ELIMIN.: - | TOTAL: 720.372
+    Em operação | E&P: 617.808 | RTC: 89.248 | G&EBC: 22.999 | Corporativo e outros negócios: 8.467 |
+    ELIMIN.: - | TOTAL: 738.522
 
-    Em construção | E&P: 183.747 | RTC: 13.863 | G&EBC: 2.878 | Corporativo e outros negócios: 3.764 |
-    ELIMIN.: - | TOTAL: 204.252
+    Em construção | E&P: 204.525 | RTC: 21.802 | G&EBC: 3.310 | Corporativo e outros negócios: 4.616 |
+    ELIMIN.: - | TOTAL: 234.253
 
     Intang…'
   deve_recusar: false
   motivo_recusa_esperado: null
   revisado: true
-  nota_revisao: ''
+  nota_revisao: 'Referência corrigida: 924.624 era o imobilizado em 31.12.2025 (Tabela 27, chunk 815).
+    Em 30.09.2026 (3T26, Tabela 26, chunk 814, p.36) é R$ 972.775 milhões.'
 - id: rt01
   tipo: recusa_trimestre
   pergunta: Qual foi a receita líquida da Magalu no 1T20?
