@@ -70,7 +70,7 @@ nt04
 - citação com o valor por parte: 22/22 (100%)
 - ambas as partes certas: 4/10 (40%)
 - conta feita: 0 de 12 respondidos
-- citação da variação (chunk do release): 3/4 avaliados
+- citação da variação (chunk do release): 4/4 avaliados
 - parciais, lado base certo e ausência dita: 1/2 (ausência dita: 2, número fora dos trechos: 0)
 - fiel aos trechos: 12/12 (100%)
 - custo: flash US$ 0.0285, juiz US$ 0.0282
@@ -97,7 +97,6 @@ nt04
 | ct01 | WEGE3 2T26: citação não aponta para a origem; WEGE3 3T26: citação não aponta para a origem | WEGE3 · 2T26: receita operacional líquida R$ 10.143.555 mil [2]. WEGE3 · 3T26: receita operacional líquida R$ 10.860.809 mil [9]; variação de 7,1% em relação ao |
 | ct02 | WEGE3 2T26: citação não aponta para a origem; WEGE3 3T26: citação não aponta para a origem | WEGE3 · 2T26: lucro líquido R$ 1.558.633 mil [2]. WEGE3 · 3T26: lucro líquido R$ 1.665.222 mil [10], variação de 6,8% vs 2T26 [10]. |
 | ct03 | MGLU3 2T26: citação não aponta para a origem; MGLU3 3T26: citação não aponta para a origem | MGLU3 · 2T26: receita líquida R$ 8.898,7 milhões [2]. MGLU3 · 3T26: receita líquida R$ 8.943,6 milhões [12]. |
-| ct06 | citação da variação não é o chunk do release | ITUB4 · 2T26: margem financeira gerencial R$ 33.488 milhões [5]. ITUB4 · 3T26: margem financeira gerencial R$ 34.611 milhões [14]; a variação de 3,4% em relação |
 | ce01 | WEGE3 2T26: citação não aponta para a origem | ITUB4 · 2T26: lucro líquido contábil R$ 12.181 milhões [4]; resultado recorrente gerencial R$ 12.407 milhões [3]. WEGE3 · 2T26: lucro líquido R$ 1.558.633 mil [ |
 | ce03 | WEGE3 2T26: citação não aponta para a origem | WEGE3 · 2T26: EBITDA R$ 2.212.631 mil [1]; MGLU3 · 2T26: EBITDA R$ 675,3 milhões [15] e EBITDA ajustado R$ 708,8 milhões [15]. |
 | ce04 | PETR4 3T26: citação não aponta para a origem | Itaú: lucro líquido contábil R$ 12.164 milhões [1]; resultado recorrente gerencial R$ 12.617 milhões [1]. Petrobras: lucro atribuível aos acionistas R$ 39.750 m |

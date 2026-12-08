@@ -134,7 +134,7 @@
     "variacao": {
       "com_variacao_publicada": 4,
       "conta_feita": 0,
-      "citacao_correta": 3,
+      "citacao_correta": 4,
       "citacao_avaliada": 4
     },
     "parcial": {
@@ -5103,7 +5103,7 @@
         "variacao": {
           "conta_feita": false,
           "publicada": "3,4%",
-          "citacao_correta": false
+          "citacao_correta": true
         },
         "lado_ausente": null
       },
