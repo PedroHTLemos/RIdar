@@ -143,3 +143,16 @@ def comparar(referencia: str, resposta: str, contexto: str = "") -> Comparacao:
         sinal_certo=_sinal_ok(ref, escolhido, despesa),
         candidato=escolhido,
     )
+
+
+def numeros_nao_citados(resposta: str, trechos: str) -> list[str]:
+    """Valores da resposta (sem percentuais) que nenhum número dos trechos citados bate.
+
+    Usado na parcial: o lado ausente não pode aparecer com número que não está nos trechos.
+    """
+    fontes = extrair(trechos)
+    return [
+        c.texto
+        for c in extrair(resposta)
+        if not c.percentual and not any(_bate(f, c) for f in fontes)
+    ]
