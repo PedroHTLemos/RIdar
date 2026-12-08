@@ -131,9 +131,9 @@ itens:
     fornecedores aumen…
   deve_recusar: false
   motivo_recusa_esperado: null
-  revisado: false
-  nota_revisao: Sinal omitido no texto original. Resposta corrigida para 'negativa em R$2,4 bilhões' (p.11,
-    set/26). Aguardando confirmação do sinal.
+  revisado: true
+  nota_revisao: 'Sinal confirmado no PDF (p.11): ''a necessidade de capital de giro ajustada foi negativa
+    em R$2,4 bilhões'' (set/26). Resposta: ''negativa em R$2,4 bilhões''.'
 - id: nd09
   tipo: numero_direto
   pergunta: Qual foi o valor das despesas financeiras líquidas da Magalu no 2T26?
