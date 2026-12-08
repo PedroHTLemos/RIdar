@@ -21,6 +21,8 @@ export function AnswerView({ question, response, activeN, onSelect, onHover }: P
   const lados = response.lados && response.lados.length > 0 ? response.lados : null;
   const kpi = lados ? null : buildKpi(response.answer, citations);
   const retrieval = response.retrieval ?? null;
+  // Resposta do cache não gera latência nem busca: a API devolve zeros. Mostrar 0,0 s seria lido como bug.
+  const cached = response.cached === true;
   const latency = response.usage.latency_ms;
 
   return (
@@ -74,8 +76,14 @@ export function AnswerView({ question, response, activeN, onSelect, onHover }: P
           />
         </p>
         <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2.5 font-mono text-[11.5px] text-fg-3">
-          <Meta label="LATÊNCIA" value={formatSeconds(latency.total)} />
-          <Meta label="BUSCA" value={formatSeconds(latency.search)} />
+          {cached ? (
+            <span className="text-fg-2">EM CACHE</span>
+          ) : (
+            <>
+              <Meta label="LATÊNCIA" value={formatSeconds(latency.total)} />
+              <Meta label="BUSCA" value={formatSeconds(latency.search)} />
+            </>
+          )}
           {retrieval ? <Meta label="TRECHOS" value={String(retrieval.retrieved)} /> : null}
           {retrieval && retrieval.top_similarity !== null ? (
             <Meta label="SIMILARIDADE" value={formatDecimal(retrieval.top_similarity)} />
