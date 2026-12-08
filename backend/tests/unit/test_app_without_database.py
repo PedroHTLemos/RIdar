@@ -9,6 +9,7 @@ from ridar.core.config import Settings, get_settings
 from ridar.core.db import get_engine
 
 POSTGRES_VARIABLES = (
+    "DATABASE_URL",
     "POSTGRES_HOST",
     "POSTGRES_PORT",
     "POSTGRES_USER",
