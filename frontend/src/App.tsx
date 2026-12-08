@@ -17,6 +17,7 @@ import {
 } from "./components/States";
 import { TopBar } from "./components/TopBar";
 import { cn } from "./lib/cn";
+import { watchHealth } from "./lib/health";
 import type { ExampleQuestion } from "./lib/examples";
 import type { AskResponse, CompanyOut } from "./types";
 
@@ -34,6 +35,7 @@ const COLUMN = "min-w-0 max-[820px]:contents min-[821px]:min-h-0 min-[821px]:ove
 export default function App() {
   const [companies, setCompanies] = useState<CompanyOut[]>([]);
   const [online, setOnline] = useState<boolean | null>(null);
+  const [waking, setWaking] = useState(false);
   const [question, setQuestion] = useState("");
   const [ticker, setTicker] = useState("");
   const [quarter, setQuarter] = useState("");
@@ -52,7 +54,11 @@ export default function App() {
     fetchCatalog()
       .then((list) => alive && setCompanies(list))
       .catch(() => alive && setCompanies([]));
-    fetchHealth().then((ok) => alive && setOnline(ok));
+    watchHealth(fetchHealth, () => alive && setWaking(true)).then((ok) => {
+      if (!alive) return;
+      setOnline(ok);
+      setWaking(false);
+    });
     return () => {
       alive = false;
     };
@@ -238,6 +244,7 @@ export default function App() {
         companies={companies.length}
         releases={releases}
         cached={answered?.cached === true}
+        waking={waking}
       />
     </div>
   );

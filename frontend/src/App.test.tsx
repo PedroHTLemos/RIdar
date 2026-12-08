@@ -115,6 +115,27 @@ describe("App", () => {
     expect(screen.getByRole("button", { name: /Qual a receita operacional/ })).toBeInTheDocument();
   });
 
+  it("mostra 'Acordando o servidor…' enquanto /health demora, e some ao responder", async () => {
+    let answerHealth: (response: Response) => void = () => undefined;
+    const slowHealth = new Promise<Response>((resolve) => {
+      answerHealth = resolve;
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.endsWith("/catalog")) return json(CATALOG);
+        if (url.endsWith("/health")) return slowHealth;
+        throw new Error(`rota inesperada: ${url}`);
+      }),
+    );
+    render(<App />);
+
+    expect(await screen.findByText("Acordando o servidor…", {}, { timeout: 3500 })).toBeInTheDocument();
+    answerHealth(json({ status: "ok" }));
+    expect(await screen.findByText("API ONLINE")).toBeInTheDocument();
+    expect(screen.queryByText("Acordando o servidor…")).not.toBeInTheDocument();
+  });
+
   it("mostra o status OFFLINE quando /health falha", async () => {
     mockApi(() => json(ANSWERED), { health: false });
     render(<App />);
