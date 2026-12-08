@@ -187,8 +187,10 @@ def test_lowercase_natura_is_not_matched_but_capitalized_is() -> None:
 
 
 def test_company_in_base_is_not_refused_even_with_company_outside_it() -> None:
+    # Etapa 9e: WEG x Natura é comparação. A WEG fica como lado presente; a Natura, ausente.
     filtros = _filtros("Compare a WEG com a Natura no 3T26")
-    assert filtros.ticker == "WEGE3"  # o cadastro já resolveu a WEG
+    assert filtros.ticker is None
+    assert [lado.ticker for lado in filtros.lados] == ["WEGE3", "NATU3"]
     assert BASE.check(filtros) is None
 
 
