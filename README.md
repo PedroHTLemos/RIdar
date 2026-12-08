@@ -106,6 +106,15 @@ Precisa de `GEMINI_API_KEY` (embedding da pergunta) e `DEEPSEEK_API_KEY` (geraç
 
 Limite de similaridade: `RAG_MIN_SIMILARITY`, padrão `0.68`, aplicado sobre o 1º trecho. Se nenhum trecho passa, a resposta é recusada sem chamar o DeepSeek. O valor veio de 5 perguntas de teste (1º trecho entre 0,76 e 0,77 nas perguntas respondíveis e 0,66 na pergunta sem resposta). Será recalibrado na v2, com mais perguntas. `RAG_TOP_K` (padrão 8) define quantos trechos são recuperados.
 
+## Produção (banco)
+
+- Banco: Neon, região AWS sa-east-1 (São Paulo), PostgreSQL 18.7, pgvector 0.8.7. A mesma versão do banco local.
+- Duas conexões, definidas por variável de ambiente (nunca no código ou no Git):
+  - `NEON_DATABASE_URL`: conexão direta, com o dono do banco. Usada para migrações e carga.
+  - `NEON_API_URL_POOLED`: pooler, com o papel `ridar_api`. Usada pela API em produção.
+- Migrações: `DATABASE_URL="$NEON_DATABASE_URL" uv run alembic upgrade head` (em `backend/`). Sem `DATABASE_URL`, o Alembic usa `POSTGRES_*`.
+- Carga da base (só `companies`, `documents` e `chunks`; `ask_logs` não vai): `NEON_DATABASE_URL=... backend/scripts/carregar_producao.sh`. O script pede confirmação antes de apagar o conteúdo do destino, faz a carga em uma transação e não imprime a URL. Precisa do serviço `db` do compose rodando.
+
 ## Frontend
 
 Página única em `frontend/` (React, Vite, TypeScript e Tailwind): faz a pergunta, mostra a resposta com marcadores `[n]` clicáveis e um cartão por fonte, com link para o PDF na página citada. Recusas têm mensagem própria por motivo.
