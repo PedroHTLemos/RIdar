@@ -59,12 +59,35 @@ export function parseRows(excerpt: string): TableRow[] {
     if (pieces.length < 2) continue;
     const first = parseCell(pieces[0]);
     const label = first ? "" : pieces[0];
-    const cells = (first ? pieces : pieces.slice(1))
-      .map(parseCell)
-      .filter((cell): cell is Cell => cell !== null);
+    const cells = dColumnAsDelta(
+      (first ? pieces : pieces.slice(1))
+        .map(parseCell)
+        .filter((cell): cell is Cell => cell !== null),
+    );
     if (cells.length > 0) rows.push({ label, cells });
   }
   return rows;
+}
+
+// Coluna "D" (variação publicada como "D: x%"): só a que vem logo depois das duas primeiras colunas
+// da linha ("3T26: a | 2T26: b | D: x%") é a variação entre elas. As outras D não têm par definido
+// aqui: saem da tabela em vez de virar uma coluna de período chamada "D".
+function dColumnAsDelta(cells: Cell[]): Cell[] {
+  const isD = (cell: Cell | undefined): cell is ValueCell => cell?.kind === "value" && cell.col === "D";
+  const [first, second, third, ...rest] = cells;
+  const keepRest = rest.filter((cell) => !isD(cell));
+  if (first?.kind === "value" && second?.kind === "value" && isD(third)) {
+    const raw = third.raw.trim();
+    const delta: DeltaCell = {
+      kind: "delta",
+      left: first.col,
+      right: second.col,
+      raw,
+      negative: raw.startsWith("-") || raw.startsWith("("),
+    };
+    return [first, second, delta, ...keepRest];
+  }
+  return cells.filter((cell) => !isD(cell));
 }
 
 export function isTable(excerpt: string): boolean {
