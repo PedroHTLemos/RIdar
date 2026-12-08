@@ -59,3 +59,25 @@ describe("deltaLabel", () => {
     expect(deltaLabel(lucro[1] as never)).toBe("-0,9%");
   });
 });
+
+describe("coluna D", () => {
+  it("o D logo depois das duas primeiras colunas é a variação entre elas", () => {
+    const [row] = parseRows("Receita Líquida | 3T26: 10.860.809 | 2T26: 10.143.555 | D: 7,1%");
+
+    expect(row.cells).toEqual([
+      { kind: "value", col: "3T26", raw: "10.860.809" },
+      { kind: "value", col: "2T26", raw: "10.143.555" },
+      { kind: "delta", left: "3T26", right: "2T26", raw: "7,1%", negative: false },
+    ]);
+  });
+
+  it("outros D não viram coluna de período chamada D", () => {
+    const [row] = parseRows(
+      "Margem Financeira | 3T26: 1.325 | 2T26: 931 | D: 42,3% | 3T25: 902 | D: 46,9%",
+    );
+
+    expect(row.cells.filter((c) => c.kind === "value").map((c) => c.col)).toEqual(["3T26", "2T26", "3T25"]);
+    expect(row.cells.filter((c) => c.kind === "value" && c.col === "D")).toHaveLength(0);
+  });
+});
+

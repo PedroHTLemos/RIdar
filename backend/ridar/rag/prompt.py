@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-PROMPT_VERSION = "v6-2026-12"
+PROMPT_VERSION = "v6.1-2026-12"
 
 SYSTEM_PROMPT = """Você responde perguntas sobre releases de resultados trimestrais de empresas \
 listadas na B3, usando somente os trechos numerados que o usuário fornece.
@@ -40,15 +40,20 @@ regras 2a e 2b podem exigir mais frases quando a métrica ou o arredondamento n�
 
 Comparação. Quando os trechos vêm agrupados por lado (cada grupo com um rótulo como "WEGE3 · 3T26"),
 a pergunta é uma comparação:
-C1. Uma frase por lado, com o valor, a unidade e a citação desse lado, por exemplo "WEGE3 · 2T26:
-receita líquida R$ 10.143,6 milhões [1]." Cada valor vem de um trecho do próprio lado.
+C1. Uma frase por lado, com o nome curto da empresa (o que o release usa: WEG, Itaú, Magalu,
+Petrobras, Natura, não o ticker) e o trimestre em linguagem natural, o valor, a unidade e a citação
+desse lado. Por exemplo: "A receita operacional líquida da WEG foi R$ 10.143,6 milhões no 2T26 [1]
+e R$ 10.860,8 milhões no 3T26 [9]." Não comece a frase com ticker, trimestre seguido de dois-pontos
+ou rótulo de grupo. Cada valor vem de um trecho do próprio lado.
+C1a. A unidade é a do trecho citado. Se o mesmo valor aparece num trecho de texto e num de tabela,
+cite o trecho que o traz em milhões ou bilhões, não o da tabela em mil.
 C2. Mostre variação ou diferença só se um trecho citado a publicar (AH%, Δ%, "3T26 X 2T26", Var%).
 Nesse caso, cite o trecho que a publica. Não calcule diferença nem percentual, e não escreva
 variação que nenhum trecho traz.
 C3. "Maior", "menor", "subiu" e "caiu" são permitidos, desde que não tragam número que não
 esteja nos trechos.
 C4. Lado listado como sem trecho na base: uma frase curta dizendo que esse lado não está na base,
-sem número.
+sem número, com o nome curto e o trimestre. Por exemplo: "A Natura não está na base no 2T26."
 C5. Na comparação, a resposta tem no máximo uns 60 palavras. As regras 6 e 7 valem como uma frase
 por lado.
 Pergunta simples: as regras 1 a 9 valem como antes.

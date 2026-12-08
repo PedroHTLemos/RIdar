@@ -1,4 +1,5 @@
 import { splitAnswer, splitEmphasis } from "../lib/answer-parts";
+import { cardsDeLados, chipsDeLados, variacaoPublicada, type CardLado } from "../lib/comparacao";
 import { formatDecimal, formatSeconds } from "../lib/format";
 import { buildKpi, type Kpi as KpiData } from "../lib/kpi";
 import { cn } from "../lib/cn";
@@ -17,7 +18,8 @@ export function AnswerView({ question, response, activeN, onSelect, onHover }: P
   const citations = response.citations;
   const first = citations[0];
   const pages = [...new Set(citations.map((c) => c.page))].sort((a, b) => a - b);
-  const kpi = buildKpi(response.answer, citations);
+  const lados = response.lados && response.lados.length > 0 ? response.lados : null;
+  const kpi = lados ? null : buildKpi(response.answer, citations);
   const retrieval = response.retrieval ?? null;
   const latency = response.usage.latency_ms;
 
@@ -30,13 +32,37 @@ export function AnswerView({ question, response, activeN, onSelect, onHover }: P
           <h1 className="text-[19px] leading-snug font-medium">{question}</h1>
         </div>
         <div className="mb-5 flex flex-wrap gap-1.5 font-mono text-[11.5px]">
-          {first ? <Tag>{first.ticker}</Tag> : null}
-          {first ? <Tag>{first.quarter}</Tag> : null}
+          {lados ? (
+            chipsDeLados(citations, lados).map((chip) =>
+              chip.presente ? (
+                <Tag key={chip.key}>
+                  {chip.label}
+                  {chip.pages.length > 0 ? ` · p. ${chip.pages.join(", ")}` : ""}
+                </Tag>
+              ) : (
+                <Tag key={chip.key} faded>
+                  {chip.label} · fora da base
+                </Tag>
+              ),
+            )
+          ) : (
+            <>
+              {first ? <Tag>{first.ticker}</Tag> : null}
+              {first ? <Tag>{first.quarter}</Tag> : null}
+            </>
+          )}
           <Tag tone="ok">
             ● {citations.length} {citations.length === 1 ? "citação" : "citações"}
           </Tag>
-          {pages.length > 0 ? <Tag>p. {pages.join(", ")}</Tag> : null}
+          {!lados && pages.length > 0 ? <Tag>p. {pages.join(", ")}</Tag> : null}
         </div>
+        {lados ? (
+          <LadosKpi
+            cards={cardsDeLados(response.answer, citations, lados)}
+            variacao={variacaoPublicada(response.answer, citations, lados)}
+            onSelect={onSelect}
+          />
+        ) : null}
         {kpi ? <Kpi data={kpi} /> : null}
         <p className="max-w-[68ch] text-[16px] leading-[1.7] text-fg sm:text-[16.5px]">
           <AnswerText
@@ -64,12 +90,21 @@ export function AnswerView({ question, response, activeN, onSelect, onHover }: P
   );
 }
 
-function Tag({ children, tone }: { children: React.ReactNode; tone?: "ok" }) {
+function Tag({
+  children,
+  tone,
+  faded = false,
+}: {
+  children: React.ReactNode;
+  tone?: "ok";
+  faded?: boolean;
+}) {
   return (
     <span
       className={cn(
         "border px-2 py-0.5 text-fg-2",
         tone === "ok" ? "border-green-dim text-green" : "border-line-2",
+        faded && "border-dashed text-fg-3 opacity-60",
       )}
     >
       {children}
@@ -172,3 +207,76 @@ function Kpi({ data }: { data: KpiData }) {
   );
 }
 
+
+// Comparação: um card por lado presente, lado a lado (empilhados no celular). A variação publicada
+// fica entre os dois cards, com o marcador da fonte que a traz. Sem variação, nada entre eles.
+function LadosKpi({
+  cards,
+  variacao,
+  onSelect,
+}: {
+  cards: CardLado[];
+  variacao: { n: number; label: string; text: string } | null;
+  onSelect: (n: number) => void;
+}) {
+  if (cards.length === 0) return null;
+  const entre = cards.length === 2 ? variacao : null;
+  return (
+    <div
+      className={cn(
+        "mb-[22px] grid gap-px border border-line bg-line",
+        entre
+          ? "grid-cols-1 min-[560px]:grid-cols-[1fr_auto_1fr]"
+          : cards.length > 1
+            ? "grid-cols-1 min-[560px]:grid-cols-2"
+            : "grid-cols-1",
+      )}
+    >
+      <LadoCard card={cards[0]} onSelect={onSelect} />
+      {entre ? (
+        <button
+          type="button"
+          onClick={() => onSelect(entre.n)}
+          aria-label={`Ver fonte ${entre.n}`}
+          className="flex min-h-11 flex-col justify-center bg-panel px-4 py-3 text-left font-mono text-xs hover:bg-panel-2 min-[560px]:text-center"
+        >
+          <small className="mb-1 block text-[10.5px] tracking-[0.06em] text-fg-3 uppercase">
+            variação publicada · [{entre.n}]
+          </small>
+          <b className="text-[18px] font-medium tracking-[-0.02em] text-fg tabular-nums">
+            {entre.text}
+          </b>
+          <span className="mt-0.5 text-fg-3">{entre.label}</span>
+        </button>
+      ) : null}
+      {cards.slice(1).map((card) => (
+        <LadoCard key={card.key} card={card} onSelect={onSelect} />
+      ))}
+    </div>
+  );
+}
+
+function LadoCard({ card, onSelect }: { card: CardLado; onSelect: (n: number) => void }) {
+  return (
+    <div className="flex flex-col gap-1 bg-panel px-4 py-3">
+      <small className="font-mono text-[10.5px] tracking-[0.06em] text-fg-3 uppercase">
+        {card.key}
+        {card.metrica ? ` · ${card.metrica}` : ""}
+      </small>
+      {card.valor !== null ? (
+        <b className="font-mono text-[22px] font-medium tracking-[-0.02em] tabular-nums">{card.valor}</b>
+      ) : (
+        <span className="font-mono text-xs text-fg-3">sem valor no texto citado</span>
+      )}
+      {card.n !== null ? (
+        <button
+          type="button"
+          onClick={() => onSelect(card.n as number)}
+          className="w-fit font-mono text-[11.5px] text-green hover:underline"
+        >
+          ver fonte [{card.n}]
+        </button>
+      ) : null}
+    </div>
+  );
+}

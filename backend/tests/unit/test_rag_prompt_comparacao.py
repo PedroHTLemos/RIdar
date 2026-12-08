@@ -7,8 +7,8 @@ def _ex(n: int, ticker: str, quarter: str, grupo: str | None = None) -> Excerpt:
     return Excerpt(n, ticker, quarter, n, "table", f"texto {n}", grupo)
 
 
-def test_versao_do_prompt_e_v6() -> None:
-    assert PROMPT_VERSION == "v6-2026-12"
+def test_versao_do_prompt_e_v6_1() -> None:
+    assert PROMPT_VERSION == "v6.1-2026-12"
 
 
 def test_regras_de_comparacao_estao_no_prompt() -> None:
@@ -19,6 +19,14 @@ def test_regras_de_comparacao_estao_no_prompt() -> None:
     assert "Maior" in texto and "subiu" in texto
     assert "não está na base" in texto
     assert "uns 60 palavras" in texto
+
+
+def test_redacao_da_comparacao_usa_nome_curto_e_sem_prefixo_de_ticker() -> None:
+    texto = SYSTEM_PROMPT
+    assert "nome curto da empresa" in texto
+    assert "linguagem natural" in texto
+    assert "Não comece a frase com ticker" in texto
+    assert "em milhões ou bilhões" in texto
 
 
 def test_regras_da_pergunta_simples_continuam_valendo() -> None:
