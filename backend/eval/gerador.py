@@ -23,8 +23,8 @@ e o trimestre, por exemplo "Qual foi a receita líquida da WEG no 3T26?". Não c
 trecho. A pergunta deve ser respondível só com este trecho.
 - "resposta_esperada": resposta curta com o número e a unidade exatamente como estão no trecho, \
 por exemplo "R$ 10.860.809 mil". Não arredonde, não converta e não some valores.
-- "tipo": "numero_tabela" se o número vem de tabela, "numero_direto" se está no texto corrido. \
-Use o tipo informado na mensagem do usuário.
+- "tipo": "numero_tabela" se o trecho é tabela, "numero_direto" se é texto corrido. Use o \
+"Tipo do trecho" informado na mensagem do usuário.
 
 Se o trecho não tiver um fato objetivo bom para pergunta (só texto genérico, número sem \
 significado claro ou dois números que podem ser confundidos), responda {"item": null}.
