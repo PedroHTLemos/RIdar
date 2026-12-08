@@ -5,10 +5,18 @@ interface Props {
   companies: number;
   releases: number;
   cached?: boolean;
+  waking?: boolean;
 }
 
-export function StatusBar({ online, companies, releases, cached = false }: Props) {
-  const label = online === null ? "API …" : online ? "API ONLINE" : "API OFFLINE";
+export function StatusBar({ online, companies, releases, cached = false, waking = false }: Props) {
+  const label =
+    online === null
+      ? waking
+        ? "Acordando o servidor…"
+        : "API …"
+      : online
+        ? "API ONLINE"
+        : "API OFFLINE";
   return (
     <footer
       aria-label="Status"

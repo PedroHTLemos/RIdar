@@ -1,6 +1,9 @@
 import type { AskRequest, AskResponse, CompanyOut } from "./types";
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+// VITE_API_URL vazia conta como ausente; a barra final é removida para não duplicar "/".
+export const API_URL: string = (
+  import.meta.env.VITE_API_URL || "http://localhost:8000"
+).replace(/\/$/, "");
 
 export class ApiError extends Error {
   readonly status: number | null;

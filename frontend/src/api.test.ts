@@ -28,3 +28,24 @@ describe("askQuestion com 429", () => {
     expect((error as ApiError).retryAfter).toBe(42);
   });
 });
+
+describe("URL da API", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("usa localhost quando VITE_API_URL não está definida (dev)", async () => {
+    vi.stubEnv("VITE_API_URL", "");
+    vi.resetModules();
+    const mod = await import("./api");
+    expect(mod.API_URL).toBe("http://localhost:8000");
+  });
+
+  it("usa VITE_API_URL quando definida (build de produção)", async () => {
+    vi.stubEnv("VITE_API_URL", "https://ridar-api.example.invalid");
+    vi.resetModules();
+    const mod = await import("./api");
+    expect(mod.API_URL).toBe("https://ridar-api.example.invalid");
+  });
+});
