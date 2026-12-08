@@ -42,7 +42,9 @@ class ConfigBusca:
     """Padrão vetorial: o híbrido só roda com SEARCH_MODE=hibrida."""
 
     modo: Modo = "vetorial"
-    pool: int = 40  # candidatos por lista antes da fusão (maior que o top-k final)
+    # Candidatos por lista antes da fusão. Com pool >= k, cada lista tem candidatos para o top-k;
+    # com pool menor, a união das duas listas tem no máximo 2 x pool itens.
+    pool: int = 40
     k_rrf: int = 60  # constante do RRF: 1 / (k_rrf + posição)
 
 
@@ -167,7 +169,7 @@ def buscar_trechos(
         )
         return Busca(hits=hits, similaridade_topo=hits[0].similarity if hits else None)
 
-    pool = max(config.pool, k)
+    pool = config.pool
     vetoriais = search_chunks(
         session,
         query_vector=query_vector,
