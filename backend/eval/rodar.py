@@ -35,14 +35,20 @@ from eval.juiz import (
 )
 from eval.metricas import hit_at_k
 from eval.numeros import contem_valor
-from eval.orcamento import ConfigEval, Orcamento, OrcamentoEsgotado, carregar_config, margem_usd
+from eval.orcamento import (
+    ConfigEval,
+    Orcamento,
+    OrcamentoEsgotado,
+    carregar_config,
+    margem_da_chamada,
+)
 from eval.relatorio import montar
-from ridar.clients.deepseek import MAX_OUTPUT_TOKENS, DeepSeekClient, LLMReply
+from ridar.clients.deepseek import DeepSeekClient, LLMReply
 from ridar.clients.gemini import GeminiClient
 from ridar.core.config import get_settings
 from ridar.core.db import get_engine
 from ridar.db.models import Chunk
-from ridar.rag.budget import Prices, cost_usd, worst_case_usd
+from ridar.rag.budget import Prices, cost_usd
 from ridar.rag.prompt import PROMPT_VERSION
 from ridar.rag.query import Quarter
 from ridar.rag.service import AskOutcome, QueryEmbedder, ask
@@ -89,11 +95,10 @@ class Medido:
     orcamento: Orcamento
     model: str
     precos: Prices
-    margem: float
     custo_total: float = 0.0
 
     def complete_json(self, messages: list[dict[str, str]]) -> LLMReply:
-        self.orcamento.verificar(self.margem)
+        self.orcamento.verificar(margem_da_chamada(self.precos, messages))
         reply = self.cliente.complete_json(messages)
         custo = cost_usd(
             self.precos, reply.input_tokens, reply.cache_hit_tokens, reply.output_tokens
@@ -477,7 +482,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                 orcamento=orc,
                 model=config.modelo,
                 precos=config.precos,
-                margem=margem_usd(config),
             )
         try:
             cab = reavaliar(args.reavaliar, juiz_r)
@@ -513,9 +517,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         orcamento=orcamento,
         model=settings.deepseek_model,
         precos=precos_flash,
-        margem=worst_case_usd(
-            precos_flash, settings.deepseek_max_context_tokens, MAX_OUTPUT_TOKENS, 1
-        ),
     )
     juiz = None
     if not args.sem_juiz:
@@ -524,7 +525,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             orcamento=orcamento,
             model=config.modelo,
             precos=config.precos,
-            margem=margem_usd(config),
         )
     gemini = GeminiClient(
         api_key=settings.gemini_api_key.get_secret_value(),

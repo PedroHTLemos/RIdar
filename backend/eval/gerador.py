@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from eval.amostra import MAX_CARACTERES_PROMPT, Gerado, RespostaInvalida, Trecho
-from eval.orcamento import ConfigEval, Orcamento, custo_da_chamada, margem_usd
+from eval.orcamento import ConfigEval, Orcamento, custo_da_chamada, margem_da_chamada
 from ridar.clients.deepseek import LLMReply
 
 PROMPT_GERADOR_VERSAO = "gerador-v1-2026-12"
@@ -83,8 +83,9 @@ class Gerador:
 
     def gerar(self, trecho: Trecho) -> Gerado | None:
         """Antes da chamada, confere o orçamento. O custo é gravado antes de ler a resposta."""
-        self.orcamento.verificar(margem_usd(self.config))
-        reply = self.cliente.complete_json(montar_mensagens(trecho))
+        mensagens = montar_mensagens(trecho)
+        self.orcamento.verificar(margem_da_chamada(self.config.precos, mensagens))
+        reply = self.cliente.complete_json(mensagens)
         self.orcamento.registrar(
             self.config.modelo,
             reply.input_tokens,

@@ -15,6 +15,7 @@ from typing import Any
 from ridar.clients.deepseek import MAX_OUTPUT_TOKENS
 from ridar.core.config import Settings
 from ridar.rag.budget import Prices, cost_usd, worst_case_usd
+from ridar.rag.service import tokens_estimados
 
 GASTOS_PADRAO = Path(__file__).resolve().parent / ".gastos.json"
 
@@ -28,7 +29,6 @@ class ConfigEval:
     modelo: str
     precos: Prices
     teto_usd: float
-    max_input_tokens: int
 
 
 def carregar_config(settings: Settings) -> ConfigEval:
@@ -40,13 +40,13 @@ def carregar_config(settings: Settings) -> ConfigEval:
             output_per_m=settings.eval_price_output_per_m,
         ),
         teto_usd=settings.eval_budget_usd,
-        max_input_tokens=settings.eval_max_input_tokens,
     )
 
 
-def margem_usd(config: ConfigEval) -> float:
-    """Custo máximo de uma chamada: entrada no limite e saída máxima."""
-    return worst_case_usd(config.precos, config.max_input_tokens, MAX_OUTPUT_TOKENS, 1)
+def margem_da_chamada(precos: Prices, mensagens: list[dict[str, str]]) -> float:
+    """Custo máximo desta chamada: a entrada estimada das mensagens (a mesma da demo) e saída
+    máxima. Sem teto fixo de contexto."""
+    return worst_case_usd(precos, tokens_estimados(mensagens), MAX_OUTPUT_TOKENS, 1)
 
 
 def custo_da_chamada(
