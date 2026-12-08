@@ -88,4 +88,19 @@ describe("SourceCard", () => {
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
+
+  it("trecho de texto mostra a unidade do release junto do excerto", () => {
+    renderCard(
+      citation("A receita líquida foi de 10.860.809 no trimestre.", { unit: "R$ mil" }),
+      ["10.860.809"],
+    );
+
+    expect(screen.getByText("unidade: R$ mil")).toBeInTheDocument();
+  });
+
+  it("trecho de texto sem unidade não mostra a linha de unidade", () => {
+    renderCard(citation("A receita líquida foi de 10.860.809 no trimestre."), ["10.860.809"]);
+
+    expect(screen.queryByText(/^unidade:/)).toBeNull();
+  });
 });

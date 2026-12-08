@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highlightSegments, numbersIn, sentenceForMarker } from "./citation";
+import { highlightSegments, numbersIn, sentenceForMarker, unitForText } from "./citation";
 
 describe("sentenceForMarker", () => {
   it("pega a frase que contém o marcador, sem os colchetes", () => {
@@ -35,5 +35,22 @@ describe("highlightSegments", () => {
 
   it("devolve o trecho inteiro quando não há número", () => {
     expect(highlightSegments("sem número", [])).toEqual([{ text: "sem número", hit: false }]);
+  });
+});
+
+describe("unitForText", () => {
+  it("mostra a unidade do trecho quando o valor citado não é percentual", () => {
+    expect(
+      unitForText("Receita líquida de 10.860.809 no trimestre.", ["10.860.809"], "R$ mil"),
+    ).toBe("R$ mil");
+  });
+
+  it("não mostra a unidade quando o número citado é percentual", () => {
+    expect(unitForText("A margem ficou em 24,3% no trimestre.", ["24,3"], "R$ mil")).toBeNull();
+  });
+
+  it("sem unidade ou sem número no trecho, não mostra nada", () => {
+    expect(unitForText("Texto sem valores.", ["10.860.809"], "R$ mil")).toBeNull();
+    expect(unitForText("Receita de 10.860.809.", ["10.860.809"], null)).toBeNull();
   });
 });
