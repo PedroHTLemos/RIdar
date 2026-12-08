@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refusalLog } from "./refusal";
+import { refusalLog, refusalMessage, refusalTitle } from "./refusal";
 
 describe("refusalLog", () => {
   it("limiar: similaridade abaixo do mínimo, com vírgula decimal", () => {
@@ -32,5 +32,26 @@ describe("refusalLog", () => {
     const lines = refusalLog("company_not_in_base", null);
 
     expect(lines).toEqual([{ ok: false, text: "empresa fora da base" }]);
+  });
+});
+
+describe("mensagens dos limites da demo", () => {
+  it("limite diário tem título e texto próprios", () => {
+    expect(refusalTitle("daily_limit")).toBe("Limite diário da demo.");
+    expect(refusalMessage("daily_limit")).toBe("A demo atingiu o limite de hoje. Volta amanhã.");
+  });
+
+  it("orçamento esgotado aponta para o código no GitHub", () => {
+    expect(refusalTitle("budget_exhausted")).toBe("Orçamento da demo esgotado.");
+    expect(refusalMessage("budget_exhausted")).toBe(
+      "A demo atingiu o orçamento. Veja o código no GitHub.",
+    );
+  });
+
+  it("os motivos novos não mostram busca no log", () => {
+    expect(refusalLog("daily_limit", null)).toEqual([
+      { ok: false, text: "limite diário da demo atingido" },
+    ]);
+    expect(refusalLog("budget_exhausted", null)[0]?.text).toContain("nenhuma chamada ao modelo");
   });
 });

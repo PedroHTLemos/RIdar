@@ -4,7 +4,9 @@ export type RefusalReason =
   | "no_relevant_context"
   | "quarter_not_in_base"
   | "company_not_in_base"
-  | "out_of_scope";
+  | "out_of_scope"
+  | "daily_limit"
+  | "budget_exhausted";
 
 export interface AskRequest {
   question: string;
@@ -50,6 +52,7 @@ export interface AskResponse {
   citations: CitationOut[];
   usage: UsageOut;
   retrieval?: RetrievalOut | null;
+  cached?: boolean;
 }
 
 export interface CompanyOut {

@@ -233,7 +233,12 @@ export default function App() {
         </div>
       </main>
 
-      <StatusBar online={online} companies={companies.length} releases={releases} />
+      <StatusBar
+        online={online}
+        companies={companies.length}
+        releases={releases}
+        cached={answered?.cached === true}
+      />
     </div>
   );
 }
