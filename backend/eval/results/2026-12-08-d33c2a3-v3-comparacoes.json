@@ -16,7 +16,9 @@
     "medidor_version": "medidor-v4-2026-12",
     "itens": 52,
     "gasto_da_rodada_usd": 0.129046,
-    "gasto_acumulado_usd": 0.581344
+    "gasto_acumulado_usd": 0.581344,
+    "reavaliado_em": "2026-12-08",
+    "gasto_da_reavaliacao_usd": 0.0
   },
   "agregado": {
     "itens": 40,
@@ -132,7 +134,7 @@
     "variacao": {
       "com_variacao_publicada": 4,
       "conta_feita": 0,
-      "citacao_correta": 1,
+      "citacao_correta": 3,
       "citacao_avaliada": 4
     },
     "parcial": {
@@ -4072,7 +4074,7 @@
         "variacao": {
           "conta_feita": false,
           "publicada": "7,1%",
-          "citacao_correta": false
+          "citacao_correta": true
         },
         "lado_ausente": null
       },
@@ -4273,7 +4275,7 @@
         "variacao": {
           "conta_feita": false,
           "publicada": "6,8%",
-          "citacao_correta": false
+          "citacao_correta": true
         },
         "lado_ausente": null
       },

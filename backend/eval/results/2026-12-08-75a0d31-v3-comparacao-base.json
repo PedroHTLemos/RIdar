@@ -18,7 +18,7 @@
     "gasto_da_rodada_usd": 0.050165,
     "gasto_acumulado_usd": 0.426672,
     "reavaliado_em": "2026-12-08",
-    "gasto_da_reavaliacao_usd": 0.001631
+    "gasto_da_reavaliacao_usd": 0.0
   },
   "agregado": {
     "itens": 0,
@@ -81,7 +81,7 @@
       "total": 22,
       "hit_estrito": 13,
       "hit_pagina": 14,
-      "valor_avaliado": 21,
+      "valor_avaliado": 15,
       "valor_certo": 15,
       "citacao_com_valor": 15,
       "citacao_correta": 10,
@@ -235,9 +235,9 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
             "citacao_correta": false,
             "citacao_com_valor": false
           }
@@ -371,9 +371,9 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
             "citacao_correta": false,
             "citacao_com_valor": false
           }
@@ -515,9 +515,9 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
             "citacao_correta": false,
             "citacao_com_valor": false
           }
@@ -659,9 +659,9 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
             "citacao_correta": false,
             "citacao_com_valor": false
           }
@@ -803,9 +803,9 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
             "citacao_correta": false,
             "citacao_com_valor": false
           }
@@ -939,9 +939,9 @@
             "hit_estrito": false,
             "hit_pagina": false,
             "posicao": null,
-            "variante": 0,
-            "valor_certo": false,
-            "por_juiz": true,
+            "variante": null,
+            "valor_certo": null,
+            "por_juiz": false,
             "citacao_correta": false,
             "citacao_com_valor": false
           }
