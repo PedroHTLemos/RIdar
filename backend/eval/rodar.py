@@ -22,18 +22,18 @@ from typing import Any
 
 import yaml
 
+from eval.comparativos import medir_comparativo, medir_numero
+from eval.conjunto import TIPOS_COMPARATIVOS, sha_dos_40
 from eval.gerar_conjunto import garantir_banco_local
 from eval.juiz import (
     JUIZ_VERSION,
     JuizInvalido,
     julgar_citacao,
     julgar_fidelidade,
-    julgar_numero,
 )
 from eval.metricas import hit_at_k
-from eval.numeros import comparar
 from eval.orcamento import ConfigEval, Orcamento, OrcamentoEsgotado, carregar_config, margem_usd
-from eval.relatorio import agregar, lista_de_erros, markdown
+from eval.relatorio import montar
 from ridar.clients.deepseek import MAX_OUTPUT_TOKENS, DeepSeekClient, LLMReply
 from ridar.clients.gemini import GeminiClient
 from ridar.core.config import get_settings
@@ -156,6 +156,8 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
     recusou = outcome.refused
     resposta = outcome.answer or ""
     recuperados = _recuperados(outcome)
+    if item["tipo"] in TIPOS_COMPARATIVOS:
+        return _registro_comparativo(item, ctx, outcome, custo_flash_0, custo_juiz_0)
     acerto = hit_at_k(
         item.get("chunk_id"), item["ticker"], item["trimestre"], item["pagina"], recuperados
     )
@@ -170,26 +172,7 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
     citacao_correta: bool | None = None
     fidelidade: dict[str, Any] | None = None
     if respondeu:
-        ref = item.get("resposta_esperada_pdf") or item["resposta_esperada"]
-        cmp = comparar(ref, resposta, contexto=item["pergunta"])
-        numero = {
-            "motivo": cmp.motivo,
-            "valor_certo": cmp.valor_certo,
-            "escala_certa": cmp.escala_certa,
-            "sinal_certo": cmp.sinal_certo,
-            "por_juiz": False,
-        }
-        if not cmp.decidido and ctx.juiz is not None:
-            try:
-                v = julgar_numero(ctx.juiz, ref, resposta)
-                numero.update(
-                    valor_certo=v.valor_correto,
-                    escala_certa=v.escala_correta,
-                    sinal_certo=v.sinal_correto,
-                    por_juiz=True,
-                )
-            except JuizInvalido as exc:
-                erros_juiz.append(f"número: {exc}")
+        numero = _numero(item, resposta, item["pergunta"], ctx.juiz, erros_juiz)
 
         conteudos = {c.n: outcome.hits[c.n - 1].content for c in outcome.citations}
         casou = any(
@@ -254,7 +237,19 @@ def executar_item(item: dict[str, Any], ctx: Contexto) -> dict[str, Any]:
     }
 
 
-MEDIDOR_VERSION = "medidor-v2-2026-12"
+MEDIDOR_VERSION = "medidor-v4-2026-12"
+
+# sha256 do conjunto de 40 itens, antes dos comparativos (ETAPA 9d). Todo resultado grava esse
+# valor como referência: os 40 itens não mudaram, só o arquivo cresceu.
+CONJUNTO_SHA_ANTERIOR = "7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e"
+# sha256 canônico dos 40 itens originais (sha_dos_40). Não muda quando se acrescentam comparativos.
+CONJUNTO_40_SHA = "63bf77e499e6783481a658d8345c17f3ccaf0d4fabbf270b0faad2bebed92b28"
+
+
+def conjunto_compativel(cab: dict[str, Any], itens: list[dict[str, Any]]) -> bool:
+    """A reavaliação só vale se os 40 itens originais são os mesmos da rodada. O arquivo pode
+    ter crescido com comparativos."""
+    return bool(sha_dos_40(itens) == cab.get("conjunto_40_sha256", CONJUNTO_40_SHA))
 
 
 def _numero(
@@ -262,26 +257,67 @@ def _numero(
 ) -> dict[str, Any]:
     """Medição do número: o parser decide quando pode; o juiz só entra quando ele não decide."""
     ref = item.get("resposta_esperada_pdf") or item["resposta_esperada"]
-    cmp = comparar(ref, resposta, contexto=pergunta)
-    numero: dict[str, Any] = {
-        "motivo": cmp.motivo,
-        "valor_certo": cmp.valor_certo,
-        "escala_certa": cmp.escala_certa,
-        "sinal_certo": cmp.sinal_certo,
-        "por_juiz": False,
-    }
-    if not cmp.decidido and juiz is not None:
+    return medir_numero(ref, resposta, pergunta, juiz, erros)
+
+
+def _registro_comparativo(
+    item: dict[str, Any],
+    ctx: Contexto,
+    outcome: AskOutcome,
+    custo_flash_0: float,
+    custo_juiz_0: float,
+) -> dict[str, Any]:
+    """Registro de um item comparativo. Sem resposta (recusa), as medidas de valor e citação
+    ficam sem decisão, e a parte de recuperação continua valendo."""
+    recusou = outcome.refused
+    resposta = "" if recusou else (outcome.answer or "")
+    recuperados = _recuperados(outcome)
+    citacoes = [
+        {
+            "n": c.n,
+            "ticker": c.ticker,
+            "trimestre": c.quarter,
+            "pagina": c.page,
+            "chunk_id": outcome.hits[c.n - 1].chunk_id,
+        }
+        for c in outcome.citations
+    ]
+    trechos = [outcome.hits[c.n - 1].content for c in outcome.citations]
+    erros_juiz: list[str] = []
+    juiz = None if recusou else ctx.juiz
+    medido = medir_comparativo(item, resposta, recuperados, citacoes, trechos, juiz, erros_juiz)
+    fidelidade: dict[str, Any] | None = None
+    if juiz is not None and trechos:
         try:
-            v = julgar_numero(juiz, ref, resposta)
-            numero.update(
-                valor_certo=v.valor_correto,
-                escala_certa=v.escala_correta,
-                sinal_certo=v.sinal_correto,
-                por_juiz=True,
-            )
+            f = julgar_fidelidade(juiz, item["pergunta"], resposta, trechos)
+            fidelidade = {"fiel": f.fiel, "sem_suporte": f.sem_suporte}
         except JuizInvalido as exc:
-            erros.append(f"número: {exc}")
-    return numero
+            erros_juiz.append(f"fidelidade: {exc}")
+    return {
+        "id": item["id"],
+        "tipo": item["tipo"],
+        "pergunta": item["pergunta"],
+        "deve_recusar": False,
+        "recusou": recusou,
+        "motivo_obtido": outcome.refusal_reason,
+        "resposta": resposta,
+        "resposta_curta": resposta[:160],
+        "citacoes": citacoes,
+        "recuperados": recuperados,
+        "trechos_citados": trechos,
+        "comparativo": medido,
+        "fidelidade": fidelidade,
+        "tokens": {
+            "entrada": outcome.usage.input_tokens,
+            "cache": outcome.usage.cache_hit_tokens,
+            "saida": outcome.usage.output_tokens,
+        },
+        "custo_flash": ctx.flash.custo_total - custo_flash_0,
+        "custo_juiz": (ctx.juiz.custo_total if ctx.juiz else 0.0) - custo_juiz_0,
+        "latencia": outcome.latency.as_dict(),
+        "palavras": len(resposta.split()),
+        "erros_juiz": erros_juiz,
+    }
 
 
 def reavaliar(
@@ -293,34 +329,48 @@ def reavaliar(
     (citações, fidelidade, custos e latências) e regrava o .json e o .md no mesmo caminho."""
     dados = json.loads(caminho.read_text(encoding="utf-8"))
     cab = dados["cabecalho"]
-    sha = hashlib.sha256(conjunto.read_bytes()).hexdigest()
-    if sha != cab["conjunto_sha256"]:
-        raise SystemExit("o conjunto mudou desde esta rodada: não dá para reavaliar")
-    por_id = {i["id"]: i for i in yaml.safe_load(conjunto.read_text(encoding="utf-8"))["itens"]}
+    todos = yaml.safe_load(conjunto.read_text(encoding="utf-8"))["itens"]
+    if not conjunto_compativel(cab, todos):
+        raise SystemExit("os 40 itens originais mudaram desde esta rodada: não dá para reavaliar")
+    por_id = {i["id"]: i for i in todos}
     gasto_0 = juiz.custo_total if juiz else 0.0
     for r in dados["itens"]:
         if r["deve_recusar"] or r["recusou"]:
             continue
         erros: list[str] = []
-        r["numero"] = _numero(por_id[r["id"]], r["resposta"], r["pergunta"], juiz, erros)
+        if r["tipo"] in TIPOS_COMPARATIVOS:
+            r["comparativo"] = medir_comparativo(
+                por_id[r["id"]],
+                r["resposta"],
+                r["recuperados"],
+                r["citacoes"],
+                r["trechos_citados"],
+                juiz,
+                erros,
+            )
+        else:
+            r["numero"] = _numero(por_id[r["id"]], r["resposta"], r["pergunta"], juiz, erros)
         r["erros_juiz"] = r["erros_juiz"] + erros
-    agg = agregar(dados["itens"])
     cab.update(
         medidor_version=MEDIDOR_VERSION,
         reavaliado_em=dt.date.today().isoformat(),
         gasto_da_reavaliacao_usd=round((juiz.custo_total if juiz else 0.0) - gasto_0, 6),
     )
+    agg, agg_c, md = montar(cab, dados["itens"])
     caminho.write_text(
         json.dumps(
-            {"cabecalho": cab, "agregado": agg, "itens": dados["itens"]},
+            {
+                "cabecalho": cab,
+                "agregado": agg,
+                "agregado_comparativos": agg_c,
+                "itens": dados["itens"],
+            },
             ensure_ascii=False,
             indent=2,
         ),
         encoding="utf-8",
     )
-    caminho.with_suffix(".md").write_text(
-        markdown(cab, agg, lista_de_erros(dados["itens"])), encoding="utf-8"
-    )
+    caminho.with_suffix(".md").write_text(md, encoding="utf-8")
     return dict(cab)
 
 
@@ -439,7 +489,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"parado no teto de orçamento: {exc}", file=sys.stderr)
         return 2
 
-    agg = agregar(registros)
     data = dt.date.today().isoformat()
     commit = _commit()
     cab = {
@@ -454,20 +503,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         "modelo_juiz": "sem juiz" if args.sem_juiz else config.modelo,
         "modelo_embedding": modelo_embedding,
         "conjunto_sha256": hashlib.sha256(CONJUNTO.read_bytes()).hexdigest(),
+        "conjunto_sha256_anterior": CONJUNTO_SHA_ANTERIOR,
+        "conjunto_40_sha256": CONJUNTO_40_SHA,
+        "medidor_version": MEDIDOR_VERSION,
         "itens": len(registros),
         "gasto_da_rodada_usd": round(orcamento.gasto_usd() - gasto_inicial, 6),
         "gasto_acumulado_usd": round(orcamento.gasto_usd(), 6),
     }
     base = RESULTADOS / f"{data}-{commit}-{args.tag}"
     RESULTADOS.mkdir(parents=True, exist_ok=True)
-    erros = lista_de_erros(registros)
+    agg, agg_c, md = montar(cab, registros)
     base.with_suffix(".json").write_text(
         json.dumps(
-            {"cabecalho": cab, "agregado": agg, "itens": registros}, ensure_ascii=False, indent=2
+            {"cabecalho": cab, "agregado": agg, "agregado_comparativos": agg_c, "itens": registros},
+            ensure_ascii=False,
+            indent=2,
         ),
         encoding="utf-8",
     )
-    md = markdown(cab, agg, erros)
     base.with_suffix(".md").write_text(md, encoding="utf-8")
     print(md)
     print(f"arquivos: {base.with_suffix('.md')} e {base.with_suffix('.json')}")

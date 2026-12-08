@@ -168,7 +168,6 @@ def test_registro_de_resposta_entra_no_agregado_e_no_relatorio() -> None:
 
 
 def test_reavaliar_recalcula_numero_sem_flash_e_mantem_o_resto(tmp_path: Path) -> None:
-    import hashlib
 
     conjunto = tmp_path / "conjunto.yaml"
     conjunto.write_text(
@@ -178,7 +177,11 @@ def test_reavaliar_recalcula_numero_sem_flash_e_mantem_o_resto(tmp_path: Path) -
         "- id: rt01\n  resposta_esperada: null\n  resposta_esperada_pdf: null\n",
         encoding="utf-8",
     )
-    sha = hashlib.sha256(conjunto.read_bytes()).hexdigest()
+    import yaml
+
+    from eval.conjunto import sha_dos_40
+
+    sha40 = sha_dos_40(yaml.safe_load(conjunto.read_text(encoding="utf-8"))["itens"])
     resultado = tmp_path / "2026-12-08-x-teste.json"
     resultado.write_text(
         json.dumps(
@@ -194,7 +197,8 @@ def test_reavaliar_recalcula_numero_sem_flash_e_mantem_o_resto(tmp_path: Path) -
                     "modelo_flash": "f",
                     "modelo_juiz": "m",
                     "modelo_embedding": "e",
-                    "conjunto_sha256": sha,
+                    "conjunto_40_sha256": sha40,
+                    "conjunto_sha256": "arquivo-do-teste",
                     "itens": 2,
                 },
                 "itens": [

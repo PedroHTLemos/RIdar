@@ -143,3 +143,30 @@ def comparar(referencia: str, resposta: str, contexto: str = "") -> Comparacao:
         sinal_certo=_sinal_ok(ref, escolhido, despesa),
         candidato=escolhido,
     )
+
+
+def _mesmo_numero_escrito(ref: Valor, cand: Valor) -> bool:
+    """Mesmo número como está escrito, sem olhar a unidade ("milhões", "mil"): a tabela declara a
+    unidade no cabeçalho e a resposta a repete. Escala errada é medida em outro lugar."""
+    tol_ref = 0.5 * 10 ** (-ref.casas)
+    tol_cand = 0.5 * 10 ** (-cand.casas)
+    return bool(abs(ref.numero - cand.numero) <= max(tol_ref, tol_cand) + 1e-9)
+
+
+_MARCADOR_CITACAO = re.compile(r"\[\d+\]")
+
+
+def numeros_nao_citados(resposta: str, trechos: str) -> list[str]:
+    """Valores da resposta, percentuais e absolutos, que nenhum número dos trechos traz.
+
+    Não conta: marcadores de citação ("[2]"), anos soltos ("2026") e o mesmo número escrito de
+    outra forma (com ou sem a unidade). Usado na conta feita e na parcial.
+    """
+    fontes = extrair(trechos)
+    resposta = _MARCADOR_CITACAO.sub(" ", resposta)
+    return [
+        c.texto
+        for c in extrair(resposta)
+        if not re.fullmatch(r"20\d\d", c.texto)
+        and not any(_bate(f, c) or _mesmo_numero_escrito(f, c) for f in fontes)
+    ]
