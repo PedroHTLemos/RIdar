@@ -115,7 +115,8 @@ class AskLog(Base):
     __table_args__ = (
         CheckConstraint(
             "refusal_reason IS NULL OR refusal_reason IN ("
-            "'no_relevant_context', 'quarter_not_in_base', 'company_not_in_base', 'out_of_scope')",
+            "'no_relevant_context', 'quarter_not_in_base', 'company_not_in_base', 'out_of_scope', "
+            "'daily_limit', 'budget_exhausted')",
             name="ask_logs_refusal_reason_values",
         ),
     )
@@ -138,4 +139,9 @@ class AskLog(Base):
     cache_hit_tokens: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     latency_ms: Mapped[dict[str, int]] = mapped_column(JSONB, nullable=False)
     model: Mapped[str] = mapped_column(Text, nullable=False)
+    cost_usd: Mapped[float] = mapped_column(Float, nullable=False, server_default=text("0"))
+    provider_called: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    error: Mapped[str | None] = mapped_column(Text)
     prompt_version: Mapped[str] = mapped_column(Text, nullable=False)

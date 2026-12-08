@@ -1,21 +1,25 @@
-"""Fluxo do /ask: filtros, checagem da base, embedding, busca, LLM, validação e registro.
+"""Fluxo do /ask: filtros, checagem da base, limites, embedding, busca, LLM, validação e registro.
 
 Recusas antecipadas (empresa ou trimestre fora da base, fora do escopo, nenhum trecho acima
-do limite) não chamam o Gemini nem o DeepSeek.
+do limite, limite diário) não chamam o Gemini nem o DeepSeek.
 """
 
+import datetime as dt
 import time
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
 from typing import Protocol
+from zoneinfo import ZoneInfo
 
 import structlog
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, func, select
 from sqlalchemy.orm import Session
 
-from ridar.clients.deepseek import LLMReply
+from ridar.clients.deepseek import MAX_OUTPUT_TOKENS, LLMReply
 from ridar.db.models import AskLog, Company, Document
 from ridar.rag.answer import ModelOutputError, Verdict, parse_model_reply, validate
+from ridar.rag.budget import BudgetGate, Prices, cost_usd, worst_case_usd
 from ridar.rag.excerpt import build_excerpt, chunk_unit
 from ridar.rag.prompt import PROMPT_VERSION, Excerpt, build_messages
 from ridar.rag.query import (
@@ -39,6 +43,8 @@ REFUSAL_MESSAGES: dict[RefusalReason, str] = {
         "os números divulgados nos releases."
     ),
     "no_relevant_context": "Não encontrei essa informação nos releases disponíveis.",
+    "daily_limit": "A demo atingiu o limite de perguntas de hoje. Volte amanhã.",
+    "budget_exhausted": "A demo atingiu o orçamento de uso. Veja o código no GitHub.",
 }
 
 
@@ -100,6 +106,19 @@ class AskOutcome:
     usage: Usage = field(default_factory=Usage)
     latency: Latency = field(default_factory=Latency)
     retrieval: Retrieval | None = None
+    # True quando o modelo respondeu (ou recusou) de fato. Recusas antecipadas não entram no cache.
+    cacheable: bool = False
+
+
+@dataclass(frozen=True)
+class DemoGuard:
+    """Limites da demo: teto diário de perguntas que chegam ao provedor e orçamento do DeepSeek."""
+
+    daily_limit: int
+    gate: BudgetGate
+    prices: Prices
+    max_input_tokens: int
+    timezone: str = "America/Sao_Paulo"
 
 
 def load_knowledge_base(session: Session) -> KnowledgeBase:
@@ -119,6 +138,28 @@ def load_companies(session: Session) -> list[CompanyRef]:
     return [CompanyRef(ticker=row.ticker, name=row.name) for row in rows]
 
 
+def calls_today(engine: Engine, timezone: str) -> int:
+    """Perguntas de hoje (fuso da demo) que chegaram a chamar o embedding ou o LLM."""
+    now = dt.datetime.now(ZoneInfo(timezone))
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    with Session(engine) as session:
+        return int(
+            session.execute(
+                select(func.count())
+                .select_from(AskLog)
+                .where(AskLog.created_at >= start, AskLog.provider_called.is_(True))
+            ).scalar_one()
+        )
+
+
+def spent_usd(engine: Engine) -> float:
+    """Gasto acumulado no DeepSeek, somado de ask_logs (inclui chamadas que falharam)."""
+    with Session(engine) as session:
+        return float(
+            session.execute(select(func.coalesce(func.sum(AskLog.cost_usd), 0.0))).scalar_one()
+        )
+
+
 def ask(
     question: str,
     *,
@@ -130,6 +171,7 @@ def ask(
     embedding_model: str,
     top_k: int,
     min_similarity: float,
+    guard: DemoGuard | None = None,
     clock: Callable[[], float] = time.perf_counter,
 ) -> AskOutcome:
     started = clock()
@@ -156,6 +198,24 @@ def ask(
             started,
             clock,
             None,
+            provider_called=False,
+        )
+
+    if guard is not None and calls_today(engine, guard.timezone) >= guard.daily_limit:
+        return _finish(
+            engine,
+            question,
+            filters,
+            llm.model,
+            [],
+            None,
+            refused_outcome("daily_limit"),
+            latency,
+            usage,
+            started,
+            clock,
+            None,
+            provider_called=False,
         )
 
     t0 = clock()
@@ -197,65 +257,123 @@ def ask(
             started,
             clock,
             retrieval,
+            provider_called=True,
+            prices=guard.prices if guard else None,
         )
 
-    excerpts = [
-        Excerpt(
-            n=i + 1,
-            ticker=hit.ticker,
-            quarter=Quarter(hit.fiscal_year, hit.fiscal_quarter).label,
-            page=hit.page,
-            kind=hit.kind,
-            content=hit.content,
-        )
-        for i, hit in enumerate(usable)
-    ]
-    messages = build_messages(question, excerpts)
-
-    t0 = clock()
-    verdict = _ask_model(llm, messages, set(range(1, len(usable) + 1)), usage)
-    latency.llm = _ms(t0, clock)
-
-    citations = [
-        Citation(
-            n=n,
-            ticker=usable[n - 1].ticker,
-            quarter=Quarter(usable[n - 1].fiscal_year, usable[n - 1].fiscal_quarter).label,
-            page=usable[n - 1].page,
-            excerpt=build_excerpt(usable[n - 1].content, verdict.answer or "", n),
-            source_url=f"{usable[n - 1].source_url or ''}#page={usable[n - 1].page}",
-            unit=chunk_unit(usable[n - 1].content),
-        )
-        for n in verdict.cited
-    ]
-    outcome = AskOutcome(
-        answer=verdict.answer
-        if not verdict.refused
-        else (verdict.answer or REFUSAL_MESSAGES[verdict.refusal_reason or "no_relevant_context"]),
-        refused=verdict.refused,
-        refusal_reason=verdict.refusal_reason,
-        citations=citations,
-    )
     retrieval = Retrieval(
         top_k=top_k,
         retrieved=len(hits),
         top_similarity=top,
         min_similarity=min_similarity,
     )
-    return _finish(
-        engine,
-        question,
-        filters,
-        llm.model,
-        hits,
-        top,
-        outcome,
-        latency,
-        usage,
-        started,
-        clock,
-        retrieval,
+    prices = guard.prices if guard is not None else None
+    margin = (
+        worst_case_usd(guard.prices, guard.max_input_tokens, MAX_OUTPUT_TOKENS, MAX_LLM_ATTEMPTS)
+        if guard is not None
+        else 0.0
     )
+    hold: AbstractContextManager[bool] = (
+        guard.gate.hold(margin, lambda: spent_usd(engine))
+        if guard is not None
+        else nullcontext(True)
+    )
+    with hold as fits:
+        if not fits:
+            return _finish(
+                engine,
+                question,
+                filters,
+                llm.model,
+                hits,
+                top,
+                refused_outcome("budget_exhausted"),
+                latency,
+                usage,
+                started,
+                clock,
+                retrieval,
+                provider_called=True,
+            )
+        try:
+            excerpts = [
+                Excerpt(
+                    n=i + 1,
+                    ticker=hit.ticker,
+                    quarter=Quarter(hit.fiscal_year, hit.fiscal_quarter).label,
+                    page=hit.page,
+                    kind=hit.kind,
+                    content=hit.content,
+                )
+                for i, hit in enumerate(usable)
+            ]
+            messages = build_messages(question, excerpts)
+
+            t0 = clock()
+            verdict = _ask_model(llm, messages, set(range(1, len(usable) + 1)), usage)
+            latency.llm = _ms(t0, clock)
+
+            citations = [
+                Citation(
+                    n=n,
+                    ticker=usable[n - 1].ticker,
+                    quarter=Quarter(usable[n - 1].fiscal_year, usable[n - 1].fiscal_quarter).label,
+                    page=usable[n - 1].page,
+                    excerpt=build_excerpt(usable[n - 1].content, verdict.answer or "", n),
+                    source_url=f"{usable[n - 1].source_url or ''}#page={usable[n - 1].page}",
+                    unit=chunk_unit(usable[n - 1].content),
+                )
+                for n in verdict.cited
+            ]
+            outcome = AskOutcome(
+                answer=verdict.answer
+                if not verdict.refused
+                else (
+                    verdict.answer
+                    or REFUSAL_MESSAGES[verdict.refusal_reason or "no_relevant_context"]
+                ),
+                refused=verdict.refused,
+                refusal_reason=verdict.refusal_reason,
+                citations=citations,
+                cacheable=True,
+            )
+        except Exception as exc:
+            # A chamada já foi feita e pode ter sido cobrada: o gasto entra no registro mesmo assim.
+            _finish(
+                engine,
+                question,
+                filters,
+                llm.model,
+                hits,
+                top,
+                AskOutcome(answer=None, refused=False, refusal_reason=None, citations=[]),
+                latency,
+                usage,
+                started,
+                clock,
+                retrieval,
+                provider_called=True,
+                prices=prices,
+                error=type(exc).__name__,
+            )
+            raise
+
+        return _finish(
+            engine,
+            question,
+            filters,
+            llm.model,
+            hits,
+            top,
+            outcome,
+            latency,
+            usage,
+            started,
+            clock,
+            retrieval,
+            provider_called=True,
+            prices=prices,
+        )
 
 
 def refused_outcome(reason: RefusalReason) -> AskOutcome:
@@ -294,11 +412,20 @@ def _finish(
     started: float,
     clock: Callable[[], float],
     retrieval: Retrieval | None,
+    *,
+    provider_called: bool,
+    prices: Prices | None = None,
+    error: str | None = None,
 ) -> AskOutcome:
     outcome.usage = usage
     latency.total = _ms(started, clock)
     outcome.latency = latency
     outcome.retrieval = retrieval
+    cost = (
+        cost_usd(prices, usage.input_tokens, usage.cache_hit_tokens, usage.output_tokens)
+        if prices is not None
+        else 0.0
+    )
     with Session(engine) as session, session.begin():
         session.add(
             AskLog(
@@ -312,6 +439,9 @@ def _finish(
                 input_tokens=usage.input_tokens,
                 output_tokens=usage.output_tokens,
                 cache_hit_tokens=usage.cache_hit_tokens,
+                cost_usd=cost,
+                provider_called=provider_called,
+                error=error,
                 latency_ms=latency.as_dict(),
                 model=model,
                 prompt_version=PROMPT_VERSION,
@@ -323,6 +453,7 @@ def _finish(
         refusal_reason=outcome.refusal_reason,
         top_similarity=top,
         total_ms=latency.total,
+        error=error,
     )
     return outcome
 

@@ -1,11 +1,16 @@
 """Dependências da API: clientes construídos a partir das configurações."""
 
+from functools import lru_cache
+
 from fastapi import HTTPException
 from pydantic import SecretStr
 
 from ridar.clients.deepseek import DeepSeekClient
 from ridar.clients.gemini import GeminiClient
 from ridar.core.config import get_settings
+from ridar.rag.budget import BudgetGate, Prices
+from ridar.rag.limits import AnswerCache, RateLimiter
+from ridar.rag.service import AskOutcome, DemoGuard
 
 
 def _key(value: SecretStr | None) -> str | None:
@@ -36,4 +41,37 @@ def get_llm() -> DeepSeekClient:
         api_key=api_key,
         base_url=settings.deepseek_base_url,
         model=settings.deepseek_model,
+    )
+
+
+@lru_cache
+def get_rate_limiter() -> RateLimiter:
+    """Limitador por IP do processo (a demo roda com uma instância)."""
+    settings = get_settings()
+    return RateLimiter(limit=settings.rate_limit_per_ip, window_s=settings.rate_limit_window_s)
+
+
+@lru_cache
+def get_budget_gate() -> BudgetGate:
+    return BudgetGate(get_settings().deepseek_budget_usd)
+
+
+@lru_cache
+def get_answer_cache() -> AnswerCache[AskOutcome]:
+    settings = get_settings()
+    return AnswerCache(max_entries=settings.cache_max, ttl_s=settings.cache_ttl_s)
+
+
+def get_guard() -> DemoGuard:
+    """Limites da demo a partir das configurações; o orçamento é o do processo."""
+    settings = get_settings()
+    return DemoGuard(
+        daily_limit=settings.daily_ask_limit,
+        gate=get_budget_gate(),
+        prices=Prices(
+            input_per_m=settings.deepseek_price_input_per_m,
+            cached_per_m=settings.deepseek_price_input_cached_per_m,
+            output_per_m=settings.deepseek_price_output_per_m,
+        ),
+        max_input_tokens=settings.deepseek_max_context_tokens,
     )

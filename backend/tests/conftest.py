@@ -2,6 +2,7 @@ from collections.abc import Iterator
 
 import pytest
 
+from ridar.api.deps import get_answer_cache, get_budget_gate, get_rate_limiter
 from ridar.core.config import Settings, get_settings
 
 TEST_ENV = {
@@ -28,5 +29,12 @@ def _settings_for_tests(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     for name, value in TEST_ENV.items():
         monkeypatch.setenv(name, value)
     get_settings.cache_clear()
+    # Estado do processo (limite por IP, orçamento, cache) não pode vazar entre testes.
+    get_rate_limiter.cache_clear()
+    get_budget_gate.cache_clear()
+    get_answer_cache.cache_clear()
     yield
     get_settings.cache_clear()
+    get_rate_limiter.cache_clear()
+    get_budget_gate.cache_clear()
+    get_answer_cache.cache_clear()
