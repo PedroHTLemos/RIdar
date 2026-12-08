@@ -27,6 +27,7 @@ from ridar.core.config import get_settings
 from ridar.core.db import get_engine
 from ridar.rag.answer import ModelOutputError
 from ridar.rag.limits import AnswerCache, RateLimiter, cache_key, client_ip
+from ridar.rag.search import ConfigBusca
 from ridar.rag.service import AskOutcome, DemoGuard, ask
 
 router = APIRouter()
@@ -73,6 +74,11 @@ def ask_route(
             top_k=settings.rag_top_k,
             min_similarity=settings.rag_min_similarity,
             guard=guard,
+            busca=ConfigBusca(
+                modo=settings.search_mode,
+                pool=settings.search_pool,
+                k_rrf=settings.search_rrf_k,
+            ),
         )
     except (APIError, OpenAIError, ModelOutputError) as exc:
         raise HTTPException(

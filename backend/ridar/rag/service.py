@@ -31,7 +31,7 @@ from ridar.rag.query import (
     RefusalReason,
     resolve_filters,
 )
-from ridar.rag.search import Hit, search_chunks
+from ridar.rag.search import ConfigBusca, Hit, buscar_trechos
 
 log = structlog.get_logger(__name__)
 
@@ -177,6 +177,7 @@ def ask(
     guard: DemoGuard | None = None,
     clock: Callable[[], float] = time.perf_counter,
     log_to_db: bool = True,
+    busca: ConfigBusca | None = None,
 ) -> AskOutcome:
     started = clock()
     latency = Latency()
@@ -185,12 +186,13 @@ def ask(
     with Session(engine) as session:
         knowledge = load_knowledge_base(session)
         companies = load_companies(session)
+    nomes = nomes_b3()
     filters = resolve_filters(
         question,
         ticker=ticker,
         quarter=quarter,
         companies=companies,
-        nomes=nomes_b3(),
+        nomes=nomes,
     )
 
     refusal = knowledge.check(filters)
@@ -236,15 +238,20 @@ def ask(
 
     t0 = clock()
     with Session(engine) as session, session.begin():
-        hits = search_chunks(
+        resultado = buscar_trechos(
             session,
             query_vector=vector,
+            pergunta=question,
+            nomes=nomes,
             embedding_model=embedding_model,
             filters=filters,
             k=top_k,
+            config=busca or ConfigBusca(),
         )
     latency.search = _ms(t0, clock)
-    top = hits[0].similarity if hits else None
+    hits = resultado.hits
+    # A recusa usa só a similaridade vetorial do 1º trecho, em qualquer modo de busca.
+    top = resultado.similaridade_topo
 
     # O limite vale para o 1º trecho: se a pergunta não tem trecho parecido, nem chama o LLM.
     # Passando o limite, todos os k trechos recuperados vão para o modelo.

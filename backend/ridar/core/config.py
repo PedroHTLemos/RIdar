@@ -70,6 +70,11 @@ class Settings(BaseSettings):
     # (ver README); será recalibrado na v2.
     rag_top_k: int = 8
     rag_min_similarity: float = 0.68
+    # Busca híbrida (ridar/rag/search.py). "vetorial" é o padrão: o full-text só roda com
+    # SEARCH_MODE=hibrida, depois que a migração 0005 estiver no banco. Pool e k_rrf da fusão.
+    search_mode: Literal["vetorial", "hibrida"] = "vetorial"
+    search_pool: int = Field(default=40, ge=1)
+    search_rrf_k: int = Field(default=60, ge=1)
 
     log_level: str = "INFO"
 

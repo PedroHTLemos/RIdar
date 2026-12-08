@@ -1,13 +1,27 @@
-"""Busca vetorial com filtro por metadados. O filtro entra no WHERE, antes da ordenação
-por similaridade, e o índice HNSW continua a varredura até achar k linhas que passem."""
+"""Busca de trechos: vetorial (HNSW) e, opcionalmente, híbrida (vetorial + full-text do Postgres).
 
+O filtro de ticker e de trimestre entra no WHERE, antes da ordenação, nas duas buscas. O índice
+HNSW continua a varredura até achar k linhas que passem (ver search_chunks).
+
+Modo híbrido: as duas listas (vetorial e full-text) são cortadas no pool e fundidas por RRF.
+A recusa por limiar NÃO muda: ela usa só a similaridade vetorial do 1º trecho (Busca.similaridade
+_topo), mesmo quando a fusão põe outro trecho na frente. O híbrido muda a ordem e quais trechos
+vão ao modelo, nunca a decisão de recusar.
+"""
+
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any, Literal
 
-from sqlalchemy import select, text
+from sqlalchemy import ColumnElement, Row, Select, func, literal_column, select, text
 from sqlalchemy.orm import Session
 
 from ridar.db.models import Chunk, Document
-from ridar.rag.query import QueryFilters
+from ridar.rag.fts import montar_consulta
+from ridar.rag.fusion import fundir_rrf
+from ridar.rag.query import NomeEmpresa, QueryFilters
+
+Modo = Literal["vetorial", "hibrida"]
 
 
 @dataclass(frozen=True)
@@ -23,16 +37,32 @@ class Hit:
     similarity: float
 
 
-def search_chunks(
-    session: Session,
-    *,
+@dataclass(frozen=True)
+class ConfigBusca:
+    """Padrão vetorial: o híbrido só roda com SEARCH_MODE=hibrida."""
+
+    modo: Modo = "vetorial"
+    pool: int = 40  # candidatos por lista antes da fusão (maior que o top-k final)
+    k_rrf: int = 60  # constante do RRF: 1 / (k_rrf + posição)
+
+
+@dataclass(frozen=True)
+class Busca:
+    hits: list[Hit]  # ordem final: fusão RRF no modo híbrido, similaridade no vetorial
+    # Similaridade vetorial do 1º trecho da busca vetorial. É o valor que o limiar compara,
+    # em qualquer modo. None se a busca vetorial não achou nada.
+    similaridade_topo: float | None
+
+
+def _selecionar(
     query_vector: list[float],
     embedding_model: str,
     filters: QueryFilters,
-    k: int,
-) -> list[Hit]:
-    """Deve rodar dentro de uma transação: o SET LOCAL vale só até o commit."""
-    session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+) -> tuple[Select[Any], ColumnElement[Any]]:
+    """SELECT das colunas do Hit e da distância cosseno, com filtros de modelo, ticker e trimestre.
+
+    Devolve (statement, distância). Quem chama acrescenta ORDER BY e LIMIT.
+    """
     distance = Chunk.embedding.cosine_distance(query_vector)
     statement = (
         select(
@@ -56,7 +86,10 @@ def search_chunks(
             Chunk.fiscal_year == filters.quarter.fiscal_year,
             Chunk.fiscal_quarter == filters.quarter.fiscal_quarter,
         )
-    rows = session.execute(statement.order_by(distance).limit(k)).all()
+    return statement, distance
+
+
+def _hits(rows: Sequence[Row[Any]]) -> list[Hit]:
     return [
         Hit(
             chunk_id=row.id,
@@ -71,3 +104,93 @@ def search_chunks(
         )
         for row in rows
     ]
+
+
+def search_chunks(
+    session: Session,
+    *,
+    query_vector: list[float],
+    embedding_model: str,
+    filters: QueryFilters,
+    k: int,
+) -> list[Hit]:
+    """Deve rodar dentro de uma transação: o SET LOCAL vale só até o commit."""
+    session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+    statement, distance = _selecionar(query_vector, embedding_model, filters)
+    rows = session.execute(statement.order_by(distance).limit(k)).all()
+    return _hits(rows)
+
+
+def search_chunks_fts(
+    session: Session,
+    *,
+    query_vector: list[float],
+    embedding_model: str,
+    consulta: str,
+    filters: QueryFilters,
+    k: int,
+) -> list[Hit]:
+    """Full-text com ranking ts_rank_cd. `consulta` vem de montar_consulta (OR de lexemas).
+
+    Consulta vazia devolve lista vazia. A distância vetorial vai junto, para o Hit sair com a
+    mesma similaridade que teria na busca vetorial.
+    """
+    if not consulta:
+        return []
+    tsquery = func.to_tsquery(literal_column("'portuguese'::regconfig"), consulta)
+    statement, distance = _selecionar(query_vector, embedding_model, filters)
+    statement = statement.where(Chunk.busca_tsv.op("@@")(tsquery))
+    rank = func.ts_rank_cd(Chunk.busca_tsv, tsquery)
+    rows = session.execute(statement.order_by(rank.desc(), Chunk.id).limit(k)).all()
+    return _hits(rows)
+
+
+def buscar_trechos(
+    session: Session,
+    *,
+    query_vector: list[float],
+    pergunta: str,
+    nomes: tuple[NomeEmpresa, ...],
+    embedding_model: str,
+    filters: QueryFilters,
+    k: int,
+    config: ConfigBusca,
+) -> Busca:
+    """Trechos para o /ask. Deve rodar dentro de uma transação (ver search_chunks)."""
+    if config.modo == "vetorial":
+        hits = search_chunks(
+            session,
+            query_vector=query_vector,
+            embedding_model=embedding_model,
+            filters=filters,
+            k=k,
+        )
+        return Busca(hits=hits, similaridade_topo=hits[0].similarity if hits else None)
+
+    pool = max(config.pool, k)
+    vetoriais = search_chunks(
+        session,
+        query_vector=query_vector,
+        embedding_model=embedding_model,
+        filters=filters,
+        k=pool,
+    )
+    textuais = search_chunks_fts(
+        session,
+        query_vector=query_vector,
+        embedding_model=embedding_model,
+        consulta=montar_consulta(pergunta, nomes=nomes),
+        filters=filters,
+        k=pool,
+    )
+    por_id = {h.chunk_id: h for h in [*vetoriais, *textuais]}
+    ordem = fundir_rrf(
+        [[h.chunk_id for h in vetoriais], [h.chunk_id for h in textuais]],
+        k_rrf=config.k_rrf,
+        pool=pool,
+        limite=k,
+    )
+    return Busca(
+        hits=[por_id[i] for i in ordem],
+        similaridade_topo=vetoriais[0].similarity if vetoriais else None,
+    )
