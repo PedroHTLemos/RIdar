@@ -13,7 +13,7 @@
 | modelo_embedding | gemini-embedding-001@1536 |
 | conjunto_sha256 | 6c5811cf33a581f10d55a74bfad7da000f284cce5492325cd141e8c8405ba8fd |
 | itens | 52 |
-| medidor | medidor-v4-2026-12 |
+| medidor | medidor-v5-2026-12 |
 | conjunto_sha256_anterior | 7b733047df4ceba9607a45b3a2d28a7f6f1704ae19cb0e17ed9b77a3a775b18e |
 
 ## Recuperação (itens que devem responder)

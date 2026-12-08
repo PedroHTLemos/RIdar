@@ -127,3 +127,63 @@ def test_numeros_nao_citados_aceita_valor_em_outra_escala() -> None:
 
     assert numeros_nao_citados("receita R$ 10.143,6 milhões", "2T26: 10.143.555") == []
     assert numeros_nao_citados("receita R$ 9.999,0 milhões", "2T26: 10.143.555") == ["9.999,0"]
+
+
+def test_variacao_negativa_com_sinal_ou_entre_parenteses_e_o_mesmo_valor() -> None:
+    # O medidor lê "-0,1%" e "(0,1)%" como o mesmo número com o mesmo sinal.
+    cmp = comparar("-0,1%", "(0,1)%")
+    assert cmp.valor_certo is True
+    assert cmp.sinal_certo is True
+    assert comparar("-0,1%", "-0,1%").sinal_certo is True
+
+
+def test_contem_valor_bilhoes_bate_com_tabela_em_milhoes_declarada_nd17() -> None:
+    from eval.numeros import contem_valor
+
+    # nd17: a referência é "R$ 38,6 bilhões"; a tabela do release traz 38.613 em R$ milhões.
+    tabela = "Fluxo de caixa livre | 2T26: 38.613 | Unidade: R$ milhões (declarada na tabela)"
+    assert contem_valor(tabela, "R$ 38,6 bilhões") is True
+    assert contem_valor(tabela, "R$ 38,9 bilhões") is False
+
+
+def test_contem_valor_milhoes_bate_com_tabela_em_bilhoes_declarada() -> None:
+    from eval.numeros import contem_valor
+
+    tabela = "Fluxo de caixa livre | 2T26: 38,6 | Unidade: R$ bilhões"
+    assert contem_valor(tabela, "R$ 38.613 milhões") is True
+    assert contem_valor(tabela, "R$ 38.900 milhões") is False
+
+
+def test_escala_declarada_nao_confunde_milhoes_com_mil() -> None:
+    from eval.numeros import _escala_declarada
+
+    assert _escala_declarada("Unidade: R$ milhões") == 10**6
+    assert _escala_declarada("Unidade: R$ mil") == 10**3
+    assert _escala_declarada("Unidade: R$ bilhões") == 10**9
+    assert _escala_declarada("texto sem unidade") is None
+
+
+def test_sem_unidade_declarada_bilhoes_nao_vira_mil() -> None:
+    from eval.numeros import contem_valor
+
+    # Sem unidade no trecho, o número sem escala só bate na escala da referência (ou mil, se ela
+    # for em milhões): 10.143.555 não é 10,1 bilhões.
+    assert contem_valor("Receita 2T26: 10.143.555", "R$ 10,1 bilhões") is False
+
+
+def test_sinal_negativo_com_moeda_colada_ou_entre_parenteses_nt08() -> None:
+    from eval.numeros import comparar, extrair
+
+    # nt08: "-R$ 1.526 milhões" é negativo; "(R$ 1.526) milhões" também.
+    assert extrair("-R$ 1.526 milhões")[0].negativo is True
+    assert extrair("(R$ 1.526) milhões")[0].negativo is True
+    assert extrair("R$ (1.526) milhões")[0].negativo is True
+    assert extrair("R$ -1.526 milhões")[0].negativo is True
+    # Traço de lista não é sinal: "- R$ 1.526 milhões" é positivo.
+    assert extrair("- R$ 1.526 milhões")[0].negativo is False
+    # Referência do nt08 (resposta_esperada_pdf): "R$ (1.526) milhões".
+    ref = "R$ (1.526) milhões"
+    cmp = comparar(ref, "-R$ 1.526 milhões", contexto="resultado financeiro líquido")
+    assert cmp.valor_certo is True and cmp.sinal_certo is True
+    cmp = comparar(ref, "R$ 1.526 milhões", contexto="resultado financeiro líquido")
+    assert cmp.sinal_certo is False

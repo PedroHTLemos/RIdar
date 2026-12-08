@@ -138,6 +138,19 @@ def _medir_parte(
     }
 
 
+def _prosa_em_relacao_ao_anterior(texto: str, valor: str, anterior: str) -> bool:
+    """Prosa do release do trimestre recente que publica a variação contra o anterior: "aumento de
+    6,8% em relação ao 2T26". Só a forma "em relação/frente/com relação a(o)" conta; "superior ao"
+    não conta (é o destaque em prosa que o teste de 3T26 recusa)."""
+    ant = re.escape(anterior)
+    padrao = re.compile(
+        rf"(?P<v>[+-]?\(?\d[\d.,]*\)?\s?%)[^%.;]{{0,40}}?"
+        rf"(?:em relação|com relação|frente) (?:ao|a|à)\s+{ant}(?![0-9T])",
+        re.IGNORECASE,
+    )
+    return any(contem_valor(m.group("v"), valor) for m in padrao.finditer(texto))
+
+
 def cita_variacao(
     variacao: dict[str, Any],
     citacoes: Sequence[dict[str, Any]],
@@ -146,7 +159,8 @@ def cita_variacao(
     """Conta se algum trecho citado é do release do trimestre recente (ticker e trimestre) e tem,
     numa mesma linha, o rótulo "<recente> vs <anterior>" (ou "X", como em "AH% 3T26 vs 2T26" ou
     "Variação (%) 3T26 X 2T26") com o valor publicado, ou uma coluna "D:" (ou "Δ%") logo depois
-    das colunas do trimestre recente e do anterior, nessa ordem, com o valor publicado."""
+    das colunas do trimestre recente e do anterior, nessa ordem, com o valor publicado. Também conta
+    a prosa do release recente com a variação "em relação ao" trimestre anterior."""
     rec = re.escape(variacao["trimestre"])
     ant = re.escape(variacao["anterior"])
     rotulo = re.compile(rf"(?<![0-9T]){rec}\s+(?:vs|x)\s+{ant}(?![0-9T])", re.IGNORECASE)
@@ -159,6 +173,8 @@ def cita_variacao(
     for c, texto in zip(citacoes, trechos, strict=True):
         if c["ticker"] != variacao["ticker"] or c["trimestre"] != variacao["trimestre"]:
             continue
+        if _prosa_em_relacao_ao_anterior(texto, variacao["valor"], variacao["anterior"]):
+            return True
         for linha in texto.splitlines():
             if rotulo.search(linha) and contem_valor(linha, variacao["valor"]):
                 return True

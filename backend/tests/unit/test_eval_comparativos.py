@@ -578,3 +578,57 @@ def test_cita_variacao_recusa_d_depois_de_outra_coluna() -> None:
     variacao = {"valor": "7,8%", "ticker": "ITUB4", "trimestre": "3T26", "anterior": "2T26"}
     assert cita_variacao(variacao, [cit], [LINHA_D_DEPOIS_DE_3T25]) is False
     assert cita_variacao(variacao, [cit], [LINHA_D_ITUB]) is False
+
+
+# --- prosa do release recente (ct02, chunk 545 do 3T26) ------------------------------------------
+
+VARIACAO_CT02 = {"valor": "6,8%", "ticker": "WEGE3", "trimestre": "3T26", "anterior": "2T26"}
+PROSA_545 = (
+    "O lucro líquido no 3T26 foi de R$ 1.665,2 milhões, um aumento de 0,9% em relação ao 3T25 e "
+    "aumento de 6,8% em relação ao 2T26. A margem líquida atingiu 15,3%, 0,8 ponto percentual "
+    "inferior ao 3T25 e 0,1 ponto percentual em relação ao trimestre anterior."
+)
+PROSA_480_2T26 = (
+    "O lucro líquido no 2T26 foi de R$ 1.558,6 milhões, uma redução de 2,1% em relação ao 2T25 e "
+    "aumento de 7,0% em relação ao 1T26. A margem líquida atingiu 15,4%."
+)
+
+
+def test_cita_variacao_conta_prosa_do_release_recente_em_relacao_ao_anterior() -> None:
+    from eval.comparativos import cita_variacao
+
+    cit = {"ticker": "WEGE3", "trimestre": "3T26"}
+    assert cita_variacao(VARIACAO_CT02, [cit], [PROSA_545]) is True
+
+
+def test_cita_variacao_prosa_de_release_anterior_nao_conta() -> None:
+    from eval.comparativos import cita_variacao
+
+    # Chunk 480 é do 2T26: não é o trimestre recente de 3T26 vs 2T26, mesmo com "7,0%".
+    cit = {"ticker": "WEGE3", "trimestre": "2T26"}
+    assert cita_variacao(VARIACAO_CT02, [cit], [PROSA_480_2T26]) is False
+
+
+def test_cita_variacao_prosa_superior_ao_anterior_nao_conta() -> None:
+    from eval.comparativos import cita_variacao
+
+    # "7,1% superior ao 2T26" é o destaque do 3T26; a forma aceita é "em relação ao".
+    cit = {"ticker": "WEGE3", "trimestre": "3T26"}
+    assert cita_variacao(VARIACAO_WEG, [cit], [DESTAQUE_511]) is False
+
+
+def test_cita_variacao_prosa_com_outro_valor_ou_outro_trimestre_nao_conta() -> None:
+    from eval.comparativos import cita_variacao
+
+    cit = {"ticker": "WEGE3", "trimestre": "3T26"}
+    # 0,9% é contra o 3T25, não contra o 2T26.
+    assert cita_variacao({**VARIACAO_CT02, "valor": "0,9%"}, [cit], [PROSA_545]) is False
+    assert cita_variacao({**VARIACAO_CT02, "anterior": "1T26"}, [cit], [PROSA_545]) is False
+
+
+def test_cita_variacao_prosa_negativa_bate_com_o_sinal_do_release() -> None:
+    from eval.comparativos import cita_variacao
+
+    prosa = "A margem caiu, com redução de (0,1)% em relação ao 2T26."
+    variacao = {"valor": "-0,1%", "ticker": "PETR4", "trimestre": "3T26", "anterior": "2T26"}
+    assert cita_variacao(variacao, [{"ticker": "PETR4", "trimestre": "3T26"}], [prosa]) is True

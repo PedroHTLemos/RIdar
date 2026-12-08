@@ -4,7 +4,7 @@
 
 Assistente RAG (busca com geração aumentada) que responde perguntas sobre releases de resultados trimestrais de empresas da B3 — WEG (WEGE3), Magazine Luiza (MGLU3), Itaú Unibanco (ITUB4) e Petrobras (PETR4). Cada resposta cita o documento e a página de origem, e o sistema recusa responder quando a informação não está na base.
 
-![Resposta com fontes citadas no terminal da demo](docs/demo.png)
+![Comparação de receita líquida da WEG entre o 2T26 e o 3T26, com variação publicada e fontes agrupadas por lado](docs/demo.png)
 
 > **Aviso:** este projeto é um portfólio técnico. Não é recomendação de investimento, nem análise de compra ou venda de ativos.
 
@@ -51,6 +51,8 @@ Pontos do fluxo:
 - O limite de similaridade (`RAG_MIN_SIMILARITY`, 0,68) vale para o 1º trecho. Se ele não passa, nenhum trecho segue para o modelo.
 - Os trechos recuperados (`RAG_TOP_K`, 8) vão todos para o modelo quando o limite passa.
 - O modelo responde em JSON, com citações numeradas. A API confere cada citação contra os trechos enviados.
+- **Filtro por empresa** ([PR #24](https://github.com/PedroHTLemos/RIdar/pull/24)): quando a pergunta cita uma empresa da base pelo código (WEGE3), pelo nome usual ou pelo primeiro nome (WEG, Itaú), a busca cobre só essa empresa.
+- **Comparações** ([PR #26](https://github.com/PedroHTLemos/RIdar/pull/26)): a pergunta pode comparar trimestres ou empresas. Os lados são empresas × trimestres, até 4, e cada lado tem a sua própria busca, filtrada pela empresa e pelo trimestre. Lado sem trecho na base é dito na resposta. A variação entra só se um trecho citado a publicar. Nenhuma conta é feita: diferença ou percentual só aparecem se um trecho citado os publicar.
 
 ## Stack
 
@@ -119,9 +121,58 @@ O custo sem cache é tokens × tabela de preços (US$ 0,30 por milhão de entrad
 
 <!-- fonte: backend/eval/results/2026-12-08-1c1f972-varredura.json (distribuicao e grade) -->
 
-**Custo total da avaliação**, incluindo a geração do conjunto e todas as rodadas: US$ 0,35, de um teto de US$ 1,00.
+**Custo total da avaliação**, incluindo a geração do conjunto e todas as rodadas: US$ 0,79, de um teto de US$ 1,00.
 
 <!-- fonte: backend/eval/.gastos.json (total_usd), arquivo local e fora do git -->
+
+**v3: filtro por empresa, comparações e medidor.** O conjunto tem 52 itens: os 40 da v2 e 12 comparativos (6 entre trimestres, 4 entre empresas e 2 parciais). A v3-final foi reavaliada com o `medidor-v5-2026-12`, que lê a escala entre mil, milhões e bilhões quando a unidade está declarada no trecho, e o sinal de `-R$` e de `(R$ x)`. A reavaliação não chama o modelo de resposta.
+
+<!-- fonte: backend/eval/results/2026-12-08-20654c5-v2-respostas.json (v2) e 2026-12-08-b54a277-v3-final.json (v3-final, reavaliada com medidor-v5-2026-12, campos do resumo) -->
+
+| Medida (40 itens) | v2-respostas | v3-final |
+|---|---|---|
+| Hit@k estrito (26 perguntas que devem responder) | 24/26 | 24/26 |
+| Hit@k por página | 24/26 | 24/26 |
+| Recusas certas | 14/14 | 14/14 |
+| Motivo certo nas recusas | 14/14 | 14/14 |
+| Valor certo | 26/26 | 26/26 |
+| Escala certa | 25/26 | 26/26 |
+| Sinal certo | 26/26 | 26/26 |
+| Citação correta (estrita, mesma página) | 26/26 | 26/26 |
+| Citação com o valor | não medida | 26/26 |
+| Fiel aos trechos (juiz) | 26/26 | 25/26 (o não fiel é o nt02, ver limitações) |
+| Palavras na resposta, média / máximo | 17,7 / 29 | 19,6 / 33 |
+| Tokens de entrada por pergunta | 4.434 | 4.822 |
+| Tokens de saída por pergunta | 43,7 | 46,6 |
+| Latência p50 / p95 | 1.216,0 / 1.587,7 ms | 905,5 / 1.310,1 ms |
+
+<!-- fonte: backend/eval/results/2026-12-08-20654c5-v2-respostas.md e 2026-12-08-b54a277-v3-final.md (resumo e por item). Tokens por pergunta = média de tokens.entrada e tokens.saida dos 40 itens no JSON, recusas incluídas -->
+
+**Filtro por empresa (PR #24).** A medição do commit `2586d51`, com o medidor v4, ficou em 24/26 de hit@k estrito, igual à v2, e 14/14 nas recusas. Valor certo 26/26, citação estrita 26/26, citação com o valor 25/26 (o nd17, que a correção de escala do medidor v5 depois fechou) e fiel 25/26 (o nd16, que na v3-final voltou fiel).
+
+<!-- fonte: backend/eval/results/2026-12-08-2586d51-v3-filtro-empresa.md (medidor-v4-2026-12) e PR #24 (https://github.com/PedroHTLemos/RIdar/pull/24) -->
+
+**Busca híbrida: medida, não adotada.** A medição usou os mesmos 26 itens que devem responder, com o filtro por empresa. A vetorial acerta 24/26 no hit@8 estrito. As quatro combinações híbridas medidas (vetorial com full-text, fundidas por RRF) acertam 25/26, sem nenhuma regressão, e o único ganho é o nt04. A busca segue vetorial. O nt08 fica na posição 30 da vetorial e fora das 40 primeiras em todas as híbridas. A latência de busca no Postgres local tem p50 de 3,43 ms na vetorial e de 6,33 a 7,33 ms nas híbridas. A medição completa está em [`2026-12-08-59e89f2-busca.md`](https://github.com/PedroHTLemos/RIdar/blob/feat/busca-hibrida/backend/eval/results/2026-12-08-59e89f2-busca.md), na branch `feat/busca-hibrida`, e o histórico está no [PR #23](https://github.com/PedroHTLemos/RIdar/pull/23), fechado sem merge.
+
+<!-- fonte: branch feat/busca-hibrida (commit 9f99d35), backend/eval/results/2026-12-08-59e89f2-busca.md (resumo, regressões e ganhos, posição por item); PR #23 (histórico) -->
+
+**Comparações (12 comparativos).** A base é a rodada `v3-comparacao-base` (commit `75a0d31`). Nela, o cp02 foi recusado indevidamente. Na v3-final, nenhum comparativo é recusado.
+
+<!-- fonte: backend/eval/results/2026-12-08-75a0d31-v3-comparacao-base.md (base) e 2026-12-08-b54a277-v3-final.md (v3-final, bloco de comparativos). Tokens de entrada e latência = média e p50 dos 12 itens no JSON, recusas contam zero -->
+
+| Medida (12 comparativos) | v3-comparacao-base | v3-final |
+|---|---|---|
+| Hit@k estrito por parte | 13/22 (59%) | 22/22 (100%) |
+| Valor certo por parte | 15/15 (100%) | 22/22 (100%) |
+| Citação com o valor por parte | 15/21 (71%) | 22/22 (100%) |
+| Citação correta por parte (estrita) | 10/21 (48%) | 14/22 (64%) |
+| Ambas as partes certas | 2/10 (20%) | 4/10 (40%) |
+| Parciais: lado base certo e ausência dita | 0/2 | 2/2 |
+| Citação da variação (chunk do release) | 0/4 avaliados | 4/4 avaliados |
+| Conta feita | 0 de 11 respondidos | 0 de 12 respondidos |
+| Fiel aos trechos | 11/11 | 12/12 |
+| Tokens de entrada por pergunta | 5.886 | 11.503 |
+| Latência p50 / p95 | 1.858,0 / 2.971,9 ms | 1.042,5 / 1.234,2 ms |
 
 **Limitações.**
 
@@ -130,6 +181,13 @@ O custo sem cache é tokens × tabela de preços (US$ 0,30 por milhão de entrad
 - Falsos positivos e negativos do medidor: na v1-base, o juiz marcou o nd13 como sem suporte, embora todos os números estivessem nos trechos citados. Na v2, o medidor marcou escala errada no nd08, uma resposta que traz o valor exato e o arredondado, ambos corretos.
 - Recuperação: o nt04 tem a origem na posição 9, fora do top-8. O nt08 tem a origem fora até do top-12, por causa do chunking da tabela.
 - Tabelas da Petrobras com cabeçalho numérico: ver [Ingestão](#ingestão).
+- **nt08:** a tabela 17 da Petrobras (resultado financeiro) está dividida em dois chunks. O trecho de origem (chunk 659) não traz "líquido" nem o nome da empresa. Na busca vetorial ele fica na posição 30, fora do top-8. Na v3-final, o valor "-R$ 1.526 milhões" sai com sinal negativo e o medidor v5 o lê assim, mas o trecho de origem continua fora dos k.
+- **Citação estrita x citação com o valor.** A estrita exige que a citação seja da mesma página do trecho de origem. A com o valor aceita qualquer trecho citado do mesmo ticker e trimestre que traga o valor. As duas são medidas porque respondem perguntas diferentes.
+- **Trimestre só como coluna de outro release** (por exemplo, 1T26 numa tabela do release do 2T26) é recusado, mesmo quando o número está no trecho.
+- **Comparativos são 12 itens.** Um item vale cerca de 8 pontos percentuais.
+- **nt02: o juiz oscila.** O juiz marcou como sem suporte uma frase da v3-final que repete o valor de [3] (R$ 3.872.617 mil), e esse valor está no trecho. Em repetições com os mesmos trechos, o veredito mudou entre fiel e não fiel. Ver [`2026-12-08-b54a277-diag-nt02-repeticao.json`](backend/eval/results/2026-12-08-b54a277-diag-nt02-repeticao.json). Por isso a fidelidade da v3-final é 25/26, e não 26/26.
+
+<!-- fonte: backend/eval/results/2026-12-08-b54a277-v3-final.md (erros) e 2026-12-08-b54a277-diag-nt02-repeticao.json (repetições do juiz) -->
 
 **Como rodar.** Tudo sai de `backend/`. A avaliação grava em `backend/eval/results/`, nunca em `ask_logs`, e não usa o orçamento da demo.
 
@@ -146,9 +204,11 @@ O teto da avaliação é `EVAL_BUDGET_USD` (padrão 1,00). Ele é contado em `ba
 ## Roadmap
 
 - **v2: avaliação** (concluída, ver [Avaliação](#avaliação)): conjunto de 40 perguntas, juiz LLM, varredura de limiar e top-k, respostas mais curtas e recusa antecipada de empresa fora da base.
-- **v3: comparações e busca**
-  - Comparações entre trimestres e entre empresas.
-  - Busca híbrida (vetorial e full-text), medida com o mesmo conjunto. Os casos-alvo são o nt08 e o nt04, que a busca vetorial perde hoje.
+- **v3: comparações, filtro por empresa e medidor** (concluída, ver [Avaliação](#avaliação)). A busca híbrida foi medida e não adotada.
+- **Próximos passos, sem data:**
+  - Chunking de tabela com o cabeçalho repetido em cada trecho, para que a unidade e as colunas acompanhem os números (caso do nt08).
+  - Tratar trimestres que aparecem só como coluna de outro release.
+  - Mais releases na base.
 
 ---
 

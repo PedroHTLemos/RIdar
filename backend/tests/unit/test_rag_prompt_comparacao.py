@@ -7,8 +7,13 @@ def _ex(n: int, ticker: str, quarter: str, grupo: str | None = None) -> Excerpt:
     return Excerpt(n, ticker, quarter, n, "table", f"texto {n}", grupo)
 
 
-def test_versao_do_prompt_e_v6_1() -> None:
-    assert PROMPT_VERSION == "v6.1-2026-12"
+def test_versao_do_prompt_e_v6_2() -> None:
+    assert PROMPT_VERSION == "v6.2-2026-12"
+
+
+def test_variacao_negativa_sai_com_sinal_de_menos() -> None:
+    assert '"-0,1%"' in SYSTEM_PROMPT
+    assert "(0,1)%" in SYSTEM_PROMPT
 
 
 def test_regras_de_comparacao_estao_no_prompt() -> None:

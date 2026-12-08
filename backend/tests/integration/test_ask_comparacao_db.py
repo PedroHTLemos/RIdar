@@ -152,7 +152,7 @@ def test_comparacao_entre_trimestres_responde_com_um_lado_por_trimestre(base: En
     log = _ultimo_log(base)
     assert log.ticker == "WEGE3"
     assert log.quarter == "2T26,3T26"
-    assert log.prompt_version == "v6.1-2026-12"
+    assert log.prompt_version == "v6.2-2026-12"
 
 
 def test_lado_fora_da_base_vai_como_ausente_e_o_modelo_e_avisado(base: Engine) -> None:
